@@ -127,7 +127,8 @@ a{color:inherit;text-decoration-color:var(--gold);text-decoration-thickness:2px;
 .lead{background:#fff7df;margin:0 -10px;padding:12px 10px;border-top:0}
 .tag{display:inline-block;font-size:12px;background:var(--ink);color:#fff;padding:0 6px;margin-left:6px;vertical-align:2px}
 .said{list-style:none;padding:0;margin:14px 0 0}
-.said li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px dashed var(--line)}
+.said li{display:grid;grid-template-columns:minmax(5.6em,max-content) minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px dashed var(--line)}
+@media (max-width:600px){.said li{grid-template-columns:minmax(0,1fr);gap:2px}}
 .said a{text-decoration:none}
 .sum h4{font-size:19px;margin:22px 0 6px}
 .sum ul{margin:0;padding-left:1.2em}
