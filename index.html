@@ -140,6 +140,12 @@ a{color:inherit;text-decoration-color:var(--gold);text-decoration-thickness:2px;
 .pill{display:inline-block;font-size:13px;padding:1px 8px;margin:2px 4px 0 0;background:#f4ecd6}
 .pill.no{background:#ececec}
 .verdict{font-family:Itim,cursive;font-size:24px;transform:rotate(-2deg);display:inline-block;border:3px solid var(--ink);padding:0 12px;margin-top:6px}
+.tts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 52px 12px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fbf6e9}
+.tts button{min-height:44px;padding:0 14px;border:1px solid var(--gold);border-radius:999px;background:#fff;font-weight:600}
+.tts button[aria-pressed="true"]{background:var(--gold);color:#fff}
+.tts select{min-height:44px;font:inherit;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 6px}
+.tts small{flex-basis:100%;color:var(--mute);font-size:12px}
+.reading{background:#f6e7bd;outline:2px solid #f6e7bd;border-radius:4px}
 .ai{font-size:13px;color:var(--mute);border-top:1px solid var(--line);margin-top:22px;padding-top:10px}
 .tools{display:flex;gap:8px}
 .tools button{background:#fff;border:1.5px solid var(--ink);padding:8px 14px;min-height:44px;font-size:15px;box-shadow:2px 2px 0 var(--ink)}
@@ -642,9 +648,35 @@ function render(){
 
 /* sheet */
 let lastFocus=null;
+/* อ่านให้ฟัง: ใช้เสียงสังเคราะห์ของเบราว์เซอร์ (Web Speech API) ไม่ส่งข้อมูลไปที่ไหน */
+const TTS={ok:'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window,rate:(()=>{try{return +(localStorage.getItem('ttsRate')||1)}catch(e){return 1}})(),q:[],i:0,on:false,voice:null};
+function ttsVoice(){if(!TTS.ok)return null;const v=speechSynthesis.getVoices();return v.find(x=>/^th/i.test(x.lang)&&/google/i.test(x.name))||v.find(x=>/^th/i.test(x.lang))||null}
+if(TTS.ok){TTS.voice=ttsVoice();speechSynthesis.onvoiceschanged=()=>{TTS.voice=ttsVoice()}}
+function ttsBar(){if(!TTS.ok)return '';const r=[0.75,1,1.25,1.5];
+  return `<div class="tts" role="group" aria-label="อ่านให้ฟัง"><button type="button" data-tts aria-pressed="false">🔊 อ่านให้ฟัง</button><label>ความเร็ว <select data-ttsrate aria-label="ความเร็วเสียงอ่าน">${r.map(x=>`<option value="${x}"${x===TTS.rate?' selected':''}>${x}x</option>`).join('')}</select></label><small>เสียงสังเคราะห์จากเครื่องของคุณ อ่านตามข้อความในหน้านี้${TTS.voice?'':' · ถ้าไม่มีเสียง ให้ติดตั้งเสียงภาษาไทยในการตั้งค่าเครื่อง'}</small></div>`}
+const TTS_BLOCK='h3,h4,p,li,dt,dd,button.who,button.tl,.hit,blockquote,td';
+function ttsChunks(){const s=$('#sheet'),out=[];
+  s.querySelectorAll(TTS_BLOCK).forEach(el=>{if(el.closest('.tts,.credit,.x'))return;if(el.parentElement&&el.parentElement.closest(TTS_BLOCK))return;
+    const c=el.cloneNode(true);c.querySelectorAll('time,.credit,select,input,script,style,svg').forEach(x=>x.remove());
+    let t=c.textContent.replace(/[·•|→←▶×]/g,' ').replace(/\s+/g,' ').trim();if(!t)return;
+    /* ตัดยาวเกิน ~180 ตัว ที่ช่องว่าง เพราะบางเบราว์เซอร์หยุดอ่านกลางคันถ้ายาวเกิน */
+    while(t.length>180){let k=t.lastIndexOf(' ',180);if(k<60)k=180;out.push([el,t.slice(0,k)]);t=t.slice(k).trim()}
+    if(t)out.push([el,t])});return out}
+function ttsMark(el){document.querySelectorAll('.reading').forEach(x=>x.classList.remove('reading'));if(el){el.classList.add('reading');el.scrollIntoView?.({block:'nearest',behavior:'smooth'})}}
+function ttsUi(){const b=document.querySelector('[data-tts]');if(b){b.setAttribute('aria-pressed',TTS.on);b.textContent=TTS.on?'■ หยุดอ่าน':'🔊 อ่านให้ฟัง'}}
+function ttsSpeak(){if(!TTS.on)return;if(TTS.i>=TTS.q.length){ttsStop();return}
+  const [el,t]=TTS.q[TTS.i],u=new SpeechSynthesisUtterance(t);u.lang='th-TH';if(TTS.voice)u.voice=TTS.voice;u.rate=TTS.rate;
+  u.onend=()=>{if(!TTS.on||u._x)return;TTS.i++;ttsSpeak()};u.onerror=e=>{if(u._x||e.error==='interrupted'||e.error==='canceled')return;TTS.i++;ttsSpeak()};
+  TTS.cur=u;ttsMark(el);speechSynthesis.speak(u)}
+function ttsStart(){if(!TTS.ok)return;speechSynthesis.cancel();TTS.q=ttsChunks();TTS.i=0;TTS.on=true;ttsUi();ttsSpeak()}
+function ttsStop(){if(!TTS.ok)return;TTS.on=false;if(TTS.cur)TTS.cur._x=true;speechSynthesis.cancel();ttsMark(null);ttsUi()}
+$('#sheet').addEventListener('click',e=>{if(e.target.closest('[data-tts]')){TTS.on?ttsStop():ttsStart()}});
+$('#sheet').addEventListener('change',e=>{const r=e.target.closest('[data-ttsrate]');if(!r)return;TTS.rate=+r.value;try{localStorage.setItem('ttsRate',TTS.rate)}catch(e){}
+  if(TTS.on){if(TTS.cur)TTS.cur._x=true;speechSynthesis.cancel();ttsSpeak()}});
+addEventListener('pagehide',()=>{if(TTS.ok)speechSynthesis.cancel()});
 function openSheet(html,wide){lastFocus=document.activeElement;const s=$('#sheet');s.className='card sheet taped'+(wide?' wide':'');
-  s.innerHTML='<button class="x" aria-label="ปิด" data-close>×</button>'+html;$('#veil').classList.add('on');s.scrollTop=0;(s.querySelector('button:not(.x)')||s.querySelector('.x')).focus()}
-function closeSheet(){$('#veil').classList.remove('on');lastFocus?.focus()}
+  ttsStop();s.innerHTML='<button class="x" aria-label="ปิด" data-close>×</button>'+ttsBar()+html;$('#veil').classList.add('on');s.scrollTop=0;(s.querySelector('button:not(.x)')||s.querySelector('.x')).focus()}
+function closeSheet(){ttsStop();$('#veil').classList.remove('on');lastFocus?.focus()}
 const initial=n=>esc(n.trim().charAt(0));
 function list(side){const S=SIDE[side],ps=ppl(side);const quiet=HOUSE[side]-ps.filter(p=>p.said.length).length;
   openSheet(`<h3 id="sheetTitle" class="${S.k}">${S.name}</h3><p style="margin:0 0 10px;color:var(--mute)">${HOUSE[side]} ที่นั่ง · เทป ${esc(tape.date)} · คนแรกคือหัวหน้าฝ่าย</p>`+
@@ -802,6 +834,7 @@ $('#veil').addEventListener('click',e=>{if(e.target.id==='veil'||e.target.closes
   const qb=e.target.closest('[data-q]');if(qb){$('#q').value=qb.dataset.q;return results(qb.dataset.q)}
   const w=e.target.closest('[data-p]');if(w){const[s,i]=w.dataset.p.split(':');return person(s,+i)}
   const b=e.target.closest('[data-list]');if(b)list(b.dataset.list)});
+
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#veil').classList.contains('on'))closeSheet()});
 render();route();
 }
