@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doสภา</title>
+<meta name="claude:search" content="Doสภา สรุปการประชุมสภาผู้แทนราษฎรแบบอ่านง่าย ผังที่นั่งฝ่ายค้านฝ่ายรัฐบาล ใครพูดอะไร ประธานพูดอะไร นายกฯ เข้าสภาไหม เลือกเทปย้อนหลัง สรุปสองฝ่าย ผลโหวต ข้อมูลจริงจากคลิป TPchannel">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@700;800&family=Sarabun:wght@400;600;700&family=Itim&display=swap" rel="stylesheet">
+<style>
+/* VOICE: civic notebook, plain and a little hand-made, like a student's scrapbook of the House
+   IDEA: a sheet of crumpled grid paper with paper cutouts taped on it (Champ's own mockups)
+   PICTURE: Champ's gold/purple duotone parliament building; a horseshoe of 500 seats
+   COLOUR and TYPE: paper white, ink black, gold #a8781c; seats in each party's own colour (Champ asked). Kanit wordmark, Sarabun text, Itim for margin notes
+   LAYOUT: landing = wordmark top-left, building along the bottom. Session = clip | info | chairs, seats + PM below; one column in portrait */
+:root{color-scheme:light;--ink:#141414;--mute:#5b5b5b;--gold:#a8781c;--opp:#3b3b3b;--gov:#b8891c;--paper:#fff;--line:#d8d8d8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{color:var(--ink);font:16px/1.6 Sarabun,"Noto Sans Thai",Tahoma,sans-serif;overflow-x:clip;background:#efefef}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:#f1f1f1 url(bg.webp) center/cover no-repeat}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.view{display:none;min-height:100svh}.view.on{display:block}
+.note{font-family:Itim,cursive;color:var(--mute)}
+/* ---------- landing ---------- */
+#home{position:relative;overflow:hidden;height:100svh;min-height:520px}
+.mark{font-family:Kanit,sans-serif;font-weight:800;line-height:.9;letter-spacing:-.01em;margin:0}
+.mark b{color:var(--gold);font-weight:800}
+#home .mark{position:absolute;left:clamp(20px,3.6vw,72px);top:clamp(40px,14vh,160px);font-size:clamp(72px,11.5vw,220px)}
+#home .sub{position:absolute;left:clamp(24px,4vw,80px);top:calc(clamp(40px,14vh,160px) + clamp(76px,11.5vw,230px));font-size:clamp(16px,1.4vw,22px);max-width:32ch;margin:0}
+.bld{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:max(100vw,1100px);max-width:none;border:0;padding:0;background:none;transition:transform .35s ease,filter .35s}
+.bld img{display:block;width:100%;height:auto}
+.bld:hover,.bld:focus-visible{transform:translateX(-50%) translateY(-8px);filter:saturate(1.15)}
+.hint{position:absolute;left:50%;bottom:calc(max(100vw,1100px)*.349 - 20px);transform:translateX(40px) rotate(-4deg);font-size:clamp(17px,1.6vw,24px);pointer-events:none;white-space:nowrap}
+.hint svg{display:block;width:70px;height:50px;margin:2px 0 0 -10px}
+@media (orientation:portrait),(max-width:700px){
+ #home .mark{left:0;right:0;text-align:center;top:15vh;font-size:clamp(64px,22vw,180px)}
+ #home .sub{left:0;right:0;margin:auto;text-align:center;top:calc(15vh + clamp(64px,22vw,180px) + 14px);padding:0 20px}
+ .bld{width:max(190vw,760px)}
+ .hint{bottom:calc(max(190vw,760px)*.35 + 10px);transform:translateX(10px) rotate(-4deg)}
+}
+/* ---------- session ---------- */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:14px max(3vw,14px)}
+.top .mark{font-size:34px;background:none;border:0;padding:0}
+.tapes{display:flex;gap:8px;overflow-x:auto;flex:1;padding:4px 2px;scrollbar-width:none}
+.tape{flex:none;background:#fffbe9;border:1px solid #d9cfa6;padding:6px 14px;font-size:15px;transform:rotate(-.6deg);box-shadow:0 1px 0 #0001;min-height:44px;text-align:left;max-width:240px}
+.tape:nth-child(2n){transform:rotate(.7deg)}
+.tape[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tape small{display:block;font-size:13px;opacity:.75;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sumbtn{background:var(--gold);color:#fff;border:0;padding:10px 20px;font-weight:700;font-size:17px;min-height:44px;box-shadow:3px 3px 0 var(--ink)}
+.sumbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.grid{display:grid;gap:clamp(18px,2.4vw,36px);padding:8px max(3vw,14px) 90px;max-width:1500px;margin:0 auto;
+ grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.62fr);grid-template-areas:"video info chairs" "seats seats pm" "seats seats src"}
+.card{background:var(--paper);position:relative;box-shadow:0 1px 2px #0002,0 8px 20px -14px #0005;padding:18px 20px}
+.card.taped::before{content:"";position:absolute;top:-11px;left:50%;width:96px;height:22px;transform:translateX(-50%) rotate(-3deg);background:#f4e7b3cc;border-left:1px dashed #0001;border-right:1px dashed #0001}
+.video{grid-area:video;padding:0;align-self:start}
+.screen{aspect-ratio:16/9;background:#1b1b1b;color:#eee;display:grid;place-items:center;text-align:center;position:relative;overflow:hidden;text-decoration:none}
+.screen img{position:absolute;inset:auto 0 0 0;width:100%;opacity:.3;filter:grayscale(.3)}
+.screen .play{position:relative;width:68px;height:68px;border-radius:50%;background:var(--gold);display:grid;place-items:center;margin:0 auto 8px;transition:transform .2s}
+.screen:hover .play{transform:scale(1.08)}
+.screen p{position:relative;margin:0;font-size:15px;padding:0 16px}
+.live{position:absolute;left:12px;top:12px;background:#fff;color:var(--ink);font-size:13px;font-weight:700;padding:1px 8px}
+.vmeta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 16px;font-size:14px;color:var(--mute)}
+.info{grid-area:info;background:none;box-shadow:none;text-align:center;padding:6px 0}
+.info .k{margin:0;font-size:clamp(16px,1.4vw,20px)}
+.info h1{font-size:clamp(28px,3vw,46px);line-height:1.15;margin:.25em 0 .2em;text-wrap:balance;font-weight:700}
+.info .sess{margin:0 0 .8em;color:var(--mute);font-size:15px}
+.nums{display:flex;justify-content:center;gap:clamp(18px,3vw,44px);flex-wrap:wrap}
+.nums div{font-size:15px;color:var(--mute)}
+.nums b{display:block;font-size:clamp(30px,3vw,44px);color:var(--ink);line-height:1.1;font-variant-numeric:tabular-nums}
+.topics{list-style:none;margin:6px auto 0;padding:0;max-width:540px;text-align:left}
+.topics li{border-top:1px dashed #c9c9c9}
+.topics a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;padding:11px 2px;text-decoration:none;font-size:15px;line-height:1.55}
+.topics time,.said time{font-variant-numeric:tabular-nums;color:var(--gold);font-weight:700;white-space:nowrap}
+.chairs{grid-area:chairs;align-self:start}
+.chairs h2,.pm h2,.src h2{font-size:20px;margin:0 0 8px}
+.chair{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;min-height:44px}
+.chair b{display:block}.chair span{font-size:14px;color:var(--mute)}
+.chair:hover b{text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:3px}
+.pm{grid-area:pm;align-self:start}
+.pm .yes{font-size:28px;font-weight:700;line-height:1.2}
+.src{grid-area:src;align-self:start;font-size:14px;color:var(--mute)}
+.src ul{margin:0;padding-left:1.1em}
+.bar{height:14px;background:#ececec;margin:10px 0 4px;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--gold)}
+.seats{grid-area:seats;background:none;box-shadow:none;padding:0;text-align:center}
+.fig{position:relative;max-width:760px;margin:0 auto}
+.fig svg{display:block;width:100%;height:auto;overflow:visible}
+.fig circle{cursor:pointer;transition:r .15s}
+.fig circle:hover{r:13}
+.cap{font-size:clamp(18px,1.9vw,28px);margin:6px 0 10px}
+.legend{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.legend button{border:2px solid currentColor;background:#fff;padding:8px 16px;font-weight:600;min-height:44px}
+.legend .o{color:var(--opp)}.legend .g{color:#8a6510}
+.plist{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin:14px auto 0;max-width:720px;font-size:14px}
+.plist span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.plist i{width:12px;height:12px;border-radius:50%;flex:none}
+.plist b{font-variant-numeric:tabular-nums}
+.small{font-size:13px;color:var(--mute);margin:10px auto 0;max-width:60ch}
+@media (orientation:portrait),(max-width:900px){
+ .grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"video" "info" "pm" "seats" "chairs" "src";padding-bottom:110px}
+ .top .sumbtn{position:fixed;left:14px;right:14px;bottom:14px;z-index:5;font-size:18px;padding:14px}
+ .top .mark{font-size:28px}
+ .tapes{order:3;flex-basis:100%}
+}
+/* ---------- sheet ---------- */
+.veil{position:fixed;inset:0;display:none;place-items:center;z-index:10;padding:16px}
+.veil.on{display:grid;background:#3b3b3b33;backdrop-filter:blur(1px)}
+.veil::before{content:"";position:fixed;inset:0;z-index:-1;background:url(bg.webp) center/cover;opacity:.92}
+.sheet{width:min(560px,100%);max-height:min(86svh,900px);overflow:auto;padding:26px 26px 30px;animation:drop .28s ease}
+.sheet.wide{width:min(780px,100%)}
+@keyframes drop{from{transform:translateY(14px) rotate(-.6deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}.bld{transition:none}}
+.x{position:sticky;top:-26px;float:right;margin:-12px -12px 0 0;width:44px;height:44px;border:0;background:#fff;font-size:24px;line-height:1}
+.back{border:0;background:none;padding:6px 0;min-height:44px;color:var(--mute)}
+.sheet h3{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:4px 0 4px}
+.side-o{color:var(--opp)}.side-g{color:#8a6510}
+.who{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 0;min-height:56px}
+.who .dot{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;overflow:hidden}
+.dot img,.face img{width:100%;height:100%;object-fit:cover;display:block}
+.face{flex:none;width:76px;height:76px;border-radius:50%;overflow:hidden;display:grid;place-items:center;color:#fff;font-size:30px;font-weight:700;border:3px solid var(--card,#fff);box-shadow:0 0 0 2px currentColor}
+.phead{display:flex;gap:14px;align-items:center}.credit{font-size:13px;color:var(--mute);margin:6px 0 0}
+.absent{margin-top:14px;padding:10px 12px;border:1px dashed var(--line);border-radius:8px;font-size:14px}
+.who b{display:block;line-height:1.3}.who span{font-size:14px;color:var(--mute)}
+.who em{margin-left:auto;font-style:normal;font-size:14px;color:var(--mute);white-space:nowrap}
+.lead{background:#fff7df;margin:0 -10px;padding:12px 10px;border-top:0}
+.tag{display:inline-block;font-size:12px;background:var(--ink);color:#fff;padding:0 6px;margin-left:6px;vertical-align:2px}
+.said{list-style:none;padding:0;margin:14px 0 0}
+.said li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px dashed var(--line)}
+.said a{text-decoration:none}
+.sum h4{font-size:19px;margin:22px 0 6px}
+.sum ul{margin:0;padding-left:1.2em}
+.sum li{margin:4px 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.two>div{border-top:4px solid;padding-top:8px}
+.issue{border-top:1px solid var(--line);padding:12px 0}
+.issue b{display:block;font-size:17px}
+.issue p{margin:4px 0}
+.pill{display:inline-block;font-size:13px;padding:1px 8px;margin:2px 4px 0 0;background:#f4ecd6}
+.pill.no{background:#ececec}
+.verdict{font-family:Itim,cursive;font-size:24px;transform:rotate(-2deg);display:inline-block;border:3px solid var(--ink);padding:0 12px;margin-top:6px}
+.ai{font-size:13px;color:var(--mute);border-top:1px solid var(--line);margin-top:22px;padding-top:10px}
+.tools{display:flex;gap:8px}
+.tools button{background:#fff;border:1.5px solid var(--ink);padding:8px 14px;min-height:44px;font-size:15px;box-shadow:2px 2px 0 var(--ink)}
+.tape.more{background:#fff;border-style:dashed;font-weight:700;position:sticky;right:0;transform:none;box-shadow:-8px 0 8px #fffbe9}
+.tapes .tape{max-width:200px}
+.tl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em 5.8em;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;min-height:48px}
+.tl span{font-size:14px;color:var(--mute)}.tl em{font-style:normal;font-size:13px;padding:1px 8px;background:#ececec;white-space:nowrap}.tl em.ok{background:var(--gold);color:#fff}
+.tl.on{background:#fff6d8}
+h4.mo{margin:16px 0 2px;font-size:15px;color:var(--gold)}
+.h26{margin:16px 0 4px;padding:8px 10px;border:1px dashed var(--gold);font-size:14px;color:#6b4e12}
+.seg{display:flex;gap:6px;margin:8px 0}.seg button{border:1px solid var(--ink);background:#fff;padding:6px 12px;min-height:40px;font-size:14px}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+#motion{font:inherit;font-size:14px;padding:6px;min-height:40px;max-width:100%}
+.vkey{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin:6px 0}.vkey i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:1.5px solid #141414}
+.v-y{background:#141414}.v-n{background:#e6cf8a}.v-a{background:#9c9c9c}.v-x{background:#fff}.v-abs{background:none;border-style:dashed!important;border-color:#888!important}.v-ag{background:#fff;border:3px solid #c2185b!important}
+.vl{list-style:none;padding:0;margin:6px 0}.vl li{display:flex;justify-content:space-between;gap:10px;border-top:1px dashed var(--line);padding:4px 0}
+.vt div{border-top:1px solid var(--line);padding:6px 0}.vt span{display:block;font-size:14px;color:var(--mute)}.vt em{font-style:normal;font-weight:700}
+.lk{background:none;border:0;padding:0;text-decoration:underline;font:inherit;cursor:pointer}
+.fc{margin-top:8px;padding:8px 10px;background:#faf7ee;border-left:3px solid var(--gold);font-size:14px}.fc p{margin:4px 0}
+.fcb{display:inline-block;font-size:12px;padding:1px 7px;margin-right:4px;border:1px solid #141414;background:#fff;white-space:nowrap}
+.fc-doc{background:#141414;color:#fff}.fc-case{background:#e6cf8a}.fc-unv{border-style:dashed}.fc-op{background:#ececec}.fc-den{background:#fff6d8}
+#q{width:100%;font:inherit;font-size:18px;padding:10px 12px;border:1.5px solid var(--ink);margin:4px 0 8px;box-sizing:border-box}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.chips button{border:1px solid #d9cfa6;background:#fffbe9;padding:4px 12px;min-height:36px}
+.hit{border-top:2px solid var(--ink);margin-top:10px}.hit .who{border-top:0}
+mark{background:#f4e7b3;padding:0 1px}
+.gl dt{font-weight:700;margin-top:12px}.gl dd{margin:2px 0 0;color:#333}
+@media (orientation:portrait),(max-width:900px){.tools button{padding:6px 10px;font-size:14px}}
+
+/* รอบ 3: ตัวเลขเข้าประชุม ไทม์ไลน์โล่งขึ้น รายการเทปบรรทัดเดียว */
+.nums .nb{background:none;border:0;padding:4px 6px;font:inherit;font-size:15px;color:var(--mute);cursor:pointer;border-bottom:2px dotted transparent}
+.nums .nb:hover,.nums .nb:focus-visible{border-bottom-color:var(--gold)}
+.nums .nb b{display:block;font-size:clamp(30px,3vw,44px);color:var(--ink);line-height:1.1;font-variant-numeric:tabular-nums}
+.tmeta{margin:18px auto 0;max-width:540px;text-align:left;font-size:14px;color:var(--mute)}.tmeta b{color:var(--ink)}
+.topics a time{display:inline-block;background:#f6ecc8;color:#7a5c12;border-radius:999px;padding:1px 10px;font-size:13px;margin-top:2px}
+.topics a:hover span{text-decoration:underline}
+.topics li.more{border-top:1px dashed #c9c9c9;padding:10px 0;text-align:center}
+.topics li.more button{background:#fffbe9;border:1px solid #d9cfa6;padding:6px 16px;font:inherit;font-size:14px;cursor:pointer;min-height:40px}
+.tl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl .ln{font-size:13px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.tl em{text-align:center}
+.tapes .tape small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h4.ap{display:flex;align-items:center;gap:8px;margin:14px 0 4px}h4.ap i{width:12px;height:12px;border-radius:50%}
+.an{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 12px}
+@media (max-width:600px){.tl{grid-template-columns:6.5em minmax(0,1fr) auto}.tl .ln{display:none}}
+.said.pr li{font-size:15px}.said.pr .rul{color:var(--mute)}details summary{cursor:pointer;margin:6px 0;color:var(--gold);font-weight:700}
+.nums .nh{display:block;font-size:12px;color:var(--gold)}
+</style>
+</head>
+<body>
+
+<section id="home" class="view on" aria-label="หน้าแรก">
+  <h1 class="mark"><b>Do</b>สภา</h1>
+  <p class="sub">ดูว่าสภาคุยอะไรกัน ใครพูดอะไร ฝ่ายไหนคิดยังไง กดดูคลิปจริงได้ทุกนาที</p>
+  <p class="hint note">แตะที่สภาเพื่อเข้าไปดู
+    <svg viewBox="0 0 70 50" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round"><path d="M10 4c4 18 14 30 34 38"/><path d="M34 44l11-1-5-10"/></svg></p>
+  <button class="bld" id="enter" aria-label="เข้าสู่หน้าการประชุมสภา"><img src="building.webp" alt="อาคารรัฐสภา" width="1920" height="670"></button>
+</section>
+
+<section id="session" class="view" aria-label="การประชุมสภา">
+  <header class="top">
+    <button class="mark" id="home-link" aria-label="กลับหน้าแรก"><b>Do</b>สภา</button>
+    <div class="tapes" id="tapes" role="group" aria-label="เลือกเทปย้อนหลัง"></div>
+    <div class="tools"><button id="findbtn">ค้นหาเรื่อง</button><button id="glossbtn">ศัพท์สภา</button></div>
+    <button class="sumbtn" id="sumbtn">สรุปเทปนี้</button>
+  </header>
+  <main class="grid">
+    <div class="card video taped">
+      <a class="screen" id="screen" target="_blank" rel="noopener"><img src="building-sm.webp" alt=""><span class="live" id="live"></span>
+        <div><div class="play" aria-hidden="true"><svg width="22" height="24" viewBox="0 0 22 24"><path d="M3 2l18 10L3 22z" fill="#fff"/></svg></div><p>เปิดคลิปเต็มบน YouTube</p></div>
+      </a>
+      <div class="vmeta"><span id="vdate"></span><span id="vlen"></span></div>
+    </div>
+    <div class="card info">
+      <p class="k" id="when"></p>
+      <h1 id="topic"></h1>
+      <p class="sess" id="sess"></p>
+      <div class="nums">
+        <button class="nb" id="nMem"><b>499</b>สส. ที่มีอยู่</button>
+        <button class="nb" data-att="in"><b id="nIn"></b>เข้าประชุม</button>
+        <button class="nb" data-att="out"><b id="nOut"></b>ไม่เข้าประชุม<small id="nOutH" class="nh"></small></button>
+      </div>
+      <p class="tmeta" id="tmeta"></p><ul class="topics" id="topics"></ul>
+    </div>
+    <aside class="card chairs taped"><h2>ประธานในที่ประชุม</h2><div id="chairs"></div></aside>
+    <aside class="card pm"><h2>นายกฯ เข้าสภาไหม</h2><div id="pm"></div></aside>
+    <aside class="card src"><h2>ที่มาของข้อมูล</h2><ul id="src"></ul></aside>
+    <section class="card seats">
+      <div class="fig"><svg id="hemi" viewBox="0 0 1000 770" role="img" aria-label="ผังที่นั่งในสภา 500 ที่นั่ง"></svg></div>
+      <p class="cap">ตำแหน่งในสภา แบ่งฝ่ายค้านและฝ่ายรัฐบาล</p>
+      <div class="legend"><button class="o" data-side="opp">ฝ่ายค้าน <span id="cOpp"></span> คน</button><button class="g" data-side="gov">ฝ่ายรัฐบาล <span id="cGov"></span> คน</button></div>
+      <div id="vbar"></div><p class="h26" id="h26note" hidden></p>
+      <div class="plist" id="plist"></div>
+      <p class="note" style="margin:10px 0 0">จุดมีวงดำ = คนที่พูดในเทปนี้ แตะเพื่อดูว่าพูดอะไร</p>
+      <p class="small">จำนวน สส. แต่ละพรรคตามวิกิพีเดีย (ธ.ค. 2569) ยกเว้นที่นั่งสระแก้ว เขต 3 ที่เรานับเป็นที่นั่งว่างจนกว่า กกต. จะรับรองผลเลือกตั้งซ่อม แบ่งฝ่ายตามรายงานของ THE STANDARD (มี.ค. 2569) ซึ่งอาจเปลี่ยนไปแล้ว สีพรรคเป็นสีโดยประมาณ ตำแหน่งจุดในผังไม่ใช่ที่นั่งจริงของแต่ละคน</p>
+    </section>
+  </main>
+</section>
+
+<div class="veil" id="veil"><div class="card sheet taped" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div></div>
+
+<script>
+{
+/* ข้อมูลสภาชุดที่ 27 (ไม่เปลี่ยนตามเทป) */
+/* จำนวน สส. ต่อพรรคตามวิกิพีเดีย (ธ.ค. 2569) · ฝ่ายตาม THE STANDARD (มี.ค. 2569) · สีโดยประมาณ */
+const PARTIES=[
+ {n:'ประชาชน',k:120,s:'opp',c:'#f47933'},{n:'กล้าธรรม',k:57,s:'opp',c:'#1f7a4d'},{n:'ประชาธิปัตย์',k:21,s:'opp',c:'#29a8e0'},
+ {n:'ไทรวมพลัง',k:6,s:'opp',c:'#8e8e8e'},{n:'รวมไทยสร้างชาติ',k:2,s:'opp',c:'#24408e'},{n:'เสรีรวมไทย',k:1,s:'opp',c:'#a3a3a3'},{n:'ไทยภักดี',k:1,s:'opp',c:'#b0b0b0'},
+ {n:'ที่นั่งว่าง (สระแก้ว เขต 3)',k:1,s:'vac',c:'#ffffff'},
+ {n:'พรรคเล็กฝ่ายรัฐบาล (13 พรรค)',k:25,s:'gov',c:'#9c9c9c'},{n:'เพื่อไทย',k:74,s:'gov',c:'#e3001b'},{n:'ภูมิใจไทย',k:192,s:'gov',c:'#1b2a6b'}];
+const HOUSE={total:500,members:499,vacNote:'ที่นั่ง สส. สระแก้ว เขต 3 ว่างอยู่ เลือกตั้งซ่อมไปเมื่อ 6 ธ.ค. 2569 และรอ กกต. รับรองผล ระหว่างนี้สภามี สส. 499 คน',gov:PARTIES.filter(p=>p.s==='gov').reduce((a,p)=>a+p.k,0),opp:PARTIES.filter(p=>p.s==='opp').reduce((a,p)=>a+p.k,0),
+ speaker:[{n:'โสภณ ซารัมย์',r:'ประธานสภาผู้แทนราษฎร'},{n:'มัลลิกา จิระพันธุ์วาณิช',r:'รองประธานสภา คนที่ 1'},{n:'เลิศศักดิ์ พัฒนชัยกุล',r:'รองประธานสภา คนที่ 2'}],
+ pm:'อนุทิน ชาญวีรกูล',oppLeader:'ณัฐพงษ์ เรืองปัญญาวุฒิ'};
+
+/* รูปจาก Wikimedia Commons (ไฟล์ในโฟลเดอร์ p/) */
+const PH={
+ 'อนุทิน ชาญวีรกูล':['anutin','Jonathan Mazin','CC BY-SA 4.0','199532693'],'ณัฐพงษ์ เรืองปัญญาวุฒิ':['natthaphong',"The People's Party",'CC0','180251783'],
+ 'ชวน หลีกภัย':['chuan','DMPm1','CC BY 4.0','201485301'],'พริษฐ์ วัชรสินธุ':['parit','Sirakorn','CC BY 4.0','198468859'],
+ 'พล.ต.อ.เสรีพิศุทธ์ เตมียเวส':['seripisut','Amnatceo','CC0','187267368'],'นพ.วรงค์ เดชกิจวิกรม':['warong','Government of Thailand','CC BY 2.0','142115643'],
+ 'ปกรณ์วุฒิ อุดมพิพัฒน์สกุล':['pakornwut','MGR Online VDO','CC BY 3.0','146061997'],'กรวีร์ ปริศนานันทกุล':['korawee','MGR Online VDO','CC BY 3.0','147153647'],
+ 'ศุภชัย ใจสมุทร':['supachai','Government of Thailand','CC BY 2.0','133183725'],'อัครเดช วงษ์พิทักษ์โรจน์':['akkradet','MGR Online VDO','CC BY 3.0','144964512'],
+ 'รังสิมันต์ โรม':['rome','Kanda123456','CC BY 4.0','202477793'],'กาญจน์ ตั้งปอง':['karn','Popcorniii31','CC BY-SA 4.0','195749467'],
+ 'มัลลิกา จิระพันธุ์วาณิช':['mallika','U.S. Embassy Bangkok','Public domain','194788642'],'เลิศศักดิ์ พัฒนชัยกุล':['lertsak','POLITICA','CC BY 3.0','186356545'],
+ 'จาตุรนต์ ฉายแสง':['chaturon',"Palrak",'CC BY 3.0','138681830'],
+ 'กรณ์ จาติกวณิช':['korn',"NewsClear",'CC BY 3.0','130733537'],
+ 'ทรงศักดิ์ ทองศรี':['songsak',"พบเมืองไทย NEWS RAYONG ONLINE",'CC BY 3.0','139457744'],
+ 'ฐิติมา ฉายแสง':['thitima',"Pakgad lettuce",'CC0','179247002'],
+ 'นภินทร ศรีสรรพางค์':['napintorn',"Ministry of Economy, Trade and Industry of Japan",'CC BY 4.0','156392288'],
+ 'ปิยรัฐ จงเทพ':['piyarat',"MGR Online VDO",'CC BY 3.0','140084269'],
+ 'ปรีติ เจริญศิลป์':['preeti',"Teesangin",'CC0','156499425'],
+ 'จูรี นุ่มแก้ว':['juree',"Unknown",'CC BY-SA 4.0','195961279'],
+ 'ปกรณ์ นิลประพันธ์':['pakorn',"MGR Online VDO",'CC BY-SA 4.0','190001461'],
+ 'วราวุธ ศิลปอาชา':['varawut',"NewsClear",'CC BY 3.0','130733447'],
+ 'ภราดร ปริศนานันทกุล':['paradorn',"MGR Online VDO",'CC BY 3.0','182872766'],
+ 'สิริพงศ์ อังคสกุลเกียรติ':['siripong',"Prachatai",'CC BY 3.0','168440236'],
+ 'พลพีร์ สุวรรณฉวี':['polpee',"MGR Online VDO",'CC BY 3.0','194390767'],
+ 'ศิริกัญญา ตันสกุล':['sirikanya',"The People\'s Party (Thailand)",'CC0','185135801'],
+ 'ศุภณัฐ มีนชัยนันท์':['supanat',"KrebsLovesFiesh",'CC BY-SA 4.0','141987673'],
+ 'ศุภจี สุธรรมพันธุ์':['supajee',"World Intellectual Property Organization",'CC BY 4.0','195386219'],
+ 'วีระยุทธ กาญจน์ชูฉัตร':['veerayooth',"The People\'s Party (Thailand)",'CC0','180064541'],
+ 'พัฒนา พร้อมพัฒน์':['pattana',"U.S. Embassy Bangkok",'Public domain','195043742'],
+ 'รุทธพล เนาวรัตน์':['ruttapon',"MGR Online VDO",'CC BY 3.0','182871265'],
+ 'อภิสิทธิ์ เวชชาชีวะ':['abhisit',"Government of Thailand",'CC BY 2.0','178018553'],
+ 'อนุสรณ์ ธรรมใจ':['anusorn',"TineMethavee",'CC BY-SA 4.0','170933336'],
+ 'สุรเชษฐ์ ประวีณวงศ์วุฒิ':['surachet',"Akitstika",'CC BY-SA 4.0','173919409'],
+ 'ไชยชนก ชิดชอบ':['chaichanok2',"Photo: UNODC / Laura Gil",'CC BY 4.0','186412889'],
+ 'อัครนันท์ กัณณ์กิตตินันท์':['akkaranan',"Bigteeeiei",'CC BY-SA 4.0','204244873'],
+ 'ชัยชนะ เดชเดโช':['chaichana',"MGR Online VDO",'CC BY 3.0','136399506'],
+ 'การดี เลียวไพโรจน์':['karndee',"MGR Online VDO",'CC BY 3.0','180958108'],
+ 'โสภณ ซารัมย์':['sophon',"MGR Online VDO",'CC BY 3.0','186396976']};
+const face=(n,cls='dot',bg='#777')=>{const f=PH[n];return `<span class="${cls}" style="background:${bg}">${f?`<img src="p/${f[0]}.webp" alt="" loading="lazy">`:esc(n.replace(/^(พล\.[ตอ]\.[ทตอ]\.|นพ\.)/,'').trim().charAt(0))}</span>`};
+const credit=n=>{const f=PH[n];return f?`<p class="credit">รูป: ${esc(f[1])} · ${esc(f[2])} · <a href="https://commons.wikimedia.org/wiki/Special:Redirect/page/${f[3]}" target="_blank" rel="noopener">Wikimedia Commons</a></p>`:''};
+
+/* เทป: เวลาในคลิปเป็นวินาที */
+const T=[
+{id:'ncm7',att:{"present": 483, "reads": [[700, 340], [28400, 483]], "src": "ป้ายบนจอในคลิป"},vid:'_j2IXeBR_H0',date:'7 ธ.ค. 2569',day:'วันจันทร์',kind:'ถ่ายทอดสด',len:28680,done:true,
+ topic:'อภิปรายไม่ไว้วางใจ 18 รัฐมนตรี วันแรก',
+ absent:'คลิปไม่ได้บอกว่าใครขาดประชุม การอภิปรายไม่มีการนับองค์ประชุมหรือลงมติให้เห็นรายชื่อ รายชื่อคนที่ไม่มาจะรู้ได้จากบันทึกการลงมติวันที่ 11 ธ.ค. 2569 ซึ่งสภาเผยแพร่รายชื่อผู้ไม่ได้ลงคะแนน เราจะเติมให้หลังผลออก',
+ sess:'สภาฯ ชุดที่ 27 ปีที่ 1 ครั้งที่ 31 สมัยสามัญประจำปีครั้งที่สอง · ญัตติอภิปรายทั่วไปเพื่อลงมติไม่ไว้วางใจรัฐมนตรีรายบุคคล 18 คน (รัฐธรรมนูญ มาตรา 151) · อภิปราย 7–10 ธ.ค. ลงมติ 11 ธ.ค. 2569',
+ agenda:'https://pis.parliament.go.th/PARWeb/doc/meeting-agenda/MeetingAgendaDetailForQRCode?meetId=354465',
+ topics:[[222,'ตกลงกรอบเวลา 72 ชม. (ฝ่ายค้าน 51 · ครม. 17 · ประธาน 4)'],[766,'ผู้นำฝ่ายค้านเสนอญัตติ 18 รัฐมนตรี'],[2367,'ผู้นำฝ่ายค้านอภิปราย "ระบอบสีน้ำเงิน" ท่ามกลางการประท้วง'],[5422,'ประธานชี้แจงกรอบการอภิปราย'],[5805,'วัสวัฒน์: ชายแดน ทหาร และทุนเทา'],[7637,'วรงค์: โครงการ TH-AI Passport'],[10234,'เสรีพิศุทธ์: ทะเบียนบ้านนายกฯ ที่ดินเขากระโดง สนามแข่งรถ'],[14875,'ปกรณ์วุฒิ: สภาตรวจสอบเรื่องในอดีตได้ไหม'],[15049,'ชวน: การแทรกแซงโยกย้ายข้าราชการ'],[19110,'พริษฐ์: คดีฮั้วเลือก สว.']],
+ chairs:[
+  {n:'โสภณ ซารัมย์',r:'ประธานสภาผู้แทนราษฎร',at:'ช่วงเปิดประชุม (ผู้ประกาศแจ้งชื่อ)',said:[[222,'ให้วิปทั้งสองฝ่ายเสนอกรอบเวลาก่อนเริ่มอภิปราย'],[798,'แจ้งว่าคณะรัฐมนตรีติดพิธีทำบุญ และเชื่อว่าจะรีบตามมา'],[2600,'วางกติกาการประท้วง: ต้องนั่งลงก่อน ประธานจะให้พูดทีละคน'],[2817,'ให้ผู้นำฝ่ายค้านอภิปรายต่อ ถ้าข้อไหนผิดข้อบังคับค่อยประท้วง แล้วประธานจะวินิจฉัย'],[5430,'อ่านกรอบ: ต้องอยู่ในประเด็น ไม่ซ้ำซาก ไม่ใช้คำไม่สุภาพ ผู้อภิปรายต้องรับผิดชอบสิ่งที่พูด'],[5454,'ย้ำว่าเฉพาะนายกฯ และรัฐมนตรีที่มีสิทธิ์ลุกชี้แจง']]},
+  {n:'ไม่ได้ขึ้นชื่อในคลิป (ผู้ชาย)',r:'ผู้ทำหน้าที่ประธาน',at:'ช่วงเสรีพิศุทธ์ ชวน และพริษฐ์',note:'คลิปไม่ได้ขึ้นชื่อผู้นั่งบัลลังก์ช่วงนี้ ช่วงที่พูดถึงข้าราชการรัฐสภาฟังจากเนื้อหาน่าจะเป็นประธานสภา',said:[[10521,'วินิจฉัยว่าเรื่องที่ยังเป็นคดีอยู่ ถ้าเกี่ยวกับการกระทำของนายกฯ ก็พูดในสภาได้'],[10805,'ไม่อนุญาตให้ผู้อภิปรายเรียกผู้ประท้วงว่า "โง่" และขอให้ถอนคำ'],[18974,'ชี้แจงว่าการบรรจุข้าราชการรัฐสภายุคนี้ไม่ถูกการเมืองแทรกแซง หลังนายชวนพูดเรื่องนี้'],[20773,'บอกว่าถ้าประท้วงซ้ำเรื่องเดิม ประธานจะวินิจฉัยเอง และถ้าไม่ฟังอาจเชิญออกจากห้อง'],[24663,'วินิจฉัยว่าการประท้วงเป็นสิทธิ์ตามข้อบังคับ ส่วนการพาดพิงคนนอก ผู้อภิปรายต้องรับผิดชอบเอง'],[28647,'สั่งให้พริษฐ์ถอนคำพูดที่โยงถึง สส.ภูมิใจไทย "หลายท่าน"']]},
+  {n:'ไม่ได้ขึ้นชื่อในคลิป (ผู้หญิง)',r:'ผู้ทำหน้าที่ประธาน',at:'ราว 4:07–4:11 ชม. ในคลิป',note:'คลิปไม่ได้ขึ้นชื่อผู้นั่งบัลลังก์ช่วงนี้',said:[[14947,'ตีความว่าข้อกล่าวหาในญัตติหมายถึงช่วงที่อนุทินเป็นนายกฯ และ รมว.มหาดไทย แต่ให้อยู่ในดุลพินิจของผู้อภิปราย'],[15040,'ให้สมาชิกไปอ่านข้อบังคับเรื่องเอกสิทธิ์ในการอภิปรายให้เข้าใจ']]}],
+ pm:{came:true,sec:null,note:'ตอนเปิดประชุมนายกฯ ยังไม่อยู่ ผู้นำฝ่ายค้านทักเรื่องนี้ ประธานแจ้งว่า ครม. ติดพิธีทำบุญ ราว 2:08 ชม. ในคลิป ผู้อภิปรายพูดว่าเห็นนายกฯ อยู่ในห้องแล้ว นายกฯ ไม่ได้ลุกพูดในคลิปนี้ แต่ขึ้นชี้แจงเวลา 21.40 น. คืนเดียวกัน (ไทยพีบีเอส)'},
+ people:{
+ opp:[{n:HOUSE.oppLeader,r:'ผู้นำฝ่ายค้าน',p:'พรรคประชาชน',lead:1,said:[[785,'ทักว่ารัฐมนตรีมาบางตา โดยเฉพาะนายกฯ ที่ยังไม่อยู่ในห้อง'],[822,'บอกว่า 242 วันตั้งแต่แถลงนโยบาย นายกฯ ไม่เคยแสดงความรับผิดชอบต่อสภา'],[869,'เสนอญัตติไม่ไว้วางใจรัฐมนตรีรายบุคคล 18 คน รับรองโดย สส. 145 คน'],[979,'ข้อกล่าวหาหลักคือ "ระบอบสีน้ำเงิน" กินรวบประเทศ รวมถึงการโกงเลือกตั้ง'],[4383,'กล่าวหาว่าคดีโกงเลือก สว. ถูกตัดตอนไม่ให้ถึงผู้บงการ'],[4600,'บอกว่าการทุจริตกินโอกาสการศึกษาของเด็กและโอกาสพัฒนาเศรษฐกิจ'],[4708,'บอกว่ารัฐบาลไม่ได้แก้ปัญหาทุนเทาและแก๊งอาชญากรข้ามชาติจริงจัง'],[5380,'ปิดท้ายว่า ระบอบสีน้ำเงินมีจริงไหม ให้ประชาชนเป็นคนตัดสิน']]},
+  {n:'วสวรรธน์ พวงพรศรี',r:'สส.บัญชีรายชื่อ',p:'พรรคไทรวมพลัง',said:[[5841,'เปิดว่าจะ "กระชากหน้ากาก" ผู้นำที่อ้างความรักชาติ'],[5856,'บอกว่างบสร้างรั้วชายแดนไม่คืบ และเงินเยียวยาทหารตามแนวชายแดนยังได้ไม่ครบ'],[5874,'บอกว่าทุนเทา สแกมเมอร์ และพนันออนไลน์ยังอยู่ตามแนวชายแดน'],[6025,'ยกเหตุกระสุนจากฝั่งเมียนมาตกใส่เด็ก'],[6473,'ถามว่าทำไมปล่อยให้อีกฝ่ายก่อสร้างใกล้แนวชายแดนจนเสร็จ'],[7587,'เรียกร้องให้เลิกใช้กระแสรักชาติ แล้วกลับมาทำงานที่ตัวเองมีอำนาจ']]},
+  {n:'นพ.วรงค์ เดชกิจวิกรม',r:'สส.บัญชีรายชื่อ',p:'พรรคไทยภักดี',said:[[7665,'อภิปรายโครงการ TH-AI Passport (ข่าวระบุวงเงินราว 1.6 พันล้านบาท) ซึ่งเคยพูดมาแล้ว 2 ครั้ง'],[7752,'โครงการตั้งเป้าให้คนอายุ 15 ปีขึ้นไป 5 ล้านคนได้ใช้ AI'],[7811,'บอกว่ากิจการร่วมค้า TH เป็นผู้ชนะ และมีการแก้สัญญาภายหลัง'],[8479,'เงื่อนไขกำหนดให้มีจอในร้านสะดวกซื้อไม่น้อยกว่า 1,500 สาขา 6,000 จอ'],[8931,'อ้างหลักฐานว่าจอดิจิทัลที่เช่าได้จริงมีแค่ไม่กี่สาขา'],[10045,'บอกว่าราคาที่บริษัทต่างๆ เสนอใกล้กันผิดปกติ จึงสงสัยว่ามีการฮั้ว']]},
+  {n:'พล.ต.อ.เสรีพิศุทธ์ เตมียเวส',r:'สส.บัญชีรายชื่อ หัวหน้าพรรค',p:'พรรคเสรีรวมไทย',said:[[10250,'อภิปรายนายกฯ 4 ประเด็น และ รมว.ดีอี ไชยชนก ชิดชอบ 3 ประเด็น'],[10273,'กล่าวหาว่านายกฯ ย้ายทะเบียนบ้านไปบุรีรัมย์ตั้งแต่ปี 2558 โดยไม่ชอบด้วยกฎหมาย'],[10430,'ยกความเห็นกฤษฎีกาและ ป.ป.ช. ว่าที่ดินเขากระโดง 5,083 ไร่เป็นของการรถไฟ'],[11833,'ถามว่าทำไมไม่เพิกถอนเอกสารสิทธิ์ที่ออกทับที่การรถไฟ'],[13392,'พูดเรื่องสนามแข่ง MotoGP ที่รัฐอาจถูกฟ้องราว 237 ล้านบาท'],[13846,'อ้างแผนที่ว่าสนามแข่งรถและสนามฟุตบอลสร้างทับทางและห้วยสาธารณะ']]},
+  {n:'รังสิมันต์ โรม',r:'สส.บัญชีรายชื่อ',p:'พรรคประชาชน',said:[[28374,'ลุกแย้งคำวินิจฉัยของประธานตามข้อ 69 ที่สั่งให้พริษฐ์ถอนคำ']]},
+  {n:'วุฒากร นุตยกุล',r:'สส.นนทบุรี เขต 1',p:'พรรคประชาชน',said:[[3081,'ลุกประท้วงตอบโต้ผู้ที่ประท้วงผู้นำฝ่ายค้าน'],[28172,'ขอให้รอพริษฐ์อภิปรายจบก่อน แล้วค่อยใช้สิทธิ์พาดพิง']]},
+  {n:'กาญจน์ ตั้งปอง',r:'สส.ตรัง',p:'พรรคประชาธิปัตย์',said:[[5296,'ประท้วงประธานตามข้อ 9 ว่าตั้งแต่เช้ามีแต่ สส.ฝ่ายรัฐบาลที่ลุกประท้วง ขอให้คุมการประชุม']]},
+  {n:'ปกรณ์วุฒิ อุดมพิพัฒน์สกุล',r:'สส.',p:'พรรคประชาชน',said:[[14884,'ขอให้ประธานยืนยันว่าสภาตรวจสอบการกระทำในอดีตของรัฐมนตรีได้ เพราะกระทบคุณสมบัติในปัจจุบัน']]},
+  {n:'ชวน หลีกภัย',r:'สส.',p:'พรรคประชาธิปัตย์',said:[[15128,'แย้งคำพูดนายกฯ ที่ว่าฝ่ายค้านเปิดอภิปรายเพราะ "ไม่มีงานทำ"'],[15155,'เล่าว่าเคยเป็นผู้นำฝ่ายค้าน 3 สมัยและนายกฯ 2 สมัย จึงเข้าใจทั้งคนอภิปรายและคนถูกอภิปราย'],[15852,'ยกพระราชดำรัสเปิดประชุมรัฐสภา ที่ให้ยึดประโยชน์สุขของประชาชน'],[16971,'อธิบาย "วงจรอุบาทว์" ที่การเมืองเข้าไปคุมการโยกย้ายข้าราชการ'],[17500,'ยกตัวอย่าง อสม. ที่ถูกนักการเมืองนำไปใช้ประโยชน์ เคยทำหนังสือถึงปลัด สธ. 2 ฉบับแต่ไม่ได้คำตอบ'],[18321,'เตือนว่าถ้าปล่อยให้การเมืองคุมการโยกย้าย คนดีจะหมดกำลังใจ']]},
+  {n:'พริษฐ์ วัชรสินธุ',r:'สส. ประธานวิปฝ่ายค้าน',p:'พรรคประชาชน',said:[[434,'ในฐานะประธานวิปฝ่ายค้าน ยืนยันกรอบเวลาตามที่วิป 3 ฝ่ายตกลง'],[3145,'เห็นด้วยกับประธานว่าการอภิปรายต้องเน้นการกระทำของรัฐมนตรี 18 คนตามญัตติ'],[19110,'อภิปรายเรื่องการเลือก สว. ปี 2567 ที่ฝ่ายค้านเรียกว่า "ฮั้ว สว."'],[19883,'แบ่งสิ่งที่กล่าวหาเป็น 2 ช่วง ตั้งแต่ก่อนวันเลือกจนถึงวันเลือกระดับประเทศ'],[21008,'อ้างว่าพยาน 3 คนที่กลับคำให้การ มีจังหวะเวลาที่น่าสงสัย'],[21905,'กล่าวหาว่ามี "โพย" กำกับการลงคะแนนของผู้สมัคร สว.'],[22797,'แสดงข้อมูลการจองห้องพักโรงแรม 26 ห้องสำหรับผู้สมัคร'],[25706,'อ้างว่าผู้สมัคร สว. บางจังหวัดไปรวมตัวกันที่โรงแรมในอยุธยา'],[26821,'สรุปว่าการได้ สว. 138 คนเป็นแค่จุดเริ่มต้นของการคุมสภาสูง']]}],
+ gov:[{n:HOUSE.pm,r:'นายกรัฐมนตรี และ รมว.มหาดไทย',p:'พรรคภูมิใจไทย',lead:1,said:[]},
+  {n:'กรวีร์ ปริศนานันทกุล',r:'สส.อ่างทอง ประธานวิปรัฐบาล',p:'พรรคภูมิใจไทย',said:[[253,'สรุปกรอบเวลา 72 ชม. ตามที่วิป 3 ฝ่ายตกลง และลงมติเช้าวันศุกร์ที่ 11 ธ.ค.'],[393,'บอกว่ารัฐมนตรีมีเวลาตอบเฉลี่ยไม่ถึงคนละชั่วโมง จึงขอให้ประท้วงเท่าที่จำเป็น']]},
+  {n:'ศุภชัย ใจสมุทร',r:'สส.',p:'พรรคภูมิใจไทย',said:[[607,'ถามประธานว่า สส. ที่มีคดีอยู่มีสิทธิ์อภิปรายไหม (ประธานตอบว่ามี ถ้ายังเป็นสมาชิก)'],[2911,'ประท้วงผู้นำฝ่ายค้านเรื่องการพูดถึง สว.'],[19251,'ประท้วงพริษฐ์ตามข้อ 69 ว่าเป็นการใส่ร้าย']]},
+  {n:'อัครเดช วงษ์พิทักษ์โรจน์',r:'สส.ราชบุรี',p:'พรรคภูมิใจไทย',said:[[2374,'ประท้วงผู้นำฝ่ายค้านตามข้อ 9 ขอให้ประธานคุมการประชุม'],[3741,'เสนอว่าผู้ประท้วงต้องแจ้งชื่อและนามสกุลให้ชัดก่อนประท้วง'],[28580,'ประท้วงตามข้อ 71 ว่าคำวินิจฉัยของประธานถือเป็นเด็ดขาด']]},
+  {n:'พล.ต.ท.สุรพล วิรัตน์โยสินทร์',r:'สส.จันทบุรี เขต 1',p:'พรรคภูมิใจไทย',said:[[3499,'ประท้วงผู้นำฝ่ายค้านว่าคำว่า "ระบอบสีน้ำเงิน" ฟุ่มเฟือยและไม่มีอยู่จริง และเรื่องยังอยู่ระหว่างดำเนินคดี'],[4781,'ประท้วงอีกครั้งตามข้อ 69 ว่าใช้ถ้อยคำฟุ่มเฟือย']]},
+  {n:'ยศวัฒน์ มาไพศาลสิน',r:'สส.',p:'พรรคภูมิใจไทย',said:[[3539,'ประท้วงผู้นำฝ่ายค้านตามข้อ 69 ว่าพูดซ้ำซาก'],[11454,'ขอให้ประธานควบคุมการประชุมช่วงเสรีพิศุทธ์อภิปราย'],[14129,'ประท้วงผู้อภิปรายและขอให้ผู้ประท้วงรอประธานอนุญาตก่อนพูด']]},
+  {n:'วิชัย สุดสวาสดิ์',r:'สส.ชุมพร เขต 1',p:'พรรคภูมิใจไทย',said:[[5116,'ประท้วงประธานตามข้อ 9 ขอให้วินิจฉัยให้ชัด ไม่อย่างนั้นจะมีการประท้วงกันตลอด'],[27987,'ขอให้ประธานคุมให้พริษฐ์อภิปรายอยู่ในประเด็น'],[28466,'ประท้วงว่าคำพูดของผู้อภิปรายซ้ำเติม สส.ภูมิใจไทย']]},
+  {n:'คงกฤช รามศักดิ์',r:'สส.',p:'พรรคภูมิใจไทย',said:[[9287,'ประท้วงวรงค์ตามข้อ 69'],[21625,'ประท้วงพริษฐ์ตามข้อ 69 ว่าคำให้การที่นำมาอ้างไม่น่าเชื่อถือ'],[22030,'ประท้วงตามข้อ 9 เรื่องเอกสารที่ผู้อภิปรายนำมาแสดง']]},
+  {n:'สนอง เทพอักษรณรงค์',r:'สส.',p:'พรรคภูมิใจไทย',said:[[4052,'ประท้วงตามข้อ 9 ขอให้ประธานคุมการประชุม'],[10591,'ประท้วงเสรีพิศุทธ์ตามข้อ 69 เรื่องทะเบียนบ้านนายกฯ'],[24408,'ประท้วงการพาดพิงคนนอกที่ไม่ได้อยู่ในสภา']]}]},
+ sum:{pts:['วันแรกของการอภิปรายไม่ไว้วางใจรัฐมนตรีรายบุคคล 18 คน รวมนายกฯ ตามญัตติของ สส.ฝ่ายค้าน 145 คน','คลิปนี้ยาวราว 8 ชม. (เช้าถึงบ่ายวันแรก) มีผู้อภิปรายฝ่ายค้านหลัก 6 คน และมีคนลุกประท้วงหรือแย้งอีกอย่างน้อย 12 คน','เรื่องหลักที่ถูกยกขึ้นมา: การเลือก สว. ชายแดน โครงการ TH-AI Passport ที่ดินเขากระโดงและที่ดินในบุรีรัมย์ และการแทรกแซงการโยกย้ายข้าราชการ','สส.ภูมิใจไทยประท้วงบ่อยมาก ส่วนใหญ่อ้างข้อบังคับข้อ 9 (ให้ประธานคุมประชุม) และข้อ 69 (ห้ามใส่ร้าย ห้ามพูดซ้ำซาก)','ในคลิปนี้ยังไม่มีรัฐมนตรีลุกชี้แจง คำตอบของรัฐบาลด้านล่างมาจากข่าวหลังคลิปจบ'],
+  lab:{a:'ฝ่ายค้านกล่าวหา',b:'รัฐบาลตอบ (จากข่าว หลังคลิปจบ)',y:'ตอบแล้ว',n:'ยังไม่พบคำตอบในข่าวที่อ่าน'},
+  issues:[
+   {t:'"ระบอบสีน้ำเงิน" กินรวบประเทศ',fc:[['op','เป็นการตีความภาพรวมทางการเมือง ไม่ใช่ข้อเท็จจริงเดียวที่พิสูจน์ด้วยเอกสารชิ้นเดียวได้ ควรดูหลักฐานแยกเป็นเรื่องๆ ด้านล่าง'],['den','นายกฯ ว่าการอภิปรายส่วนใหญ่เป็นเรื่องเท็จ','https://www.thairath.co.th/news/politic/2977069']],at:2367,ask:'ผู้นำฝ่ายค้านกล่าวหาว่านายกฯ และพวกใช้อำนาจคุมการเลือกตั้ง องค์กรอิสระ และระบบราชการ',ans:'นายกฯ บอกว่าส่วนใหญ่เป็นเรื่องเท็จและเป็นวาทกรรม ให้ฝ่ายค้าน 0 คะแนน (ไทยรัฐ 8 ธ.ค.)',yes:['ปฏิเสธข้อกล่าวหาภาพรวม'],no:[]},
+   {t:'ชายแดน ทหาร และทุนเทา',fc:[['unv','เรายังไม่พบข่าวหรือเอกสารที่ยืนยันหรือแย้งตัวเลขงบรั้วและเงินเยียวยาที่ผู้อภิปรายยกมา']],at:5805,ask:'งบรั้วชายแดนไม่คืบ เงินเยียวยาทหารไม่ครบ ทุนเทายังอยู่',ans:'ยังไม่พบคำชี้แจงเรื่องนี้ในข่าวที่เราอ่าน',yes:[],no:['งบรั้วชายแดน','เงินเยียวยาทหาร']},
+   {t:'โครงการ TH-AI Passport',fc:[['unv','ผู้อภิปรายแสดงเอกสารในสภา แต่เรายังไม่พบหน่วยงานอื่นตรวจสอบเรื่องจอในร้านสะดวกซื้อและราคาที่เสนอ'],['den','ก่อนหน้านี้ปลัดกระทรวงดีอียืนยันว่าจัดซื้อตามกฎหมาย ไม่ได้ล็อกสเปก และ รมว.ดีอี ว่ารู้จักผู้รับจ้างแต่ไม่ได้เกี่ยวกับการจัดซื้อ (THE STANDARD 11 มิ.ย. 2569)','https://thestandard.co/de-thai-ai-passport-clarifies/']],at:7637,ask:'เงื่อนไขจอในร้านสะดวกซื้อทำไม่ได้จริง และราคาเสนอใกล้กันผิดปกติ',ans:'ยังไม่พบคำชี้แจงของ รมว.ดีอี ในข่าวที่เราอ่าน',yes:[],no:['เงื่อนไขจอ 6,000 จอ','ราคาที่เสนอใกล้กัน']},
+   {t:'ทะเบียนบ้านนายกฯ และที่ดินเขากระโดง',fc:[['doc','ศาลหลายชั้นตัดสินแล้วว่าที่ดินในคดีที่ฟ้องกันเป็นของการรถไฟ แต่กรมที่ดินชี้แจงว่าคำพิพากษาผูกพันเฉพาะแปลงในคดี ไม่ใช่ทั้ง 5,083 ไร่ (เดลินิวส์ 7 มิ.ย. 2569)','https://www.dailynews.co.th/news/5926501/'],['case','คดีที่การรถไฟฟ้องกรมที่ดินเรื่องไม่เพิกถอนเอกสารสิทธิ์ ยังอยู่ในศาลปกครองกลาง','https://www.dailynews.co.th/news/5926501/'],['unv','เรื่องย้ายทะเบียนบ้าน เรายังไม่พบหน่วยงานใดวินิจฉัย นายกฯ ยืนยันว่าถูกต้อง','https://www.thaipbs.or.th/news/content/573879']],at:10234,ask:'ย้ายทะเบียนบ้านไม่ชอบด้วยกฎหมาย และไม่เพิกถอนเอกสารสิทธิ์บนที่การรถไฟ',ans:'นายกฯ ว่าการย้ายทะเบียนบ้านถูกต้องตามกฎหมาย เรื่องเขากระโดงกรมที่ดินสรุปไปแล้วตั้งแต่ปี 2567 และไม่ได้บีบอธิบดีกรมที่ดินให้ลาออก (ไทยพีบีเอส 8 ธ.ค.)',yes:['ทะเบียนบ้าน','ที่ดินเขากระโดง','อธิบดีกรมที่ดิน'],no:['สนามแข่งรถ สนามฟุตบอลทับที่สาธารณะ']},
+   {t:'การแทรกแซงโยกย้ายข้าราชการ',fc:[['op','เป็นข้อวิจารณ์ภาพรวมจากประสบการณ์ของผู้อภิปราย'],['unv','ตัวอย่างหนังสือถึงปลัดกระทรวงสาธารณสุขเรื่อง อสม. เรายังไม่เห็นเอกสาร']],at:15049,ask:'การเมืองคุมการแต่งตั้งโยกย้าย ทำให้ข้าราชการต้องยอมนักการเมือง',ans:'ประธานสภาชี้แจงเฉพาะเรื่องข้าราชการรัฐสภาในห้องประชุม ส่วนรัฐบาลยังไม่พบคำชี้แจงในข่าวที่อ่าน',yes:['ข้าราชการรัฐสภา (โดยประธานสภา)'],no:['การโยกย้ายในกระทรวงต่างๆ']},
+   {t:'การเลือก สว. ("ฮั้ว สว.")',fc:[['case','กกต. มีคำวินิจฉัยเรื่องนี้แล้ว (13 พ.ย. 2569) และกำลังรวบรวมสำนวนเพื่อส่งศาลฎีกา ยังไม่มีคำพิพากษา (ไทยรัฐ 2 ธ.ค. 2569)','https://www.thairath.co.th/news/politic/2975924'],['den','นายกฯ ปฏิเสธว่าไม่เกี่ยวข้องกับการเลือก สว.','https://www.thaipbs.or.th/news/content/573879']],at:19110,ask:'มีขบวนการกำกับการลงคะแนนผู้สมัคร สว. ด้วยโพย การจองโรงแรม และการรวมตัว',ans:'นายกฯ ว่าไม่เกี่ยวข้องกับการเลือก สว. เรียกการอภิปรายว่า "มโนธิปไตย" และสั่งข้าราชการมหาดไทยให้วางตัวเป็นกลาง (ไทยพีบีเอส 8 ธ.ค.)',yes:['ปฏิเสธว่าไม่เกี่ยวข้อง'],no:[]}],
+  hl:[[785,'เปิดมาผู้นำฝ่ายค้านทักว่า ครม. มาบางตาและนายกฯ ยังไม่อยู่'],[2367,'สส.ภูมิใจไทยประท้วงผู้นำฝ่ายค้านต่อเนื่องหลายสิบครั้ง จนประธานต้องวางกติกาการประท้วง'],[5296,'สส.ฝ่ายค้านลุกประท้วงประธานกลับว่า ตั้งแต่เช้ามีแต่ฝ่ายรัฐบาลที่ประท้วง'],[10782,'เสรีพิศุทธ์โต้ผู้ประท้วงว่า "โง่" ประธานไม่อนุญาตและให้ถอนคำ'],[14947,'ผู้ทำหน้าที่ประธานตีความว่าญัตติหมายถึงช่วงที่อนุทินเป็นนายกฯ ทำให้ฝ่ายค้านแย้ง'],[15128,'ชวน หลีกภัย ตอบคำพูดของนายกฯ ที่ว่า "ฝ่ายค้านไม่มีงานทำ"'],[18974,'ประธานสภาลุกชี้แจงเรื่องข้าราชการรัฐสภาหลังถูกชวนพูดถึง'],[28647,'ท้ายคลิป ประธานสั่งพริษฐ์ถอนคำที่โยงถึง สส.ภูมิใจไทย "หลายท่าน"']],
+  news:[
+   {src:'ไทยพีบีเอส',d:'7 ธ.ค.',t:'เปิดข้อกล่าวหา 18 รัฐมนตรี',u:'https://www.thaipbs.or.th/news/content/573833',x:'รายชื่อรัฐมนตรีทั้ง 18 คนพร้อมข้อกล่าวหา กรอบเวลา 72 ชม. และนัดลงมติ 11 ธ.ค. 10.00 น.'},
+   {src:'ผู้จัดการออนไลน์',d:'7 ธ.ค.',t:'ณัฐพงษ์ประเดิมซักฟอก',u:'https://mgronline.com/politics/detail/9690000115850',x:'พาดหัวสรุปการอภิปรายของผู้นำฝ่ายค้านว่า "กินรวบ ปล้นเรียบ ปรนเปรอผู้มีพระคุณ"'},
+   {src:'ไทยพีบีเอส',d:'8 ธ.ค.',t:'อนุทินชี้แจงคืนวันแรก',u:'https://www.thaipbs.or.th/news/content/573879',x:'นายกฯ ชี้แจงเวลา 21.40 น. เรื่องเขากระโดง ทะเบียนบ้าน และการเลือก สว. เรียกการอภิปรายว่า "มโนธิปไตย"'},
+   {src:'ไทยรัฐ',d:'8 ธ.ค.',t:'อนุทินให้ฝ่ายค้าน 0 คะแนน',u:'https://www.thairath.co.th/news/politic/2977069',x:'นายกฯ ว่าการอภิปรายส่วนใหญ่เป็นเรื่องเท็จ ไม่มีอะไรเป็นประโยชน์ ฝ่ายค้านวิจารณ์ว่ารัฐบาลส่งโฆษกตอบแทน'},
+   {src:'ไทยพีบีเอส',d:'9 ธ.ค.',t:'อนุทินตอบเรื่องให้คนอื่นตอบแทน',u:'https://www.thaipbs.or.th/news/content/573952',x:'ฝ่ายค้านวิจารณ์ว่ารัฐมนตรีไม่ตอบเอง นายกฯ ว่านี่คือ "ทีมเวิร์ก" และขอให้ฝ่ายค้านเน้นหลักฐาน'},
+   {src:'ไทยโพสต์ (บทวิเคราะห์)',d:'ก่อนอภิปราย',t:'5 จุดเดือดศึกซักฟอก',u:'https://www.thaipost.net/dominate-the-situation-news/1122846/',x:'ชี้จุดที่ต้องดู: ความเป็นกลางของประธาน การพาดพิงคนนอก เกมของพรรคประชาชนและประชาธิปัตย์ และวอร์รูมภูมิใจไทย ประเมินว่าพรรคร่วมรัฐบาลยังไม่มีสัญญาณแตก'},
+   {src:'สวนดุสิตโพล (เดอะบางกอกอินไซต์)',d:'1–4 ธ.ค.',t:'ประชาชนอยากฟังอะไร',u:'https://www.thebangkokinsight.com/news/politics-general/politics/1728120/',x:'ถาม 1,174 คน: อยากให้อภิปรายค่าครองชีพ 74.45% อยากฟังนายกฯ ชี้แจง 85.35% อยากให้ตรวจสอบต่อหลังอภิปราย 66.95%'}],
+  watch:[['มติไม่ไว้วางใจต้องได้เสียงเกินครึ่งของ สส. ที่มีอยู่ (250 เสียงขึ้นไป จาก สส. ที่มีอยู่ 499 คน) ไทยโพสต์ประเมินว่าพรรคร่วมรัฐบาลยังไม่มีสัญญาณแตก','https://www.thaipost.net/dominate-the-situation-news/1122846/'],['เรื่อง "ฮั้ว สว." เป็นข้อกล่าวหาในสภา นายกฯ ปฏิเสธ ต้องรอผลการตรวจสอบของหน่วยงานและศาล','https://www.thaipbs.or.th/news/content/573879'],['รัฐมนตรีบางคนให้คนอื่นตอบแทน ฝ่ายค้านว่าไม่รับผิดชอบ รัฐบาลว่าเป็นทีมเวิร์ก','https://www.thaipbs.or.th/news/content/573952']],
+  vote:null,voteNote:'ยังไม่ได้ลงมติ นัดลงมติรัฐมนตรีทีละคน วันศุกร์ที่ 11 ธ.ค. 2569 เวลา 10.00 น. รัฐมนตรีคนไหนได้เสียงไม่ไว้วางใจเกินกึ่งหนึ่งของ สส. ที่มีอยู่จะต้องพ้นตำแหน่ง',res:'รอผลโหวต 11 ธ.ค. 2569'}},
+{id:'ncm7b',att:{"present": 491, "reads": [[1005, 484], [39400, 491]], "src": "ป้ายบนจอในคลิป"},pr:[[175, "ธนยศ ทิมสุวรรณ", "ภูมิใจไทย", "พริษฐ์ วัชรสินธุ", "ข้อ 9", "ขอให้ประธานคุมการประชุม เพราะผู้อภิปรายโยง สส.ภูมิใจไทยกับการโกงเลือก สว.", "ประธานบอกว่าสั่งให้ถอนคำที่หมายถึง สส.ภูมิใจไทยไปแล้ว ส่วนคำว่าเครือข่ายพรรคอยู่ในญัตติ จึงพูดได้"], [2434, "พงษ์สรณัฐ ทองลี", "ประชาชน", "พนิดา มงคลสวัสดิ์", "ข้อ 9, 69, 71", "ประท้วงประธานที่เตือนผู้อภิปรายเรื่องการเอ่ยชื่อคนนอก", "ประธานยืนยันว่าเอ่ยชื่อคนนอกซ้ำโดยไม่จำเป็นผิดข้อบังคับ แล้วให้อภิปรายต่อ"], [2607, "พิชัย ชมภูพล", "ภูมิใจไทย", "พนิดา มงคลสวัสดิ์", "", "ว่าถูกพาดพิงจนเสียหาย ขอให้ผู้อภิปรายถอนคำ", ""], [3055, "ศุภชัย ใจสมุทร", "ภูมิใจไทย", "พนิดา มงคลสวัสดิ์", "", "ว่าผู้อภิปรายยังเอ่ยชื่อคนที่ประธานเคยเตือนไว้แล้ว", "ประธานว่าพูดถึงได้ แต่ไม่ควรเอ่ยชื่อซ้ำโดยไม่จำเป็น"], [3123, "สส.พรรคประชาชน (ชื่อไม่ชัดในคำบรรยาย)", "ประชาชน", "พนิดา มงคลสวัสดิ์", "ข้อ 9", "ขอให้ประธานคุมการประชุม เพราะมีการประท้วงเรื่องเดิมหลายรอบแล้ว", "เหมือนข้อบน: พูดได้ แต่เลี่ยงการเอ่ยชื่อซ้ำ"], [4210, "ศศิธร กิตติธรกุล", "ภูมิใจไทย", "พนิดา มงคลสวัสดิ์", "", "ว่าถูกใส่ร้าย กรณีถูกกล่าวว่าได้ตำแหน่งเป็นรางวัลจากการเลือก สว.", "ประธานให้ผู้อภิปรายระวังถ้อยคำ แล้วอภิปรายต่อ"], [4355, "ณัฐวุฒิ บัวประทุม", "ประชาชน", "พนิดา มงคลสวัสดิ์", "ข้อ 9, 69", "ประท้วงผู้ประท้วงและประธาน ว่าต้องแยกการประท้วงออกจากการใช้สิทธิพาดพิง", "ให้อภิปรายต่อ"], [5753, "คงกฤช รามศักดิ์", "ภูมิใจไทย", "พนิดา มงคลสวัสดิ์", "ข้อ 69", "ว่าผู้อภิปรายพูดวนซ้ำและใส่ร้าย", ""], [7606, "พิชญุตม์ พอจิต", "ภูมิใจไทย", "พนิดา มงคลสวัสดิ์", "", "ว่าเอ่ยชื่อคนนอกสภา", "ประธานว่าผู้อภิปรายต้องรับผิดชอบคำพูดเอง ให้อภิปรายต่อ"], [7779, "พิชญุตม์ พอจิต", "ภูมิใจไทย", "พนิดา มงคลสวัสดิ์", "ข้อ 69", "ว่าพูดซ้ำกับผู้อภิปรายคนก่อน", ""], [8019, "สส. (ชื่อไม่ชัดในคำบรรยาย)", "", "พนิดา มงคลสวัสดิ์", "ข้อ 9", "ว่าผู้อภิปรายพาดพิงสถาบันพระมหากษัตริย์", "ประธานวินิจฉัยว่าไม่จำเป็นต้องพูดถึงสถาบัน ให้อภิปรายต่อโดยไม่พูดถึง"], [8436, "ญาณีนาถ เข็มนาค", "ภูมิใจไทย", "ชยพล สท้อนดี", "ข้อ 9, 69", "ขอให้เอารูปคนที่ไม่ได้อยู่ในสภาออกจากจอ", "ประธานว่าการอภิปรายไม่ไว้วางใจยกเว้นข้อบังคับเรื่องสไลด์ แต่ขอให้ระวังเรื่องคนนอก"], [8510, "ศุภชัย ใจสมุทร", "ภูมิใจไทย", "ชยพล สท้อนดี", "", "ประท้วงเรื่องเดียวกัน (รูปคนนอกบนจอ)", "เหมือนข้อบน"], [9249, "สนอง เทพอักษรณรงค์", "ภูมิใจไทย", "ชยพล สท้อนดี", "ข้อ 9, 69", "ว่าผู้อภิปรายพูดถึงคนนอกสภา", "ประธานว่าแต่ละคนต้องรับผิดชอบคำพูดตัวเอง ให้อภิปรายต่อ"], [9776, "ยุพราช บัวอินทร์", "ภูมิใจไทย", "ชยพล สท้อนดี", "ข้อ 9", "ว่าคนนอกที่ถูกกล่าวหาไม่มีโอกาสมาชี้แจงในสภา", ""], [10288, "กรวีร์ ปริศนานันทกุล", "ภูมิใจไทย", "ชยพล สท้อนดี", "", "ว่าผู้อภิปรายพูดถึงพ่อของตน (คนนอกสภา) หลังประธานเคยวินิจฉัยแล้ว", "ประธานให้ระวัง แล้วอภิปรายต่อ"], [10788, "วิโรจน์ สาระวงศ์", "ภูมิใจไทย", "ชยพล สท้อนดี", "ข้อ 69", "ว่าพาดพิงคนที่ไม่ได้อยู่ในสภา", ""], [11209, "ธนยศ ทิมสุวรรณ", "ภูมิใจไทย", "ชยพล สท้อนดี", "ข้อ 69", "ว่าถูกโยงกับ สว. จังหวัดเลย ทั้งที่ กกต. วินิจฉัยแล้วว่าไม่เกี่ยว", "ประธานไม่ชี้ว่าใครถูก ให้ผู้อภิปรายพูดพอประมาณ และคำนึงถึงคนที่เสียหาย"], [11295, "นันทนา สงฆ์ประชา", "ภูมิใจไทย", "ชยพล สท้อนดี", "", "ประท้วงผู้อภิปรายเรื่องเดียวกัน", "เหมือนข้อบน"], [11737, "วัชรพงศ์ คูวิจิตรสุวรรณ", "ภูมิใจไทย", "ชยพล สท้อนดี", "", "ว่าผู้อภิปรายบอกว่าไม่เกี่ยวกับธนยศ แต่ขึ้นรูปธนยศกลางสภา", "ประธานขอว่าไม่ต้องเปิดสไลด์นั้นอีก"], [12339, "พลพีร์ สุวรรณฉวี", "ภูมิใจไทย", "ชยพล สท้อนดี", "ข้อ 9, 69, 70", "ขอให้สั่งผู้อภิปรายหยุด และขอสำเนาเอกสารหลักฐาน", ""], [13830, "ธนยศ ทิมสุวรรณ", "ภูมิใจไทย", "ชยพล สท้อนดี", "ข้อ 9, 69", "ว่าถูกใส่ร้ายและเอาสไลด์ของตนขึ้นจอ", ""], [14608, "พลพีร์ สุวรรณฉวี", "ภูมิใจไทย", "ชยพล สท้อนดี", "ข้อ 9", "ประท้วงประธานเรื่องการคุมการประชุม", "ประธานให้เดินหน้าต่อ และกำชับไม่ให้พาดพิงคนอื่นโดยไม่จำเป็น"], [15213, "ศุภชัย ใจสมุทร", "ภูมิใจไทย", "ชยพล สท้อนดี", "", "ประท้วงผู้นำฝ่ายค้านที่พยายามตัดบทขณะผู้เสียหายยังยืนอยู่", "ประธานสั่งให้ชยพลถอนคำ ชยพลไม่ถอน ประธานจึงให้บันทึกไว้ตามข้อ 72"], [15569, "ณัฐวุฒิ บัวประทุม", "ประชาชน", "ชยพล สท้อนดี", "", "แย้งการอ้างข้อ 182 ว่าไม่ถอนคำแล้วต้องถูกเชิญออก", ""], [16002, "ศุภชัย ใจสมุทร", "ภูมิใจไทย", "ชยพล สท้อนดี", "", "ว่าแม้บันทึกไว้แล้ว แต่ภาพที่ฉายบนจอไปแล้วจะเยียวยาอย่างไร", ""], [21664, "พริษฐ์ วัชรสินธุ", "ประชาชน", "อนุทิน ชาญวีรกูล", "ข้อ 9", "ประท้วงประธานที่ไม่ให้ใช้สิทธิพาดพิงหลังนายกฯ ชี้แจง", "ประธานวินิจฉัยว่าไม่มีอะไรเสียหาย จึงไม่ให้ใช้สิทธิพาดพิง"], [29357, "เชวงศักดิ์ เร่งไพบูลย์วงษ์", "ภูมิใจไทย", "ปกรณ์วุฒิ อุดมพิพัฒน์สกุล", "ข้อ 9, 69", "ว่าผู้อภิปรายพูดถึงนางสุขสมรวยเกินขอบเขต", "ประธานว่าให้ประชาชนตัดสินว่าจะเชื่อหรือไม่ ให้อภิปรายต่อ"]],vid:'2D_wwK8x_vs',date:'7 ธ.ค. 2569',day:'วันจันทร์',kind:'ถ่ายทอดสด',len:41380,done:true,
+ topic:'อภิปรายไม่ไว้วางใจ วันแรก (ช่วงต่อถึงตี 3)',
+ sess:'สภาฯ ชุดที่ 27 ปีที่ 1 ครั้งที่ 31 สมัยสามัญประจำปีครั้งที่สอง · ญัตติอภิปรายทั่วไปเพื่อลงมติไม่ไว้วางใจรัฐมนตรีเป็นรายบุคคล (รัฐธรรมนูญ มาตรา 151) · ต่อจากคลิปช่วงแรก ไปจนพักประชุม 03.10 น.',
+ agenda:'https://pis.parliament.go.th/PARWeb/doc/meeting-agenda/MeetingAgendaDetailForQRCode?meetId=354465',
+ noAtt:'ช่วงอภิปรายไม่มีการขานชื่อหรือลงมติ จึงยังไม่รู้ว่าใครไม่มา รายชื่อคนที่ไม่มาจะรู้จากบันทึกการลงมติวันที่ 11 ธ.ค. 2569',
+ topics:[[18,'ถกกันเรื่องให้พริษฐ์ถอนคำพูด'],[300,'พริษฐ์อภิปรายเรื่อง สว. ต่อจนจบ'],[1380,'พนิดา: เส้นเงินเลือก สว. และ รมว.คมนาคม'],[8305,'ชยพล: โพยเลือก สว. ภาคใต้และอุทัยธานี'],[11947,'ประท้วงและใช้สิทธิ์พาดพิงกันยาว'],[16492,'นภินทรชี้แจงเรื่องสภาเกษตรและไก่งวง'],[17671,'ปกรณ์ชี้แจงข้อกฎหมายเรื่อง สว.'],[18205,'ภัณฑิล: การจัดเลือก สว. ของมหาดไทย'],[20178,'นายกฯ ชี้แจงคืนวันแรก'],[22878,'รมว.ยุติธรรมชี้แจงเรื่องสำนวน DSI'],[23575,'ณัฐวุฒิ: สว. องค์กรอิสระ และ DSI'],[30796,'สิทธิพล: ราคาปุ๋ยและสินค้านำเข้า'],[34908,'วีระยุทธ: เศรษฐกิจและ รมว.คลัง'],[37679,'ปรีติ: สัมปทานประปา']],
+ chairs:[{n:'ไม่ได้ขึ้นชื่อในคลิป',r:'ผู้ทำหน้าที่ประธาน',at:'หลายช่วงในคลิป',said:[[181,'วินิจฉัยให้พริษฐ์ถอนคำว่า "สส.ภูมิใจไทยหลายคน" เพราะญัตติพูดถึงเครือข่ายพรรคของนายกฯ'],[7682,'บอกว่าบรรยายพฤติกรรมในญัตติได้ แต่ผู้อภิปรายต้องรับผิดชอบทางกฎหมายเรื่องภาพที่ขึ้นจอ'],[9347,'วินิจฉัยตามข้อ 178 ให้ผู้อภิปรายอยู่ในญัตติ และให้หาหลักฐานมาพิสูจน์'],[12994,'บอกว่าถ้าข้อมูลอยู่ในที่สาธารณะ ให้ผู้ถูกพาดพิงได้ชี้แจง'],[15589,'วินิจฉัยว่าไม่ต้องถอนคำ ให้บันทึกไว้ และให้ผู้อภิปรายไปต่อ'],[21983,'วินิจฉัยว่าการชี้แจงของนายกฯ จบแล้ว ฟังขึ้นหรือไม่ให้คนฟังตัดสิน']]}],
+ pm:{came:true,sec:null,note:'นายกฯ ลุกชี้แจงช่วงกลางดึก (ราว 5:36 ชม. ในคลิปนี้) เรื่องเขากระโดง ทะเบียนบ้าน และการเลือก สว.'},
+ people:{
+ opp:[{n:HOUSE.oppLeader,r:'ผู้นำฝ่ายค้าน',p:'พรรคประชาชน',lead:1,said:[[22641,'ลุกขึ้นแย้งหลังนายกฯ ชี้แจง ว่าตั้งใจประท้วงเรื่องเดียวกับเพื่อนสมาชิก']]},
+  {n:'พริษฐ์ วัชรสินธุ',r:'สส. ประธานวิปฝ่ายค้าน',p:'พรรคประชาชน',said:[[364,'อ้างว่าคนในพรรคของนายกฯ ติดต่อ สว. ที่ถูกกล่าวหารวมกันอย่างน้อย 250 ครั้ง รวมกว่า 9 ชั่วโมง'],[471,'กล่าวหาว่า กกต. ใช้ข้ออ้างเดียวกันเพื่อไม่ส่งฟ้องนายกฯ และแกนนำพรรค'],[918,'ยกว่า กกต. จะดำเนินคดีผู้สมัคร สว. ที่ขาดคุณสมบัติ 1,700 กว่าคน'],[1374,'สรุปไม่ไว้วางใจนายกฯ และรัฐมนตรีอีก 10 คนที่เกี่ยวกับเรื่อง สว.']]},
+  {n:'รังสิมันต์ โรม',r:'สส.บัญชีรายชื่อ',p:'พรรคประชาชน',said:[[18,'แย้งคำวินิจฉัยของประธานเรื่องการถอนคำพูดของพริษฐ์']]},
+  {n:'พนิดา มงคลสวัสดิ์',r:'สส.สมุทรปราการ เขต 1',p:'พรรคประชาชน',said:[[1380,'อภิปรายเส้นทางเงินที่โยงกับการเลือก สว. และ รมว.คมนาคม พิพัฒน์ รัชกิจประการ'],[2085,'อ้างเส้นเงินในสุราษฎร์ธานีผ่านคนสนิทของรัฐมนตรี'],[2783,'อ้างการโอนเงินค่าสมัคร สว. และโอนอีกก้อนก่อนวันเลือกระดับจังหวัด'],[4884,'กล่าวหาว่าใช้ญาติหลายคนในหลายจังหวัด'],[6283,'ชี้ว่าผู้ถูกกล่าวหาหลายคนใช้ทนายคนเดียวกัน'],[6985,'อ้างบันทึกการโทรในวันเลือก สว. ระดับจังหวัดและระดับประเทศ']]},
+  {n:'ชยพล สท้อนดี',r:'สส.กรุงเทพมหานคร เขต 4',p:'พรรคประชาชน',said:[[8305,'อภิปรายต่อเรื่องการเลือก สว. ไล่ทีละจังหวัด'],[10908,'อ้างโพยจากภาคใต้ที่มีพยานและข้อมูลโทรศัพท์ แต่บางคนไม่ถูกเรียกตรวจสอบ เรียกว่า "ตัดตอน"'],[16108,'พูดถึงกลุ่มในอุทัยธานีที่อ้างว่าไปทำโพยกันที่รีสอร์ทแห่งหนึ่ง']]},
+  {n:'ภัณฑิล น่วมเจิม',r:'สส.กรุงเทพมหานคร',p:'พรรคประชาชน',said:[[18205,'อภิปรายว่านายกฯ ใช้อำนาจและทรัพยากรรัฐในการเลือก สว.'],[18657,'ระบบรับสมัคร สว. ของมหาดไทยเปิดกระชั้นชิด อบรมเจ้าหน้าที่ไม่ทัน'],[19111,'อ้างว่าเครือข่ายการเมืองท้องถิ่นถูกเกณฑ์มาช่วย'],[19556,'ตั้งคำถามคุณสมบัติผู้สมัครกลุ่มอาชีพบางกลุ่ม'],[20007,'อ้างประวัติการโทรระหว่างผู้ได้รับเลือกกับนักการเมืองพรรครัฐบาล']]},
+  {n:'ณัฐวุฒิ บัวประทุม',r:'สส.บัญชีรายชื่อ',p:'พรรคประชาชน',said:[[23575,'อภิปรายเรื่อง สว. และการแทรกแซงองค์กรอิสระ'],[25178,'อ้างว่าอนุกรรมการ 36 คนที่ถูกเลือกมามีปูมหลังเชื่อมโยงกับพรรครัฐบาล'],[25977,'กล่าวหาว่ามีการแทรกแซงการทำงานของ DSI'],[26776,'อ้างว่ามีคำสั่งย้ายเจ้าหน้าที่ที่ทำคดี']]},
+  {n:'ปกรณ์วุฒิ อุดมพิพัฒน์สกุล',r:'สส.บัญชีรายชื่อ',p:'พรรคประชาชน',said:[[27445,'อภิปรายนายอนุทินและรัฐมนตรีอีก 10 คน ว่าใช้ขบวนการเลือก สว. เพื่อคุมองค์กรอิสระ'],[28000,'กล่าวหาว่ามีการวางแผนกินรวบตำแหน่งสำคัญในสภาตั้งแต่ก่อนตั้งรัฐบาล'],[28400,'เล่าคดีที่ตนเคยร้องศาลรัฐธรรมนูญและ ป.ป.ช. เรื่องถือหุ้นผ่านนอมินี'],[29000,'ยกเอกสาร กกต. คดีเลือกตั้งของนางสุขสมรวย วันทนียกุล (รัฐมนตรีปัจจุบัน)'],[29977,'ยกว่า 14 ส.ค. 69 กกต. ยอมรับว่ามีการรับสินบนจริงในอีกคดีหนึ่ง และกรรมการวินัยเห็นควรไล่ออก']]},
+  {n:'สิทธิพล วิบูลย์ธนากุล',r:'สส.บัญชีรายชื่อ',p:'พรรคประชาชน',said:[[30802,'อภิปราย รมว.พาณิชย์ ศุภจี สุธรรมพันธุ์'],[31407,'ราคาปุ๋ยวันนี้ตันละราว 18,700 บาท ยังแพงกว่าก่อนวิกฤตเกือบ 2,500 บาท (อ้างข้อมูล สศก.)'],[32007,'ราคาปุ๋ยแนะนำไม่ช่วยเกษตรกรจริง'],[33804,'สินค้าสำเร็จรูปนำเข้าที่แข่งกับโรงงานไทยโดยตรงไม่ได้รับการดูแล'],[34407,'มาตรการทางศุลกากรยังไม่ช่วยเรื่องสินค้าทะลัก']]},
+  {n:'วีระยุทธ กาญจน์ชูฉัตร',r:'สส.บัญชีรายชื่อ',p:'พรรคประชาชน',said:[[34908,'อภิปราย รมว.คลัง เอกนิติ นิติทัณฑ์ประภาศ'],[35410,'กล่าวหาว่าจัดการตัวเลขเศรษฐกิจให้ดูดี'],[35910,'กิจการที่ปิดตัวมีทุนรวมมากกว่ากิจการเปิดใหม่หลายเท่า'],[36410,'บอกว่ารัฐบาล "จ่ายยาผิด" ใช้เงินกู้เพื่อการเมือง'],[37412,'กล่าวหาว่า รมว.คลังและ รมว.พาณิชย์ทำงานเอื้อบ้านใหญ่']]},
+  {n:'ปรีติ เจริญศิลป์',r:'สส.นนทบุรี',p:'พรรคประชาชน',said:[[37679,'อภิปรายสัญญาสัมปทานประปาของการประปาส่วนภูมิภาค'],[38239,'อ้างว่าต่อสัญญาเอกชนถึงปี 2586 โดยไม่ต้องแข่ง แม้คุณภาพน้ำไม่ดี'],[38805,'ชี้ว่าเรื่องเดินเร็วมากภายใน 33 วันแรกที่นายกฯ เป็น รมว.มหาดไทย'],[39362,'ผูกค่าน้ำกับเงินเฟ้อทำให้รัฐเสียเปรียบ'],[39519,'ยกตัวอย่างน้ำประปาสีแดงในปทุมธานี ขณะที่บริษัทมีกำไร']]}],
+ gov:[{n:HOUSE.pm,r:'นายกรัฐมนตรี และ รมว.มหาดไทย',p:'พรรคภูมิใจไทย',lead:1,said:[[20178,'ลุกชี้แจงประเด็นที่ถูกอภิปรายทั้งวัน'],[20220,'ยืนยันว่าให้ความสำคัญกับสภา มานั่งฟังเอง'],[20483,'เรื่องเขากระโดง ยกที่กรมที่ดินแถลงว่าเพิกถอนโฉนดที่ชาวบ้านได้มาโดยชอบไม่ได้'],[20782,'ยืนยันว่าการย้ายทะเบียนบ้านไปบุรีรัมย์ถูกต้อง ขอให้ดูไทม์ไลน์'],[21379,'ชวนฝ่ายค้านใช้เวลาที่เหลืออภิปรายด้วยข้อเท็จจริง']]},
+  {n:'ปกรณ์ นิลประพันธ์',r:'รองนายกรัฐมนตรี',p:'',said:[[17671,'ชี้แจงข้อกฎหมายเรื่องการเลือก สว. ตามที่นายกฯ มอบหมาย'],[18192,'บอกว่าผู้กล่าวหาและผู้ถูกกล่าวหาต้องได้ข้อมูลเท่าเทียมกัน']]},
+  {n:'นภินทร ศรีสรรพางค์',r:'รัฐมนตรีประจำสำนักนายกรัฐมนตรี',p:'พรรคภูมิใจไทย',said:[[16492,'ใช้สิทธิ์ชี้แจงหลังถูกพาดพิง'],[16797,'อธิบายการแก้ปัญหาไก่งวงแช่แข็งค้างสต็อก ด้วยการส่งเสริมการบริโภคในประเทศ'],[17394,'บอกว่าการพบสภาเกษตรมีข้าราชการกรมการค้าอยู่ด้วย']]},
+  {n:'รุทธพล เนาวรัตน์',r:'รมว.ยุติธรรม',p:'พรรคภูมิใจไทย',said:[[23048,'ชี้แจงว่า DSI ส่งสำนวนให้อัยการ และอัยการให้รอข้อเท็จจริงจาก กกต. ก่อน'],[23241,'บอกว่าหลัง 14 ก.ย. กกต. วินิจฉัยส่งฟ้องศาลฎีกา 77 คน'],[23446,'เตือนว่าการเปิดเผยความลับในสำนวนมีโทษจำคุกไม่เกิน 5 ปี']]},
+  {n:'พลพีร์ สุวรรณฉวี',r:'รมช.มหาดไทย',p:'พรรคภูมิใจไทย',said:[[12333,'ประท้วงผู้อภิปรายตามข้อ 69']]},
+  {n:'ธนยศ ทิมสุวรรณ',r:'สส.',p:'พรรคภูมิใจไทย',said:[[12470,'ใช้สิทธิ์พาดพิง ท้าให้ผู้อภิปรายเอาเอกสารมาแสดง ไม่ใช่พูดลอยๆ']]},
+  {n:'ยุพราช บัวอินทร์',r:'สส.',p:'พรรคภูมิใจไทย',said:[[9782,'ประท้วงประธานตามข้อ 9']]},
+  {n:'อัครเดช วงษ์พิทักษ์โรจน์',r:'สส.ราชบุรี',p:'พรรคภูมิใจไทย',said:[[3481,'ประท้วงขอให้ประธานเคร่งครัดข้อบังคับ']]}]},
+ sum:{pts:['ต่อจากคลิปช่วงแรกของวันที่ 7 ธ.ค. ไปจนพักประชุมราว 03.10 น.','เกือบครึ่งคลิปเป็นเรื่องการเลือก สว. ปี 2567 ฝ่ายค้านกล่าวหาว่ามีเครือข่ายพรรครัฐบาลอยู่เบื้องหลัง ฝ่ายรัฐบาลประท้วงและขอใช้สิทธิ์พาดพิงหลายครั้ง','ช่วงดึกนายกฯ ลุกชี้แจงเอง แล้ว รมว.ยุติธรรมชี้แจงเรื่องสำนวน DSI','ช่วงท้ายฝ่ายค้านเปลี่ยนไปเรื่องเศรษฐกิจ ราคาปุ๋ย และสัมปทานประปา'],
+  lab:{a:'ฝ่ายค้านกล่าวหา',b:'รัฐบาลชี้แจง (ในคลิปนี้)',y:'ชี้แจงแล้ว',n:'ยังไม่เห็นคำชี้แจงในคลิปนี้'},
+  issues:[
+   {t:'การเลือก สว. ("ฮั้ว สว.")',at:300,ask:'มีเส้นเงิน บันทึกการโทร และโพย ที่โยงคนในพรรครัฐบาลกับผู้ได้รับเลือกเป็น สว. และมีการตัดตอนคดี',ans:'รมว.ยุติธรรมว่าสำนวนรอข้อเท็จจริงจาก กกต. และเตือนเรื่องการเปิดเผยความลับในสำนวน รองนายกฯ ปกรณ์ชี้แจงข้อกฎหมาย นายกฯ ปฏิเสธว่าไม่เกี่ยวข้อง',yes:['สถานะสำนวนคดี','ข้อกฎหมาย'],no:['เส้นเงินที่ยกมาเป็นรายคน'],fc:[['case','กกต. มีคำวินิจฉัยแล้วและกำลังรวบรวมสำนวนส่งศาลฎีกา ยังไม่มีคำพิพากษา (ไทยรัฐ 2 ธ.ค. 2569)','https://www.thairath.co.th/news/politic/2975924']]},
+   {t:'ราคาปุ๋ยและสินค้านำเข้า',at:30796,ask:'ราคาปุ๋ยยังแพง มาตรการราคาแนะนำไม่ช่วย สินค้าสำเร็จรูปนำเข้าแข่งกับโรงงานไทย',ans:'ในคลิปนี้ยังไม่มีคำชี้แจง (รมว.พาณิชย์ชี้แจงวันที่ 8 ธ.ค.)',yes:[],no:['ราคาปุ๋ย','สินค้านำเข้า']},
+   {t:'เศรษฐกิจและการคลัง',at:34908,ask:'ตัวเลขเศรษฐกิจถูกทำให้ดูดี กิจการปิดมากกว่าเปิด ใช้เงินกู้ไม่ตรงปัญหา',ans:'ในคลิปนี้ยังไม่มีคำชี้แจงของ รมว.คลัง',yes:[],no:['ตัวเลขกิจการปิดตัว','การใช้เงินกู้']},
+   {t:'สัมปทานประปา',at:37679,ask:'ต่อสัญญาเอกชนยาวโดยไม่ประมูล ผูกค่าน้ำกับเงินเฟ้อ คุณภาพน้ำไม่ดี',ans:'ในคลิปนี้ยังไม่มีคำชี้แจง',yes:[],no:['การต่อสัญญาโดยไม่ประมูล','คุณภาพน้ำ']}],
+  hl:[[181,'ประธานสั่งให้พริษฐ์ถอนคำ ฝ่ายค้านแย้งยาว'],[9867,'สส.รัฐบาลประท้วงว่าประธานวินิจฉัยตามข้อ 178 ไปแล้ว 4 ครั้ง'],[11947,'ใช้สิทธิ์พาดพิงกันหลายรอบ ประธานต้องสั่งเอาสไลด์รูปบุคคลลง'],[20178,'นายกฯ ลุกชี้แจงเอง และชวนฝ่ายค้านให้ "กลับตัวกลับใจ"'],[22641,'ผู้นำฝ่ายค้านลุกแย้งหลังนายกฯ ชี้แจง'],[23446,'รมว.ยุติธรรมเตือนเรื่องโทษของการเปิดเผยความลับในสำนวน']],
+  watch:[['ข้อมูลเส้นเงินและการโทรที่ฝ่ายค้านแสดง ยังไม่มีหน่วยงานใดยืนยันหรือแย้งเป็นรายข้อ',''],['นายกฯ ชี้แจงเรื่องเขากระโดงและทะเบียนบ้านในคลิปนี้ ส่วนรัฐมนตรีเศรษฐกิจยังไม่ได้ตอบ','https://www.thaipbs.or.th/news/content/573879']],
+  vote:null,voteNote:'ยังไม่ได้ลงมติ นัดลงมติวันศุกร์ที่ 11 ธ.ค. 2569 เวลา 10.00 น.',res:'รอลงมติ 11 ธ.ค. 2569'}},
+{id:'ncm8a',att:{"present": 493, "reads": [[62, 491], [14400, 492], [32600, 493]], "src": "ป้ายบนจอในคลิป"},attNews:[["ไชยชนก ชิดชอบ", "รมว.ดิจิทัลเพื่อเศรษฐกิจและสังคม", "ภูมิใจไทย", "แจ้งลาประชุม (ข่าวไม่ได้บอกเหตุผล)", "เดลินิวส์ 8 ธ.ค. 2569", "https://dailynews.co.th/news/6423922"], ["วราวุธ ศิลปอาชา", "รมว.อุตสาหกรรม", "", "แจ้งลาประชุม (ข่าวไม่ได้บอกเหตุผล)", "เดลินิวส์ 8 ธ.ค. 2569", "https://dailynews.co.th/news/6423922"], ["อัครนันท์ กัณณ์กิตตินันท์", "รมช.ศึกษาธิการ", "", "แจ้งลาประชุม (ข่าวไม่ได้บอกเหตุผล)", "เดลินิวส์ 8 ธ.ค. 2569", "https://dailynews.co.th/news/6423922"], ["อนุทิน ชาญวีรกูล", "นายกรัฐมนตรี", "ภูมิใจไทย", "ไม่อยู่ในห้องประชุมช่วงเช้า เพราะไปต้อนรับนายกรัฐมนตรีมาเลเซีย (ไม่ใช่การลาทั้งวัน)", "INNNEWS ผ่าน Head Topics 8 ธ.ค. 2569", "https://th.headtopics.com/news/362636163634363199247-90542799"]],pr:[[3497, "สนอง เทพอักษรณรงค์", "ภูมิใจไทย", "เอกศักดิ์ หอมชื่น", "", "ว่าพูดซ้ำกับที่อภิปรายไปเมื่อวาน", "ประธานว่าเป็นคนละคน จึงพูดได้ แต่ขอให้รู้ว่าเรื่องนี้พูดไปแล้ว"], [3794, "สุรพล วิรัตน์โยสินทร์", "ภูมิใจไทย", "เอกศักดิ์ หอมชื่น", "ข้อ 69", "ว่าใส่ร้าย และนายกฯ ชี้แจงเรื่องนี้ไปแล้วเมื่อคืน", "ประธานว่านายกฯ ชี้แจงแล้ว ใครจะเชื่อหรือไม่บังคับไม่ได้"], [3862, "พิชญุตม์ พอจิต", "ภูมิใจไทย", "เอกศักดิ์ หอมชื่น", "ข้อ 9, 69", "ว่าพูดนอกประเด็น", "ให้อภิปรายต่อ"], [4973, "ซาการียา สะอิ", "ภูมิใจไทย", "เอกศักดิ์ หอมชื่น", "ข้อ 69", "ว่าวนซ้ำ", "ประธานว่านับได้ว่าพูดซ้ำ 4 รอบแล้ว ขอให้กระชับ"], [5324, "ศุภกิจ สีหาภาค", "ภูมิใจไทย", "เอกศักดิ์ หอมชื่น", "ข้อ 9", "ว่าวนซ้ำ", "ประธานว่าที่ประท้วงเรื่องซ้ำฟังขึ้น ขอให้เข้าประเด็น"], [5993, "สุดารัตน์ พิทักษ์พรพัลลภ", "ภูมิใจไทย", "เอกศักดิ์ หอมชื่น", "ข้อ 9", "ขอให้ประธานคุมการประชุม", "ประธานว่าเรื่องย้ายออกจากบ้านพูดซ้ำจริง 5 ครั้งแล้ว"], [6141, "สส. (ชื่อไม่ชัดในคำบรรยาย)", "", "เอกศักดิ์ หอมชื่น", "", "ว่าซ้ำกับที่ผู้อภิปรายคนอื่นพูดไปแล้ว", "ให้อภิปรายต่อ เพราะใกล้จบแล้ว"], [7176, "วิทวัส ไตรสรณกุล", "ภูมิใจไทย", "ชลณัฏฐ์ โกยกุล", "ข้อ 9, 69", "ว่าพาดพิงประยุทธ์ จันทร์โอชา ซึ่งไม่ได้อยู่ในสภา", "ประธานขอไม่ให้พูดถึงคนนอกเกินจำเป็น"], [7696, "วิทวัส ไตรสรณกุล", "ภูมิใจไทย", "ชลณัฏฐ์ โกยกุล", "ข้อ 69", "ว่าพูดถึงแพทองธารและเนวิน ซึ่งไม่ใช่รัฐมนตรี", ""], [8250, "วัชรพงศ์ คูวิจิตรสุวรรณ", "ภูมิใจไทย", "ชลณัฏฐ์ โกยกุล", "ข้อ 69", "ว่าข้อมูลที่ว่า MotoGP ไม่คุ้มค่าเป็นเท็จ", "ประธานว่าเป็นการกล่าวหารัฐมนตรี รัฐมนตรีต้องมาชี้แจงเอง"], [9050, "วัชรพงศ์ คูวิจิตรสุวรรณ", "ภูมิใจไทย", "ชลณัฏฐ์ โกยกุล", "ข้อ 69", "ว่านำภาพคนนอกสภาขึ้นจอ", "ประธานว่าถ้ากล่าวหาใครต้องมีหลักฐาน"], [15819, "ธนา กิจไพบูลย์ชัย", "ภูมิใจไทย", "ภคมน หนุนอนันต์", "ข้อ 69", "ว่าเอ่ยชื่อคนนอกอีก", "ประธานว่าผู้อภิปรายพูดต่อได้ แต่ต้องรับผิดชอบคำพูดเอง"], [16288, "อนุสรณ์ แก้ววิเชียร", "ประชาชน", "ภคมน หนุนอนันต์", "ข้อ 9", "ว่าผู้ประท้วงก่อนหน้าไม่ได้บอกว่าประท้วงตามข้อไหน", ""], [23546, "ภคมน หนุนอนันต์", "ประชาชน", "อรรถพล ไตรศรี", "", "แย้งเรื่องที่รัฐมนตรีบอกว่าตนพาดพิงคนอื่น", ""], [23874, "ปิยรัฐ จงเทพ", "ประชาชน", "อรรถพล ไตรศรี", "ข้อ 9", "ขอให้ประธานคุมการประชุม", ""], [28105, "ปทิดา ตันติรัตนานนท์", "ภูมิใจไทย", "จูรี นุ่มแก้ว", "ข้อ 9, 69", "ว่าเมื่อไหร่จะเข้าประเด็น", "ประธานว่าถ้าไม่โยงถึงนายกฯ ก็เป็นการนอกประเด็น"], [28519, "ซาการียา สะอิ", "ภูมิใจไทย", "จูรี นุ่มแก้ว", "", "ประท้วงผู้ประท้วงว่าเสียดสี", "ประธานให้นั่งลง และขอให้ผู้อภิปรายเข้าเนื้อหา"], [29264, "สส. (ชื่อไม่ชัดในคำบรรยาย)", "", "จูรี นุ่มแก้ว", "", "ว่าคำว่า \"รุมกันแตกเลือด\" ไม่สุภาพ", "ประธานขอให้ถอนคำ"], [29632, "ณัฏฐ์ชนน ศรีก่อเกื้อ", "ภูมิใจไทย", "จูรี นุ่มแก้ว", "ข้อ 69", "ว่าเสียดสี", ""]],vid:'qpAocZxOuBA',date:'8 ธ.ค. 2569',day:'วันอังคาร',kind:'ถ่ายทอดสด',len:32755,done:true,
+ topic:'อภิปรายไม่ไว้วางใจ วันที่ 2 (ช่วงแรก)',
+ sess:'สภาฯ ชุดที่ 27 ปีที่ 1 ครั้งที่ 31 (เป็นพิเศษ) · ญัตติอภิปรายทั่วไปเพื่อลงมติไม่ไว้วางใจรัฐมนตรีเป็นรายบุคคล · เริ่ม 08.00 น.',
+ agenda:'https://pis.parliament.go.th/PARWeb/doc/meeting-agenda/MeetingAgendaDetailForQRCode?meetId=354465',
+ noAtt:'ช่วงอภิปรายไม่มีการขานชื่อหรือลงมติ จึงยังไม่รู้ว่าใครไม่มา รายชื่อคนที่ไม่มาจะรู้จากบันทึกการลงมติวันที่ 11 ธ.ค. 2569',
+ topics:[[132,'ศิริกัญญา: สัมปทานดิวตี้ฟรีสนามบิน'],[3283,'เอกศักดิ์: เขากระโดงและบ้านเลขที่ 30/2'],[6714,'ชลณัฏฐ์: งบจัดโมโตจีพี'],[9861,'หนึ่ง: สนามกอล์ฟและสนามบินที่ปากช่อง'],[12337,'ภคมน: ทุจริตสอบท้องถิ่น'],[19121,'รัฐบาลชี้แจง: รมช.มหาดไทย รองนายกฯ ปกรณ์ และทรงศักดิ์'],[23964,'กรณ์: เศรษฐกิจ ภาษี และทุนเทา'],[27116,'จูรี: บริษัทในเครือข่ายได้งานรัฐ'],[29789,'ชัยชนะ: ที่ดินและบริษัทที่โยงกับ รมว.คมนาคม'],[31859,'การดี: โครงการ TH-AI Passport']],
+ chairs:[{n:'ไม่ได้ขึ้นชื่อในคลิป',r:'ผู้ทำหน้าที่ประธาน',at:'หลายช่วงในคลิป',said:[[120,'เชิญผู้อภิปรายคนแรกของวันที่ 2'],[3550,'บอกว่าเรื่องที่คนอื่นอภิปรายไปแล้วพูดได้ถ้าคนละแง่มุม'],[5432,'ขอให้ผู้อภิปรายกระชับและเข้าประเด็นเพื่อลดการประท้วง'],[9249,'ขอให้ไม่กล่าวถึงบุคคลภายนอกเกินจำเป็น'],[23744,'ให้ผู้ถูกพาดพิงชี้แจงเฉพาะส่วนที่พาดพิงตัวเอง เพื่อไม่ให้ยืดยาว'],[28196,'วินิจฉัยว่าผู้อภิปรายนอกประเด็นตามที่ผู้ประท้วงว่า']]}],
+ pm:{came:false,note:'นายกฯ ไม่ได้ลุกชี้แจงในคลิปนี้ รมช.มหาดไทยบอกว่ามาตอบแทนนายกฯ ส่วนรองนายกฯ ปกรณ์และทรงศักดิ์ชี้แจงเรื่องของตัวเอง'},
+ people:{
+ opp:[{n:HOUSE.oppLeader,r:'ผู้นำฝ่ายค้าน',p:'พรรคประชาชน',lead:1,said:[]},
+  {n:'ศิริกัญญา ตันสกุล',r:'สส.บัญชีรายชื่อ',p:'พรรคประชาชน',said:[[132,'อภิปรายนายกฯ และรองนายกฯ 3 คน กรณีแก้สัญญาสัมปทานดิวตี้ฟรีและพื้นที่เชิงพาณิชย์ในสนามบิน'],[374,'เทียบกับรถไฟเชื่อม 3 สนามบินที่เซ็นสัญญา 7 ปีแล้วยังไม่สร้าง ว่าได้สัญญาแล้วค่อยขอแก้'],[615,'บอกว่า ทอท. ออกมาตรการช่วยผู้รับสัมปทานไม่ต่ำกว่า 12 ครั้งตั้งแต่ช่วงโควิด'],[1098,'อ้างรายงาน ป.ป.ช. ว่ารัฐเสี่ยงเสียรายได้ราว 18,000 ล้านบาทในปีเดียว'],[1812,'ถามถึงข้อเสนอ ป.ป.ช. ที่นายกฯ มอบ รมว.คลังหาข้อสรุปใน 30 วัน'],[2777,'อ้างว่ารายได้ที่หายไปจากการแก้สัญญาพอดีกับที่ ทอท. ขอขึ้นค่าบริการผู้โดยสาร'],[3254,'สรุปไม่ไว้วางใจนายกฯ ปกรณ์ เอกนิติ และพิพัฒน์']]},
+  {n:'เอกศักดิ์ หอมชื่น',r:'สส.ปทุมธานี เขต 3',p:'พรรคประชาชน',said:[[3283,'อภิปรายนายกฯ เรื่องที่ดินเขากระโดง'],[3615,'บอกว่าผู้มีอำนาจต้องเว้นระยะจากเอกชนที่มีข้อพิพาทกับรัฐ'],[3945,'ชี้ว่านายกฯ ไม่ใช่ญาติ แต่มีชื่ออยู่ในบ้านเลขที่ 30/2 บนที่ดินพิพาท'],[4939,'แย้งที่นายกฯ ว่าไม่เคยมีคำพิพากษาว่าที่ดินเป็นของการรถไฟ'],[5265,'บอกว่าตอนเป็น รมว.มหาดไทย นายกฯ มีอำนาจสั่งกรมที่ดินตั้งกรรมการตรวจสอบตามมาตรา 61'],[6257,'อ้างว่าที่ตั้งสนามโกคาร์ทอยู่บนโฉนดที่ ป.ป.ช. เคยชี้ว่าเป็นที่การรถไฟ']]},
+  {n:'ชลณัฏฐ์ โกยกุล',r:'สส.กรุงเทพมหานคร',p:'พรรคประชาชน',said:[[6714,'อภิปรายนายกฯ ว่าอนุมัติงบจัดโมโตจีพีเพื่อเอื้อผู้มีพระคุณทางการเมือง'],[7380,'อธิบายบริษัทที่เกี่ยวข้องกับการจัดแข่งขัน'],[8034,'ชี้ว่าอนุมัติเร็วภายใน 2 เดือนหลังนายกฯ รับตำแหน่ง และวงเงินสูงเป็นประวัติการณ์'],[8694,'อ้างเอกสาร ครม. ว่าจัดมา 8 ปี ต้นทุนแพงขึ้นและรัฐจ่ายมากขึ้นเรื่อยๆ'],[9031,'ตั้งคำถามว่าถ้าสนามถูกไล่ที่ รัฐต้องจ่ายค่าปรับ']]},
+  {n:'หนึ่ง ขัติยะนนท์',r:'สส.นครราชสีมา',p:'พรรคประชาชน',said:[[9861,'อภิปรายนายกฯ เรื่องที่ดินของครอบครัวที่ปากช่อง'],[10461,'อธิบายแนวเขตนิคมสร้างตนเองปี 2538 ที่ทำให้ออกโฉนดไม่ได้'],[10763,'อ้างภาพถ่ายว่าสนามกอล์ฟสร้างทับทางสาธารณะ'],[11361,'อ้างเอกสารคำขอตั้งสนามบินต่อการบินพลเรือน'],[11966,'กล่าวหาว่าสนามบินยังไม่ได้รับอนุญาตถาวร แต่ใช้มากว่า 10 ปี']]},
+  {n:'ภคมน หนุนอนันต์',r:'สส.บัญชีรายชื่อ',p:'พรรคประชาชน',said:[[12337,'อภิปรายนายกฯ เรื่องทุจริตการสอบบรรจุข้าราชการท้องถิ่น'],[12762,'บอกว่าภาคีป้องกันการโกงที่นายกฯ อ้างไม่ได้ป้องกันอะไร'],[14018,'อ้างว่ามีการร้องเรียนเพื่อเปลี่ยนมหาวิทยาลัยผู้จัดสอบ'],[14862,'ชี้ว่าทีโออาร์ใหม่โยนความรับผิดชอบไปให้มหาวิทยาลัยผู้รับจ้าง'],[15279,'อ้างผลสอบของคณะกรรมการเรื่องไฟล์คะแนนที่ถูกส่งต่อ'],[18639,'บอกว่าการโกงสอบทำให้คนที่สอบได้จริงเสียโอกาส']]},
+  {n:'อนุสรณ์ แก้ววิเชียร',r:'สส.นนทบุรี',p:'พรรคประชาชน',said:[[16288,'ประท้วงประธานตามข้อ 9']]},
+  {n:'ปิยรัฐ จงเทพ',r:'สส.บัญชีรายชื่อ',p:'พรรคประชาชน',said:[[23880,'ประท้วงประธานเรื่องการให้ใช้สิทธิ์พาดพิง']]},
+  {n:'กรณ์ จาติกวณิช',r:'สส.',p:'พรรคประชาธิปัตย์',said:[[23964,'อภิปรายนายกฯ และ รมว.คลังเรื่องเศรษฐกิจ'],[24468,'เสนอให้เก็บภาษีลาภลอย'],[25464,'อ้างว่าหุ้นบริษัทหลักทรัพย์บางแห่งตกอยู่ในมือทุนเทา'],[27053,'วิจารณ์ว่าไม่ลดภาษีสรรพสามิตโดยอ้างวินัยการคลัง และใช้เงินกู้ไม่ตรงกับที่แจ้งไว้'],[27104,'สรุปไม่ไว้วางใจนายกฯ และ รมว.คลัง']]},
+  {n:'จูรี นุ่มแก้ว',r:'สส.สงขลา',p:'พรรคประชาธิปัตย์',said:[[27116,'อภิปรายเครือข่ายบริษัทที่โยงกับพรรครัฐบาล'],[28466,'อ้างว่าบริษัทที่ได้งานรัฐบริจาคเงินให้พรรครัฐบาล'],[29070,'อ้างว่าบริษัทในบุรีรัมย์ได้งานภาครัฐจำนวนมากตั้งแต่ปี 2562']]},
+  {n:'ชัยชนะ เดชเดโช',r:'สส.บัญชีรายชื่อ',p:'พรรคประชาธิปัตย์',said:[[29789,'อภิปรายนายกฯ และ รมว.คมนาคม พิพัฒน์'],[30125,'บอกว่าถนนที่ รมว.อ้างเป็นผลงานเริ่มทำตั้งแต่รัฐบาลก่อน'],[30453,'ตั้งคำถามบริษัททุนน้อยที่ได้ที่ดินจำนวนมาก'],[30783,'ขอให้กรมสรรพากรตรวจสอบ 3 บริษัท']]},
+  {n:'การดี เลียวไพโรจน์',r:'สส.บัญชีรายชื่อ',p:'พรรคประชาชน',said:[[31859,'อภิปรายโครงการ TH-AI Passport (พูดต่อในคลิปช่วงที่ 2)']]}],
+ gov:[{n:HOUSE.pm,r:'นายกรัฐมนตรี และ รมว.มหาดไทย',p:'พรรคภูมิใจไทย',lead:1,said:[]},
+  {n:'พลพีร์ สุวรรณฉวี',r:'รมช.มหาดไทย',p:'พรรคภูมิใจไทย',said:[[19121,'ชี้แจงแทนนายกฯ เรื่องเขากระโดง'],[19454,'บอกว่าเจ้าของโฉนดปัจจุบันซื้อต่อมา ไม่ได้ครอบครองตั้งแต่แรก'],[19785,'บอกว่าเป็นเรื่องเก่าที่เคยตอบแล้ว'],[20113,'บอกว่าการรถไฟฟ้องขับไล่บ้านหลังนี้ไปแล้ว']]},
+  {n:'ปกรณ์ นิลประพันธ์',r:'รองนายกรัฐมนตรี',p:'',said:[[20352,'ชี้แจงเรื่องสัญญาสัมปทานในสนามบิน'],[20442,'บอกว่าเข้าเป็นกรรมการตั้งแต่รัฐบาลก่อน และไม่ได้อยู่ฝ่ายไหน'],[20775,'บอกว่าผู้ประกอบการได้รับผลกระทบจริง และศาลเคยยกฟ้องเรื่องเอื้อประโยชน์'],[21101,'ยอมรับว่ากระบวนการเสนอ ครม. ล่าช้า'],[21434,'ยืนยันว่าเติบโตมาด้วยความสามารถ ไม่เคยประจบใคร']]},
+  {n:'ทรงศักดิ์ ทองศรี',r:'รองนายกรัฐมนตรี',p:'พรรคภูมิใจไทย',said:[[21941,'ชี้แจงเรื่องการสอบท้องถิ่น'],[22427,'บอกว่าไม่มีหลักฐานที่ชัดว่าทำผิดกฎหมาย']]},
+  {n:'อรรถพล ไตรศรี',r:'สส.',p:'พรรคภูมิใจไทย',said:[[23413,'ใช้สิทธิ์พาดพิง บอกว่าเป็นคนพาชาวบ้านไปร้องเรียนเรื่องการคัดเลือกมหาวิทยาลัยจริง']]},
+  {n:'สุรพล วิรัตน์โยสินทร์',r:'สส.จันทบุรี เขต 1',p:'พรรคภูมิใจไทย',said:[[3801,'ประท้วงผู้อภิปรายเรื่องเขากระโดง']]},
+  {n:'ศุภชัย ใจสมุทร',r:'สส.',p:'พรรคภูมิใจไทย',said:[[4042,'ประท้วงผู้อภิปรายเรื่องเขากระโดง']]},
+  {n:'ศุภกิจ สีหาภาค',r:'สส.',p:'พรรคภูมิใจไทย',said:[[5324,'ประท้วงผู้อภิปราย']]},
+  {n:'วัชรพงศ์ คูวิจิตรสุวรรณ',r:'สส.สระบุรี',p:'พรรคภูมิใจไทย',said:[[8245,'ประท้วงผู้อภิปรายตามข้อ 69'],[9391,'ประท้วงอีกครั้งเรื่องการพูดถึงบุคคลภายนอก']]}]},
+ sum:{pts:['วันที่ 2 ของการอภิปรายไม่ไว้วางใจ ฝ่ายค้านอภิปราย 10 คน ส่วนใหญ่มุ่งที่นายกฯ','เรื่องหลัก: สัมปทานดิวตี้ฟรี ที่ดินเขากระโดง งบโมโตจีพี ที่ดินที่ปากช่อง ทุจริตสอบท้องถิ่น และเครือข่ายบริษัท','ช่วงกลางวันฝ่ายรัฐบาลส่ง รมช.มหาดไทย และรองนายกฯ 2 คนขึ้นชี้แจง นายกฯ ไม่ได้ลุกชี้แจงในคลิปนี้','พรรคประชาธิปัตย์ (ฝ่ายค้าน) อภิปรายเรื่องเศรษฐกิจและเครือข่ายบริษัทในช่วงเย็น'],
+  lab:{a:'ฝ่ายค้านกล่าวหา',b:'รัฐบาลชี้แจง (ในคลิปนี้)',y:'ชี้แจงแล้ว',n:'ยังไม่เห็นคำชี้แจงในคลิปนี้'},
+  issues:[
+   {t:'แก้สัญญาสัมปทานดิวตี้ฟรีในสนามบิน',at:132,ask:'แก้สัญญาเอื้อผู้รับสัมปทาน ทำรัฐเสียรายได้ และไม่ทำตามข้อเสนอ ป.ป.ช.',ans:'รองนายกฯ ปกรณ์ว่าผู้ประกอบการได้รับผลกระทบจริง ศาลเคยยกฟ้องเรื่องเอื้อประโยชน์ และยอมรับว่าเสนอ ครม. ล่าช้า',yes:['เหตุผลของการช่วยผู้ประกอบการ'],no:['ตัวเลขรายได้ที่รัฐเสีย']},
+   {t:'ที่ดินเขากระโดงและบ้านเลขที่ 30/2',at:3283,ask:'นายกฯ มีชื่ออยู่บ้านบนที่ดินพิพาท และไม่ใช้อำนาจสั่งตรวจสอบตอนเป็น รมว.มหาดไทย',ans:'รมช.มหาดไทยว่าเป็นเรื่องเก่า เจ้าของโฉนดซื้อต่อมา และการรถไฟฟ้องขับไล่แล้ว',yes:['สถานะโฉนดที่ถูกพูดถึง'],no:['เรื่องชื่อในทะเบียนบ้าน'],fc:[['doc','ศาลตัดสินแล้วว่าที่ดินในคดีที่ฟ้องกันเป็นของการรถไฟ แต่กรมที่ดินว่าผูกพันเฉพาะแปลงในคดี (เดลินิวส์ 7 มิ.ย. 2569)','https://www.dailynews.co.th/news/5926501/'],['case','คดีระหว่างการรถไฟกับกรมที่ดินยังอยู่ในศาลปกครองกลาง','https://www.dailynews.co.th/news/5926501/']]},
+   {t:'งบจัดโมโตจีพี',at:6714,ask:'อนุมัติเร็ว วงเงินสูง และรัฐแบกต้นทุนมากขึ้นทุกปี',ans:'ยังไม่เห็นคำชี้แจงในคลิปนี้',yes:[],no:['ความคุ้มค่าของงบ']},
+   {t:'สนามกอล์ฟและสนามบินที่ปากช่อง',at:9861,ask:'สร้างทับทางสาธารณะและที่ สปก. สนามบินไม่ได้รับอนุญาตถาวร',ans:'ยังไม่เห็นคำชี้แจงในคลิปนี้',yes:[],no:['ทางสาธารณะ','ใบอนุญาตสนามบิน'],fc:[['unv','ผู้อภิปรายแสดงภาพและเอกสารในสภา เรายังไม่พบหน่วยงานอื่นยืนยันหรือแย้ง']]},
+   {t:'ทุจริตสอบท้องถิ่น',at:12337,ask:'เปลี่ยนผู้จัดสอบ ทีโออาร์เปิดช่อง และมีการส่งต่อไฟล์คะแนน',ans:'รองนายกฯ ทรงศักดิ์ว่าไม่มีหลักฐานชัดว่าทำผิดกฎหมาย สส.อรรถพลยอมรับว่าเป็นคนพาชาวบ้านไปร้องเรียน',yes:['ปฏิเสธว่าไม่ได้ทำผิด'],no:['เรื่องไฟล์คะแนน']},
+   {t:'เศรษฐกิจและทุนเทา',at:23964,ask:'ไม่ลดภาระประชาชน ใช้เงินกู้ผิดวัตถุประสงค์ และไม่จริงจังกับทุนเทาในตลาดทุน',ans:'ยังไม่เห็นคำชี้แจงของ รมว.คลังในคลิปนี้',yes:[],no:['ภาษีสรรพสามิต','ทุนเทาในตลาดทุน']}],
+  hl:[[132,'ศิริกัญญาเปิดวันที่ 2 ด้วยเรื่องสัมปทานในสนามบิน'],[3794,'สส.รัฐบาลประท้วงหลายรอบระหว่างอภิปรายเขากระโดง'],[19121,'รมช.มหาดไทยบอกว่าลุกขึ้นตอบแทนนายกฯ'],[21434,'รองนายกฯ ปกรณ์ตอบโต้ว่าไม่เคยประจบใคร'],[23270,'สส.รัฐบาลยอมรับว่าเป็นคนพาชาวบ้านไปร้องเรียนเรื่องมหาวิทยาลัยผู้จัดสอบ'],[28129,'ประท้วงกันต่อเนื่องระหว่างจูรีอภิปราย จนประธานต้องวินิจฉัยหลายรอบ']],
+  watch:[['ฝ่ายค้านวิจารณ์ว่ารัฐมนตรีไม่ตอบเอง นายกฯ ตอบว่าเป็น "ทีมเวิร์ก" (ไทยพีบีเอส 9 ธ.ค.)','https://www.thaipbs.or.th/news/content/573952'],['ตัวเลขรายได้ที่รัฐเสียจากสัมปทานสนามบิน ฝ่ายค้านกับรัฐบาลยังพูดคนละตัวเลข','']],
+  vote:null,voteNote:'ยังไม่ได้ลงมติ นัดลงมติวันศุกร์ที่ 11 ธ.ค. 2569 เวลา 10.00 น.',res:'รอลงมติ 11 ธ.ค. 2569'}},
+{id:'ncm8b',att:{"present": 493, "reads": [[28400, 493]], "src": "ป้ายบนจอในคลิป"},attNews:[["ไชยชนก ชิดชอบ", "รมว.ดิจิทัลเพื่อเศรษฐกิจและสังคม", "ภูมิใจไทย", "แจ้งลาประชุม (ข่าวไม่ได้บอกเหตุผล)", "เดลินิวส์ 8 ธ.ค. 2569", "https://dailynews.co.th/news/6423922"], ["วราวุธ ศิลปอาชา", "รมว.อุตสาหกรรม", "", "แจ้งลาประชุม (ข่าวไม่ได้บอกเหตุผล)", "เดลินิวส์ 8 ธ.ค. 2569", "https://dailynews.co.th/news/6423922"], ["อัครนันท์ กัณณ์กิตตินันท์", "รมช.ศึกษาธิการ", "", "แจ้งลาประชุม (ข่าวไม่ได้บอกเหตุผล)", "เดลินิวส์ 8 ธ.ค. 2569", "https://dailynews.co.th/news/6423922"]],pr:[[7642, "สุรพล วิรัตน์โยสินทร์", "ภูมิใจไทย", "สุรเชษฐ์ ประวีณวงศ์วุฒิ", "", "ว่าพูดคำว่า \"ระบอบสีน้ำเงิน\" ซ้ำอีก", "ประธานให้ตัดเรื่องนั้น และสรุปให้จบ"], [7890, "สุรีย์ ธัมมาตร", "ภูมิใจไทย", "สุรเชษฐ์ ประวีณวงศ์วุฒิ", "ข้อ 69", "ว่าเสียดสีและพาดพิงเรื่องงบถนนในเขตของตน", ""], [8207, "สุรเชษฐ์ ประวีณวงศ์วุฒิ", "ประชาชน", "อนุทิน ชาญวีรกูล", "", "ว่านายกฯ ใช้คำว่า \"ซื่อบื้อ เยิ่นเย้อ เพ้อเจ้อ\" พาดพิงตน", ""], [19403, "ธนยศ ทิมสุวรรณ", "ภูมิใจไทย", "ชวน หลีกภัย", "ข้อ 9", "ขอให้ประธานใช้มาตรฐานเดียวกันกับผู้ที่กำลังพูด", ""], [20369, "สส.ภูมิใจไทย (หลายคน)", "ภูมิใจไทย", "ชลณัฏฐ์ โกยกุล", "ข้อ 9, 69", "ถามว่าที่ใช้สิทธิพาดพิงนั้นเสียหายตรงไหน", "ประธานให้ชี้แจงแค่ว่าเสียหายตรงไหน ไม่ต้องพาดพิงต่อ"]],vid:'TaFzv2sByc4',date:'8 ธ.ค. 2569',day:'วันอังคาร',kind:'ถ่ายทอดสด',len:28727,done:true,
+ topic:'อภิปรายไม่ไว้วางใจ วันที่ 2 (ช่วงต่อ)',
+ sess:'สภาฯ ชุดที่ 27 ปีที่ 1 ครั้งที่ 31 (เป็นพิเศษ) · ญัตติอภิปรายทั่วไปเพื่อลงมติไม่ไว้วางใจรัฐมนตรีเป็นรายบุคคล · ต่อจากคลิปช่วงแรก',
+ agenda:'https://pis.parliament.go.th/PARWeb/doc/meeting-agenda/MeetingAgendaDetailForQRCode?meetId=354465',
+ noAtt:'ช่วงอภิปรายไม่มีการขานชื่อหรือลงมติ จึงยังไม่รู้ว่าใครไม่มา รายชื่อคนที่ไม่มาจะรู้จากบันทึกการลงมติวันที่ 11 ธ.ค. 2569',
+ topics:[[1,'การดี: TH-AI Passport (ต่อ)'],[1737,'ภัทรพงษ์: สารพิษในแม่น้ำจากเหมืองต่างประเทศ'],[4705,'สุรเชษฐ์: งบกรมทางหลวงและการรวมโครงการ'],[8067,'นายกฯ ชี้แจง แล้วฝ่ายค้านประท้วง'],[8567,'ศุภจีชี้แจงเรื่องค่าครองชีพและการค้า'],[13828,'ภราดรใช้สิทธิ์พาดพิงเรื่อง สว.'],[20658,'ศุภณัฐ: การรับมือน้ำท่วม'],[24375,'ปิยรัฐ: คดีที่โยงกับเจ้าหน้าที่และคนต่างชาติ'],[27096,'บุญเลิศ: ปลาหมอคางดำ']],
+ chairs:[{n:'ไม่ได้ขึ้นชื่อในคลิป',r:'ผู้ทำหน้าที่ประธาน',at:'หลายช่วงในคลิป',said:[[8416,'บอกว่าทั้งสองฝ่ายพูดได้ ประธานมีหน้าที่ให้ทุกคนได้พูด'],[8547,'ขอให้ทุกคนนั่งลงเพื่อให้การประชุมเดินต่อ แล้วเชิญรองนายกฯ ศุภจีชี้แจง'],[14428,'อธิบายว่าสมาชิกไม่มีสิทธิ์ลุกแย้งว่าคำชี้แจงของรัฐมนตรีเป็นเท็จระหว่างที่ชี้แจง']]}],
+ pm:{came:true,sec:null,note:'นายกฯ อยู่ในห้องช่วงที่สุรเชษฐ์อภิปราย และลุกชี้แจงสั้นๆ ราว 2:14 ชม. ในคลิปนี้'},
+ people:{
+ opp:[{n:HOUSE.oppLeader,r:'ผู้นำฝ่ายค้าน',p:'พรรคประชาชน',lead:1,said:[]},
+  {n:'การดี เลียวไพโรจน์',r:'สส.บัญชีรายชื่อ',p:'พรรคประชาชน',said:[[1,'พูดถึงข้อตกลงคุณธรรมที่ควรใช้กับการจัดซื้อโครงการ TH-AI Passport'],[402,'ตั้งคำถามว่าทำไมเว็บไซต์โครงการของรัฐตอนเปิดตัวไม่ใช้โดเมนของรัฐ'],[807,'อ้างโครงสร้างการถือหุ้นผ่านหลายบริษัท'],[1204,'อ้างว่ากลุ่มบริษัทเดิมเข้าร่วมสืบราคาในหลายโครงการ']]},
+  {n:'ภัทรพงษ์ ลีลาภัทร์',r:'สส.เชียงใหม่',p:'พรรคประชาชน',said:[[1737,'อภิปรายนายกฯ เรื่องสารพิษในแม่น้ำจากเหมืองต่างประเทศ'],[2140,'บอกว่าผลกระทบหนักที่ต้นน้ำที่ไหลมาจากต่างประเทศ ไม่ใช่แค่สารหนู'],[2538,'วิจารณ์ว่านายกฯ หารือผู้นำจีนแล้วไม่ได้กรอบเวลาแก้ปัญหา'],[3339,'ยกว่ามาตรฐานตะกั่วในน้ำของไทยหย่อนกว่าของเมียนมา'],[4141,'อ้างว่าบริษัทเหมืองที่เกี่ยวข้องถูกสหรัฐคว่ำบาตร'],[4537,'ถามความคืบหน้ามลพิษในปราจีนบุรีและฉะเชิงเทรา']]},
+  {n:'สุรเชษฐ์ ประวีณวงศ์วุฒิ',r:'สส.บัญชีรายชื่อ',p:'พรรคประชาชน',said:[[4705,'อภิปรายงบกรมทางหลวงสมัย รมว.คมนาคม พิพัฒน์'],[5130,'บอกว่าปี 2570 มีโครงการใหม่ 70 โครงการ'],[5547,'คำนวณว่าถ้ามีค่าหัวคิว 5–10% จากงบที่กันให้ผู้รับเหมารายใหญ่ จะเป็นเงิน 2,000–4,000 ล้านบาท'],[6809,'กล่าวหาว่ารวมโครงการเล็กที่ไม่ต่อกันให้เกิน 600 ล้านบาท เพื่อให้เฉพาะผู้รับเหมาชั้นพิเศษประมูลได้'],[7232,'ยกตัวอย่างถนนที่ 10 ปีได้งบไม่ถึง 100 ล้าน แต่ปีนี้ได้ 900 ล้าน'],[8314,'ตอบเรื่องคำพูดที่นายกฯ ยกมาชี้แจง']]},
+  {n:'อภิสิทธิ์ เวชชาชีวะ',r:'สส.',p:'พรรคประชาธิปัตย์',said:[[8429,'ถามประธานว่าคำพูดของนายกฯ พาดพิงฝ่ายค้านทั้งหมดหรือไม่']]},
+  {n:'ชลณัฏฐ์ โกยกุล',r:'สส.กรุงเทพมหานคร',p:'พรรคประชาชน',said:[[20344,'ใช้สิทธิ์พาดพิง ไม่พอใจที่ภาพของตัวเองถูกนำไปใช้']]},
+  {n:'ศุภณัฐ มีนชัยนันท์',r:'สส.กรุงเทพมหานคร',p:'พรรคประชาชน',said:[[20658,'อภิปรายความผิดพลาดในการรับมือน้ำท่วม'],[21113,'บอกว่าฝนจริงสูงกว่าที่กรมอุตุฯ พยากรณ์ราว 2 เท่า'],[21563,'ชี้ว่าไม่มีแผนเผชิญเหตุ'],[22010,'ยกตัวอย่างผู้สูงอายุและผู้ป่วยติดเตียงที่เสียชีวิตในบ้าน'],[22458,'วิจารณ์ว่าประกาศเขตภัยพิบัติช้าและแคบ'],[22910,'บอกว่าถุงยังชีพเพิ่งเริ่มแพ็กหนึ่งสัปดาห์หลังน้ำท่วม'],[23811,'วิจารณ์การจ่ายเงินเยียวยาผ่านแอปทางรัฐ']]},
+  {n:'ปิยรัฐ จงเทพ',r:'สส.บัญชีรายชื่อ',p:'พรรคประชาชน',said:[[24375,'อภิปรายนายกฯ ในฐานะ รมว.มหาดไทย'],[24830,'กล่าวหาว่ามีการสร้างคดีเพื่อรีดเงินจากคนต่างชาติ'],[25279,'พูดถึงการจับกุมเจ้าหน้าที่ที่ศาลออกหมายจับ'],[25726,'ตั้งคำถามเรื่องการอนุญาตให้คนต่างชาติอยู่ได้นานขึ้น'],[26180,'อ้างว่ามีคนหายไปอย่างน้อย 140 กว่าคนที่ยังตามไม่ได้']]},
+  {n:'บุญเลิศ แสงพันธุ์',r:'สส.สมุทรปราการ เขต 7',p:'พรรคประชาชน',said:[[27106,'อภิปรายเรื่องปลาหมอคางดำที่ระบาดมากว่า 2 ปี'],[27463,'บอกว่ารัฐบาลไม่ตั้งงบเยียวยาเกษตรกรและชาวประมง'],[27809,'บอกว่าการปล่อยปลานักล่ายังไม่เคยประเมินผลจริงจัง'],[28158,'บอกว่าชาวบ้านต้องรวมตัวฟ้องเอกชนเอง'],[28507,'วิจารณ์ว่าศาลสั่งให้รัฐแก้ปัญหา แต่รัฐยังสู้คดี']]}],
+ gov:[{n:HOUSE.pm,r:'นายกรัฐมนตรี และ รมว.มหาดไทย',p:'พรรคภูมิใจไทย',lead:1,said:[[8075,'ลุกชี้แจงเรื่องคำว่า "โจร" ที่ผู้อภิปรายใช้ และปฏิเสธข้อกล่าวหา'],[8194,'ตอบโต้กลับ ทำให้ฝ่ายค้านลุกประท้วง']]},
+  {n:'ศุภจี สุธรรมพันธุ์',r:'รองนายกรัฐมนตรี และ รมว.พาณิชย์',p:'พรรคภูมิใจไทย',said:[[8567,'ชี้แจงเรื่องค่าครองชีพและการค้า'],[9090,'แย้งว่าข้อมูลเรื่องคุมราคาแต่ลดปริมาณสินค้าเอามาตัดต่อกันไม่ครบ'],[9607,'บอกว่าข้อมูลเรื่องราคายาและค่ารักษา "ถูกนิดเดียว ผิดเยอะ"'],[10133,'บอกว่าปัญหาสะสมมา 10 ปี ต้องแก้ทั้งระยะสั้นและยาว'],[12210,'บอกว่าช่วยผู้ประกอบการเข้าถึงตลาดแล้วกว่า 390,000 ล้านบาท'],[13253,'ปฏิเสธว่าไม่ได้เอาสินค้าเกษตรไปแลกในการเจรจาการค้ากับสหรัฐ']]},
+  {n:'ภราดร ปริศนานันทกุล',r:'รัฐมนตรีประจำสำนักนายกรัฐมนตรี',p:'พรรคภูมิใจไทย',said:[[14770,'ใช้สิทธิ์ชี้แจงหลังถูกกล่าวหาเรื่องการเลือก สว.'],[15034,'ถามว่าถ้า กกต. เป็นพวกพรรครัฐบาล ทำไมถึงวินิจฉัยส่งฟ้อง 77 คน'],[16831,'บอกว่าผู้สมัคร สว. มีหลายพันคน แต่ได้แค่ 200 คน'],[18031,'อธิบายขั้นตอนพิจารณาคดีเลือกตั้งของ กกต.'],[18632,'ปฏิเสธข้อกล่าวหาว่าสร้างกลไกยึดอำนาจรัฐ']]},
+  {n:'พลพีร์ สุวรรณฉวี',r:'รมช.มหาดไทย',p:'พรรคภูมิใจไทย',said:[[14274,'ประท้วงประธานตามข้อ 9 และ 69'],[24259,'ใช้สิทธิ์พาดพิงสั้นๆ หลังรูปของตัวเองขึ้นจอ']]},
+  {n:'สุรพล วิรัตน์โยสินทร์',r:'สส.จันทบุรี เขต 1',p:'พรรคภูมิใจไทย',said:[[7648,'ประท้วงผู้อภิปรายเรื่องคำว่า "ระบอบสีน้ำเงิน"']]}]},
+ sum:{pts:['ต่อจากช่วงแรกของวันที่ 2 ฝ่ายค้านอภิปรายเพิ่ม 6 คน','นายกฯ ลุกชี้แจงสั้นๆ แล้วรองนายกฯ ศุภจีชี้แจงเรื่องค่าครองชีพยาวราว 1 ชั่วโมงครึ่ง','ภราดรใช้สิทธิ์พาดพิงชี้แจงเรื่องการเลือก สว. นานหลายชั่วโมงในคลิป รวมเวลาที่ถกกันเรื่องสิทธิ์พาดพิง','ช่วงดึกฝ่ายค้านเปลี่ยนไปเรื่องน้ำท่วม คดีที่โยงกับเจ้าหน้าที่ และปลาหมอคางดำ'],
+  lab:{a:'ฝ่ายค้านกล่าวหา',b:'รัฐบาลชี้แจง (ในคลิปนี้)',y:'ชี้แจงแล้ว',n:'ยังไม่เห็นคำชี้แจงในคลิปนี้'},
+  issues:[
+   {t:'สารพิษในแม่น้ำจากเหมืองต่างประเทศ',at:1737,ask:'รัฐบาลไม่ได้กรอบเวลาแก้ปัญหากับประเทศเพื่อนบ้าน และใช้มาตรฐานตะกั่วที่หย่อน',ans:'ยังไม่เห็นคำชี้แจงในคลิปนี้',yes:[],no:['การเจรจากับเพื่อนบ้าน','มาตรฐานน้ำ']},
+   {t:'งบกรมทางหลวง',at:4705,ask:'รวมโครงการเล็กให้ใหญ่เพื่อกันให้ผู้รับเหมารายใหญ่ เสี่ยงค่าหัวคิว',ans:'ยังไม่เห็นคำชี้แจงของ รมว.คมนาคมในคลิปนี้',yes:[],no:['การรวมโครงการ']},
+   {t:'ค่าครองชีพและการค้า',at:8567,ask:'(จากการอภิปรายวันก่อน) ราคาสินค้า ยา และการเจรจาการค้า',ans:'รองนายกฯ ศุภจีว่าข้อมูลของฝ่ายค้านไม่ครบ ปัญหาสะสม 10 ปี และไม่ได้เอาสินค้าเกษตรไปแลก',yes:['ราคาสินค้า','การเจรจาการค้า'],no:[]},
+   {t:'การเลือก สว.',at:13828,ask:'(จากการอภิปรายวันก่อน) คนในพรรครัฐบาลอยู่เบื้องหลังการเลือก สว.',ans:'ภราดรว่า กกต. เองก็วินิจฉัยส่งฟ้อง 77 คน และปฏิเสธข้อกล่าวหา',yes:['ปฏิเสธข้อกล่าวหา'],no:[],fc:[['case','กกต. มีคำวินิจฉัยแล้วและกำลังรวบรวมสำนวนส่งศาลฎีกา ยังไม่มีคำพิพากษา (ไทยรัฐ 2 ธ.ค. 2569)','https://www.thairath.co.th/news/politic/2975924']]},
+   {t:'การรับมือน้ำท่วม',at:20658,ask:'ไม่มีแผนเผชิญเหตุ ประกาศภัยพิบัติช้า ถุงยังชีพและเงินเยียวยาล่าช้า',ans:'ยังไม่เห็นคำชี้แจงในคลิปนี้',yes:[],no:['แผนเผชิญเหตุ','เงินเยียวยา']},
+   {t:'ปลาหมอคางดำ',at:27096,ask:'ไม่มีงบเยียวยา ไม่ประเมินผลการแก้ปัญหา',ans:'ยังไม่เห็นคำชี้แจงในคลิปนี้',yes:[],no:['งบเยียวยา']}],
+  hl:[[4705,'สุรเชษฐ์อภิปรายต่อหน้านายกฯ ที่นั่งฟังอยู่ในห้อง'],[8075,'นายกฯ ลุกตอบเรื่องคำว่า "โจร" เกิดการประท้วงตามมา'],[8429,'อภิสิทธิ์ลุกถามว่านายกฯ พาดพิงฝ่ายค้านทั้งหมดหรือไม่'],[14428,'ประธานอธิบายว่าระหว่างรัฐมนตรีชี้แจง สมาชิกลุกแย้งว่าเป็นเท็จไม่ได้'],[20344,'ชลณัฏฐ์ใช้สิทธิ์พาดพิง ไม่พอใจที่ภาพของตัวเองถูกนำไปใช้']],
+  watch:[['การใช้สิทธิ์พาดพิงชี้แจงยาวหลายชั่วโมง ทำให้เวลาของแต่ละฝ่ายเป็นประเด็นถกเถียง',''],['ฝ่ายค้านวิจารณ์ว่ารัฐมนตรีหลายคนไม่ตอบเอง (ไทยพีบีเอส 9 ธ.ค.)','https://www.thaipbs.or.th/news/content/573952']],
+  vote:null,voteNote:'ยังไม่ได้ลงมติ นัดลงมติวันศุกร์ที่ 11 ธ.ค. 2569 เวลา 10.00 น.',res:'รอลงมติ 11 ธ.ค. 2569'}},
+{id:'ncm8c',att:{"present": 493, "reads": [[1800, 493]], "src": "ป้ายบนจอในคลิป"},attNews:[["ไชยชนก ชิดชอบ", "รมว.ดิจิทัลเพื่อเศรษฐกิจและสังคม", "ภูมิใจไทย", "แจ้งลาประชุม (ข่าวไม่ได้บอกเหตุผล)", "เดลินิวส์ 8 ธ.ค. 2569", "https://dailynews.co.th/news/6423922"], ["วราวุธ ศิลปอาชา", "รมว.อุตสาหกรรม", "", "แจ้งลาประชุม (ข่าวไม่ได้บอกเหตุผล)", "เดลินิวส์ 8 ธ.ค. 2569", "https://dailynews.co.th/news/6423922"], ["อัครนันท์ กัณณ์กิตตินันท์", "รมช.ศึกษาธิการ", "", "แจ้งลาประชุม (ข่าวไม่ได้บอกเหตุผล)", "เดลินิวส์ 8 ธ.ค. 2569", "https://dailynews.co.th/news/6423922"]],vid:'WJYARwRzg80',date:'8 ธ.ค. 2569',day:'วันอังคาร',kind:'ถ่ายทอดสด',len:4195,done:true,
+ topic:'อภิปรายไม่ไว้วางใจ วันที่ 2 (ช่วงท้าย)',
+ sess:'สภาฯ ชุดที่ 27 ปีที่ 1 ครั้งที่ 31 (เป็นพิเศษ) · ช่วงสุดท้ายของวันที่ 2 ปิดประชุมราว 01.49 น. แล้วต่อด้วยผู้ประกาศสรุปทั้งวัน',
+ agenda:'https://pis.parliament.go.th/PARWeb/doc/meeting-agenda/MeetingAgendaDetailForQRCode?meetId=354465',
+ noAtt:'ช่วงอภิปรายไม่มีการขานชื่อหรือลงมติ จึงยังไม่รู้ว่าใครไม่มา',
+ topics:[[1,'บุญเลิศจบเรื่องปลาหมอคางดำ'],[91,'วัชรพงษ์: ค่าครองชีพ น้ำมัน และสแกมเมอร์'],[2537,'ผู้ประกาศสรุปการอภิปรายวันที่ 2']],
+ chairs:[],
+ pm:{came:false,note:'ไม่ปรากฏว่านายกฯ ลุกพูดในคลิปนี้'},
+ people:{
+ opp:[{n:HOUSE.oppLeader,r:'ผู้นำฝ่ายค้าน',p:'พรรคประชาชน',lead:1,said:[]},
+  {n:'บุญเลิศ แสงพันธุ์',r:'สส.สมุทรปราการ เขต 7',p:'พรรคประชาชน',said:[[1,'ปิดท้ายว่านายกฯ ไม่ใช้อำนาจแก้ปัญหาปลาหมอคางดำ']]},
+  {n:'วัชรพงษ์ ศิริรักษ์',r:'สส.ระยอง เขต 5',p:'พรรคประชาชน',said:[[98,'อภิปรายนายกฯ ว่าขาดวุฒิภาวะในการบริหาร'],[905,'ยกเบี้ยยังชีพผู้สูงอายุเดือนละ 600 บาท ตกวันละ 20 บาท'],[1202,'ถามเรื่องทุนต่างชาติซื้อที่ดินทำนิคมในพื้นที่ EEC'],[1501,'บอกว่าการปราบสแกมเมอร์ยังไม่มีอะไรชัดเจน'],[1746,'บอกว่าน้ำมันแพงเพราะมีคนกักตุน แต่รัฐไปตรวจปั๊มแทนจับคนกักตุน'],[2107,'วิจารณ์ว่าน้ำท่วมหนักระหว่างนายกฯ เดินทางต่างประเทศ']]}],
+ gov:[{n:HOUSE.pm,r:'นายกรัฐมนตรี',p:'พรรคภูมิใจไทย',lead:1,said:[]}]},
+ sum:{pts:['คลิปสั้นช่วงสุดท้ายของวันที่ 2 มีผู้อภิปรายฝ่ายค้าน 1 คน (วัชรพงษ์) และบุญเลิศพูดจบ','ประชุมปิดราว 01.49 น. ครึ่งหลังของคลิปเป็นผู้ประกาศสรุปทั้งวัน ไม่ใช่การประชุม'],
+  lab:{a:'ฝ่ายค้านกล่าวหา',b:'รัฐบาลชี้แจง (ในคลิปนี้)',y:'ชี้แจงแล้ว',n:'ยังไม่เห็นคำชี้แจงในคลิปนี้'},
+  issues:[{t:'ค่าครองชีพและน้ำมัน',at:905,ask:'เบี้ยยังชีพไม่พอ น้ำมันแพงเพราะการกักตุน และปราบสแกมเมอร์ไม่คืบ',ans:'ยังไม่เห็นคำชี้แจงในคลิปนี้',yes:[],no:['เบี้ยยังชีพ','การกักตุนน้ำมัน']}],
+  hl:[[2537,'ผู้ประกาศสรุปการอภิปรายทั้งวันที่ 2']],
+  watch:[],vote:null,voteNote:'ยังไม่ได้ลงมติ นัดลงมติวันศุกร์ที่ 11 ธ.ค. 2569 เวลา 10.00 น.',res:'รอลงมติ 11 ธ.ค. 2569'}},
+{id:'s3dec',vid:'bv6p-gMEla0',date:'3 ธ.ค. 2569',day:'วันพฤหัสบดี',kind:'ถ่ายทอดสด',len:27700,done:true,
+ att:{present:459,reads:[[6172,289],[26544,459]],src:'ป้ายบนจอในคลิป'},
+ topic:'กระทู้ถาม รายงานศาลปกครองและ EXIM Bank และญัตติด่วนวิกฤตสารพิษ',
+ sess:'สภาฯ ชุดที่ 27 ปีที่ 1 ครั้งที่ 30 สมัยสามัญประจำปีครั้งที่สอง',
+ noAtt:'วันนี้ไม่มีการลงมติแบบนับรายคน (ญัตติสารพิษผ่านแบบไม่มีใครค้าน) จึงยังไม่รู้ชื่อคนที่ไม่มา',
+ topics:[[269,'หารือ: สส. เล่าปัญหาในพื้นที่ เช่น ราคาข้าวและปุ๋ย ถนน น้ำ'],[6165,'ครบองค์ประชุม เปิดวาระกระทู้ถาม'],[6185,'กระทู้สด: สารหนูและโลหะหนักในแม่น้ำจากเหมืองฝั่งเมียนมา'],[8119,'กระทู้สด: ถามรัฐมนตรีพลังงาน (รัฐมนตรีขอเลื่อน)'],[8580,'กระทู้สด: โรงกลั่นบางจากระเบิด'],[10137,'กระทู้ทั่วไป 3 เรื่อง ถูกเลื่อนทั้งหมด'],[10595,'พริษฐ์หารือเรื่องรัฐมนตรีเลื่อนตอบกระทู้'],[10700,'วาระ 2 เรื่องรับทราบ รายงานวุฒิสภา และรายงานศาลปกครอง'],[14900,'รายงานประจำปี EXIM Bank'],[18531,'เลื่อนญัตติด่วนวิกฤตสารพิษ 6 ฉบับขึ้นมาพิจารณา'],[18663,'อภิปรายญัตติสารพิษ: เหมืองข้ามแดน และกากอุตสาหกรรมลอบทิ้ง'],[26524,'ส่งเรื่องให้ ครม. ตามข้อ 88 แล้วปิดประชุม']],
+ chairs:[{n:'มัลลิกา จิระพันธุ์วาณิช',r:'รองประธานสภา คนที่ 1',said:[[6165,'เปิดประชุมช่วงกระทู้ถาม (ข่าวแนวหน้ารายงานว่าเป็นผู้ทำหน้าที่ประธานช่วงกระทู้สด)']],note:'ช่วงอื่นของวันคลิปไม่ได้ขึ้นชื่อผู้นั่งบัลลังก์'}],
+ pm:{came:false,note:'ผู้ตั้งกระทู้บอกว่าวันนี้นายกฯ ติดภารกิจ จึงให้ รมช.มหาดไทยตอบแทน'},
+ people:{
+ opp:[{n:'ชลธาร ทรัพย์ไพบูลย์เลิศ',r:'สส.กรุงเทพมหานคร เขต 23',p:'พรรคประชาชน',said:[[8580,'ถามเรื่องโรงกลั่นบางจากระเบิดเมื่อ 26 พ.ย. 2569 และความปลอดภัยของคนรอบโรงกลั่น'],[9265,'ถามว่ามาตรฐานความปลอดภัยของโรงกลั่นที่พระโขนงต่ำกว่าที่อื่นหรือไม่']]},
+  {n:'พริษฐ์ วัชรสินธุ',r:'สส.บัญชีรายชื่อ',p:'พรรคประชาชน',said:[[10595,'บอกว่ากระทู้ทั่วไป 3 เรื่องวันนี้ถูกเลื่อนหมด ขอให้ประธานทำหนังสือถามรัฐบาลถึงเหตุผลที่รัฐมนตรีไม่มาตอบแต่ละครั้ง']]},
+  {n:'อนุสรณ์ ธรรมใจ',r:'สส.กรุงเทพฯ เขต 31',p:'พรรคประชาชน',said:[[12849,'อภิปรายรายงานประจำปีของศาลปกครอง'],[16379,'อภิปรายรายงาน EXIM Bank']]}],
+ gov:[{n:'คงกฤษ ฉัตรมาลีรัตน์',r:'สส.ระนอง เขต 1',p:'พรรคภูมิใจไทย',said:[[6218,'ตั้งกระทู้สดเรื่องสารพิษปนเปื้อนในแม่น้ำจากเหมืองแร่ข้ามพรมแดน']]},
+  {n:'วรศิษฎ์ เลียงประสิทธิ์',r:'รมช.มหาดไทย (สส.สตูล เขต 2)',p:'พรรคภูมิใจไทย',said:[[6363,'ตอบกระทู้สารพิษแทนนายกฯ: ให้ ปภ. เป็นศูนย์ข้อมูล คพ. เพิ่มจุดตรวจน้ำ เตรียมประกาศเขตควบคุมมลพิษ และรับซื้อพืชผลที่ปนเปื้อน']]},
+  {n:'จิตรวรรณ หวังศุภกิจโกศล',r:'สส.อุบลราชธานี เขต 9',p:'พรรคไทรวมพลัง',said:[[8119,'ตั้งกระทู้สดถามรัฐมนตรีพลังงาน แต่รัฐมนตรีติดภารกิจและขอเลื่อนตอบ']]},
+  {n:'วราวุธ ศิลปอาชา',r:'รมว.อุตสาหกรรม',p:'',said:[[8883,'ตอบว่าสั่งหยุดหน่วยที่เกิดเหตุจนกว่าจะแก้ไขเสร็จ กำหนดภายใน 8 ม.ค. 2570'],[8986,'บอกว่าสนับสนุนให้เร่งย้ายโรงกลั่นออกจากพื้นที่เพื่อความปลอดภัย']]},
+  {n:'ฐิติมา ฉายแสง',r:'สส.ฉะเชิงเทรา เขต 1',p:'พรรคเพื่อไทย',said:[[21110,'อภิปรายญัตติสารพิษ แสดงความกังวลเรื่องสารพิษในพื้นที่']]},
+  {n:'จาตุรนต์ ฉายแสง',r:'สส.บัญชีรายชื่อ',p:'พรรคเพื่อไทย',said:[[24445,'อภิปรายญัตติวิกฤตสารพิษ'],[24786,'บอกว่าบางจังหวัดประชาชนต้องถือน้ำมาตรวจเอง เสนอให้ตรวจเป็นพื้นที่อย่างเป็นระบบ']]}]},
+ sum:{pts:['ช่วงเช้า สส. หารือปัญหาในพื้นที่ เช่น ราคาข้าวตกแต่ปุ๋ยแพง การเลื่อนเก็บเงินกองทุนสงเคราะห์ลูกจ้าง ถนนและน้ำ','กระทู้สด 3 เรื่อง: สารพิษในแม่น้ำจากเหมืองเมียนมา, กระทู้ถึงรัฐมนตรีพลังงาน (เลื่อน), โรงกลั่นบางจากระเบิด','กระทู้ทั่วไป 3 เรื่องถูกรัฐมนตรีขอเลื่อนทั้งหมด','รับทราบรายงานวุฒิสภา รายงานศาลปกครอง และรายงาน EXIM Bank','ท้ายวันพิจารณาญัตติด่วนวิกฤตสารพิษ 6 ฉบับรวมกัน แล้วส่งให้ ครม. ดำเนินการ'],
+  lab:{a:'สส. ถาม',b:'รัฐบาลตอบ',y:'ตอบแล้ว',n:'ยังไม่ได้ตอบ'},
+  issues:[{t:'สารพิษในแม่น้ำจากเหมืองข้ามแดน',at:6185,ask:'สารหนูและโลหะหนักในแม่น้ำกระบุรี สาย กก สาละวิน และโขง รัฐจะทำอะไร',ans:'ให้ ปภ. เป็นศูนย์ข้อมูล คพ. เพิ่มจุดตรวจ เตรียมประกาศเขตควบคุมมลพิษ รับซื้อพืชผลที่ปนเปื้อน',yes:['แผนตรวจน้ำ','การช่วยเกษตรกร'],no:[]},
+   {t:'โรงกลั่นบางจากระเบิด',at:8580,ask:'ความปลอดภัยของคนรอบโรงกลั่น และจะให้โรงกลั่นอยู่ต่อหรือย้าย',ans:'สั่งหยุดหน่วยที่เกิดเหตุจนกว่าจะแก้เสร็จ (ภายใน 8 ม.ค. 2570) และสนับสนุนให้ย้ายออก',yes:['การสั่งหยุด','เรื่องย้ายโรงกลั่น'],no:[]},
+   {t:'รัฐมนตรีเลื่อนตอบกระทู้',at:10595,ask:'กระทู้ทั่วไปทั้ง 3 เรื่องถูกเลื่อน ขอเหตุผลจากรัฐบาล',ans:'ประธานบอกว่าวิปสองฝ่ายกำลังคุยเรื่องนี้',yes:[],no:['เหตุผลที่เลื่อน']}],
+  hl:[[6185,'กระทู้สารพิษในแม่น้ำ'],[8580,'กระทู้โรงกลั่นบางจาก'],[10595,'หารือเรื่องรัฐมนตรีเลื่อนตอบกระทู้'],[18531,'เริ่มญัตติด่วนวิกฤตสารพิษ']],
+  watch:[],vote:null,voteNote:'วันนี้ไม่มีการลงคะแนนรายคน ญัตติสารพิษใช้ข้อ 88 ถามว่ามีใครเห็นต่างไหม เมื่อไม่มีจึงถือว่าเห็นชอบ',res:'ส่งญัตติวิกฤตสารพิษให้ ครม. พร้อมข้อสังเกตของ สส.'}},
+{id:'q18jun',vid:'VtcXC9dZjwQ',date:'18 มิ.ย. 2569',day:'วันพฤหัสบดี',kind:'ถ่ายทอดสด',len:6690,done:true,
+ topic:'กระทู้ถามแยกเฉพาะ: สะพาน น้ำท่วม โรงพยาบาล รถไฟ',
+ sess:'สภาฯ ชุดที่ 27 ปีที่ 1 ครั้งที่ 22 · ช่วงกระทู้ถามแยกเฉพาะ (สส. ถามรัฐมนตรีตัวต่อตัว เรื่องละไม่เกิน 20 นาที)',
+ agenda:'https://pis.parliament.go.th/PARWeb/doc/meeting-agenda/MeetingAgendaDetailForQRCode?meetId=346982',
+ topics:[[189,'สะพานวังแขม กำแพงเพชร พังเกือบ 3 ปี'],[1161,'น้ำท่วมจุดกลับรถบางแพรก นนทบุรี'],[2341,'โรงพยาบาลหางดงแห่งใหม่ เชียงใหม่'],[5360,'รถไฟวงเวียนใหญ่–มหาชัย และการเวนคืน']],
+ chairs:[{n:'ไม่ได้ระบุชื่อในคลิป',r:'ผู้ทำหน้าที่ประธาน',at:'ตลอดช่วงนี้',said:[[55,'อธิบายกติกา: ถามตอบได้เรื่องละไม่เกิน 2 ครั้ง ในเวลา 20 นาที ตามข้อบังคับ'],[79,'แจ้งประชาชนที่เข้าฟังว่าห้ามส่งเสียง ห้ามแสดงท่าทีเห็นด้วยหรือไม่เห็นด้วย และห้ามถ่ายภาพหรืออัดเสียง'],[128,'จัดลำดับกระทู้ 6 เรื่อง และถามว่าที่ประชุมเห็นด้วยไหม'],[219,'แจ้งว่ารัฐมนตรีว่าการติดภารกิจ จึงให้รัฐมนตรีช่วยตอบแทน และอนุญาตให้เจ้าหน้าที่เข้าช่วยชี้แจง'],[992,'บอก สส. ว่ายังถามต่อได้ในเรื่องที่รัฐมนตรียังตอบไม่ครบ'],[2264,'เห็นว่ารัฐมนตรีตอบครบแล้ว จึงไม่ให้ถามเพิ่ม แต่ให้ฝากประเด็นได้เพราะยังมีเวลาเหลือ']]}],
+ pm:{came:false,note:'ไม่ปรากฏในคลิปช่วงนี้ กระทู้ทั้ง 4 เรื่องถามรัฐมนตรีเจ้ากระทรวง (คมนาคม 3 เรื่อง สาธารณสุข 1 เรื่อง) ซึ่งตอบเองหรือให้รัฐมนตรีช่วยตอบแทน'},
+ people:{
+ opp:[{n:HOUSE.oppLeader,r:'ผู้นำฝ่ายค้าน',p:'พรรคประชาชน',lead:1,said:[]},
+  {n:'นนท์ ไพศาลลิ้มเจริญกิจ',r:'สส.นนทบุรี เขต 8',p:'พรรคประชาชน',said:[[1299,'จุดกลับรถใต้สะพานบางแพรก ถ.รัตนาธิเบศร์ น้ำท่วมทุกครั้งที่ฝนตกหนัก คนบางบัวทอง บางใหญ่ ไทรน้อยต้องอ้อมไปไกล'],[1412,'ลงสำรวจแล้วน้ำในคลองบางแพรกไม่ได้สูงกว่าถนน สงสัยว่าน้ำดันมาจากระบบที่ต่อกับคลองบางไผ่'],[1511,'ถามว่างบระบบระบายน้ำคุ้มค่าไหม ออกแบบหรือคุมงานบกพร่องหรือเปล่า และมีคนรับผิดชอบไหม'],[1997,'เสนอให้ทำถนนแบบไม่มีรูระบายน้ำตรงจุดนั้น และเปลี่ยนเป็นปั๊มหอยโข่ง'],[2277,'พอใจคำตอบ จะนำแผนไปบอกชาวนนทบุรี และขอให้แขวงทางหลวงทำจริงจังเพราะเข้าหน้าฝนแล้ว']]},
+  {n:'ภัทรพงษ์ ลีลาภัทร์',r:'สส.เชียงใหม่ (หางดง–สันป่าตอง)',p:'พรรคประชาชน',said:[[2423,'ทวงเรื่องนี้มาตั้งแต่ปี 2566 ขอบงบมา 2 ปีกับรัฐมนตรี 2 คนก่อนหน้า แต่ไม่เคยได้'],[2441,'โรงพยาบาลมีที่ 3 ไร่ อยู่กลางชุมชน คนไข้วันละ 500 คนขึ้นไป มี 97 เตียง ทั้งที่เกณฑ์ต้องมี 120–180 เตียง'],[2506,'มีที่ใหม่ 17 ไร่ ติดถนน 6 เลน ถามว่าจะได้งบก่อสร้างปี 2570 ไหม'],[2846,'อยากให้เปิดได้ภายในปี 2575 และขอให้ช่วยเรื่องเครื่องมือแพทย์ที่ขาด เช่น เครื่องเอกซเรย์ เครื่องกระตุกหัวใจ']]},
+  {n:'ณพัฎน์ จิตตภินันท์กัณตา',r:'สส.กรุงเทพมหานคร เขต 24',p:'พรรคประชาชน',said:[[5537,'รถไฟสายนี้วิ่งมาตั้งแต่ปี 2447 มีราว 20 สถานี ปลายทางเป็นตลาดวงเวียนใหญ่กับตลาดมหาชัย'],[5741,'ฝั่งสมุทรสาครอยากได้รถไฟฟ้า ฝั่งธนบุรีกังวลเรื่องถูกเวนคืนบ้าน ถามว่าโครงการอยู่ขั้นไหน จะเปิดเผยผลศึกษาไหม'],[6255,'ถามว่าจะเลือกเส้นทางไหนจาก 5 แบบ จะเยียวยาคนที่ถูกเวนคืน โบราณสถาน และแม่ค้าที่ขนของสดทางรถไฟอย่างไร']]}],
+ gov:[{n:HOUSE.pm,r:'นายกรัฐมนตรี',p:'พรรคภูมิใจไทย',lead:1,said:[]},
+  {n:'สิริพงศ์ อังคสกุลเกียรติ',r:'รมช.คมนาคม (ตอบแทน รมว.)',p:'',said:[[1624,'จุดกลับรถสร้างมา 20 ปีแล้ว ตอนนี้รอบคลองเป็นชุมชนหมด และจุดกลับรถเป็นที่ต่ำน้ำจึงไหลมารวม'],[1742,'เจอปัญหาขยะทำเครื่องสูบน้ำพัง และสายไฟถูกขโมยช่วงหน้าแล้ง'],[1796,'หลังมีกระทู้ได้เปลี่ยนเครื่องสูบน้ำที่เสีย 2 ตัว และขยายท่อจาก 6 นิ้วเป็น 12 นิ้ว'],[2187,'แผนต่อไปคือขุดลอกคลองบางแพรก และให้ท้องถิ่นสูบน้ำออกเจ้าพระยา แขวงทางหลวงพร้อมให้ยืมเครื่องจักร'],[5893,'รถไฟสายวงเวียนใหญ่–มหาชัยผ่านการรับฟังความเห็นกลุ่มย่อย 2 ครั้งแล้ว จะสรุปช่วง ก.ค.–ส.ค.'],[5988,'ศึกษาเสร็จปี 2569 → เสนอ ครม. ปี 2570 → เวนคืนไม่เกินปี 2573 → เริ่มสร้างราวปี 2574 → เสร็จราวปี 2578'],[6384,'แนวที่น่าจะเลือกคือใช้ทางรถไฟเดิมแล้วเลี้ยวไปถนนเอกชัย เป็นทางยกระดับ เวนคืนเพิ่มเฉพาะช่วงสถานี ข้างละไม่เกิน 5 เมตร'],[6489,'หลักเยียวยา: คนเช่าที่การรถไฟได้ค่าชดเชย ที่ดินเอกชนใช้ราคาที่สูงกว่าระหว่างราคาตลาดกับราคากลาง']]},
+  {n:'ภัทรพงศ์ ภัทรประสิทธิ์',r:'รมช.คมนาคม (ตอบแทน รมว.)',p:'',said:[[470,'สะพานช้าเพราะน้ำปิงสูงขึ้น ร่องน้ำลึกขึ้น ต้องเปลี่ยนเสาเข็มตอกยาว 25 ม. เป็นเข็มเจาะยาวราว 37 ม.'],[572,'ต้องทำนั่งร้าน ประมูลและเสนอแบบใหม่ และรื้อของเก่าใต้น้ำด้วยนักประดาน้ำ ช้าไปราว 2 ปี'],[671,'จะเสร็จใน 6 เดือน ระหว่างนี้ให้ใช้เส้นทางเลี่ยง'],[957,'ยืนยันว่าเสร็จภายในสิ้นปีนี้ และจะหารือเรื่องทำโป๊ะหรือเรือรับส่ง']]},
+  {n:'พัฒนา พร้อมพัฒน์',r:'รมว.สาธารณสุข',p:'',said:[[2687,'ที่ดินใหม่ 17 ไร่ได้เอกสารจากกรมป่าไม้และผังเมืองครบแล้ว'],[2710,'ยื่นของบปี 2570 แล้ว สร้างตึกผู้ป่วยนอกและอุบัติเหตุ 5 ชั้น ไม่เกินราว 200 ล้านบาท'],[2791,'ถ้าได้งบปี 2570 ตึกแรกน่าจะเสร็จไม่เกินปี 2572'],[2959,'ทั้งโครงการราว 600–700 ล้านบาท ขยายเป็น 120 เตียง ICU ราว 16 เตียง ห้องผ่าตัด 4 ห้อง'],[3071,'ช่วงแรกจะย้ายเครื่องมือจากโรงพยาบาลเดิมไปใช้ก่อน ที่เดิมปรับเป็นคลินิกพิเศษและศูนย์กายภาพ']]},
+  {n:'นพพล ผลอำนวย',r:'สส.กำแพงเพชร',p:'พรรคเพื่อไทย',said:[[312,'สะพานวังแขมพังตั้งแต่ 5 ต.ค. 2566 สัญญาต้องเสร็จ 20 พ.ย. 2568 แต่ถึงตอนนี้ยังไม่เสร็จ'],[379,'ถามว่าทำไมช้า จะเร่งและเอาผิดผู้รับจ้างอย่างไร และจะเสร็จเมื่อไหร่'],[803,'แย้งว่าการรื้อถอนอยู่ในสัญญา (TOR) อยู่แล้ว ไม่ควรเป็นข้ออ้าง และแถวนั้นไม่มีสะพานใกล้'],[846,'ขอให้แก้สัญญาเร็ว จัดงบก้อนเดียวไม่แบ่งข้ามปี และทำสะพานชั่วคราวที่ปลอดภัยให้เด็กไปโรงเรียน']]}]},
+ sum:{pts:['เป็นช่วงกระทู้ถามแยกเฉพาะ สส. ถามรัฐมนตรีเรื่องในพื้นที่ตัวเองทีละเรื่อง ไม่มีการลงมติ','ทั้ง 4 เรื่องเป็นการทวงความคืบหน้าโครงการที่ล่าช้าหรือยังไม่เริ่ม: สะพาน จุดกลับรถ โรงพยาบาล และรถไฟ','กระทู้อีก 2 เรื่องในวาระ (ค่าตอบแทน ชรบ. และค่ายประตูผา ลำปาง) ไม่ได้อยู่ในคลิปนี้'],
+  issues:[
+   {t:'สะพานวังแขม กำแพงเพชร',at:189,ask:'สะพานพังเกือบ 3 ปี เลยกำหนดสัญญามาแล้ว การรื้อถอนไม่ควรเป็นข้ออ้าง',ans:'น้ำปิงเปลี่ยน ต้องเปลี่ยนแบบฐานราก ยืนยันเสร็จสิ้นปี 2569',yes:['เสร็จภายในสิ้นปี 2569','หารือเรื่องโป๊ะหรือเรือรับส่ง'],no:['จัดงบก้อนเดียวได้ไหม','จะเอาผิดผู้รับจ้างอย่างไร']},
+   {t:'น้ำท่วมจุดกลับรถบางแพรก นนทบุรี',at:1161,ask:'ท่วมซ้ำซาก งบคุ้มไหม ใครรับผิดชอบ',ans:'จุดนี้เก่า 20 ปี เปลี่ยนปั๊มและขยายท่อแล้ว ต่อไปขุดลอกคลองร่วมกับท้องถิ่น',yes:['ให้แขวงทางหลวงทำแผนของบเพิ่ม','ให้วิศวกรดูข้อเสนอถนนไม่มีรูระบาย'],no:['ยังไม่มีกำหนดเสร็จของแผนระยะยาว']},
+   {t:'โรงพยาบาลหางดงแห่งใหม่',at:2341,ask:'คนไข้ล้นเตียงมาหลายปี ของบมา 2 ปีไม่เคยได้',ans:'ยื่นของบปี 2570 แล้ว ตึกแรกคาดเสร็จปี 2572',yes:['ยื่นของบปี 2570 แล้ว','ย้ายเครื่องมือจากที่เดิมไปใช้ก่อน'],no:['ยังต้องรอ พ.ร.บ.งบฯ 2570 ว่าได้จริงไหม','งบซื้อเครื่องมือแพทย์ใหม่']},
+   {t:'รถไฟวงเวียนใหญ่–มหาชัย',at:5360,ask:'ชาวบ้านกังวลเรื่องเวนคืน อยากรู้ขั้นตอนและการเยียวยา',ans:'ศึกษาเสร็จปีนี้ เสนอ ครม. 2570 เสร็จราว 2578 เวนคืนน้อยที่สุด',yes:['เปิดเผยผลศึกษาออนไลน์และติดประกาศในพื้นที่'],no:['ผลกระทบต่อโบราณสถานและวัด','คนที่อยู่ในที่การรถไฟโดยไม่มีสัญญาเช่า']}],
+  watch:[['ข่าวสด พ.ย. 2568 รายงานว่าการรถไฟจะเสนอ ครม. ปี 2571 แต่ในสภารัฐมนตรีพูดว่าปี 2570','https://www.khaosod.co.th/economics/news_10029701'],['ในสภารัฐมนตรีบอกว่าเครื่องสูบน้ำบางแพรกหมดประกันแล้ว แต่มติชน พ.ย. 2566 รายงานว่าตอนนั้นเพิ่งติดตั้งและยังอยู่ในประกัน','https://www.matichon.co.th/region/news_4270949']],
+  vote:null,res:'ไม่มีการลงมติ (ช่วงกระทู้)'}}
+];
+/* เทปอื่นจากช่อง TPchannel ย้อนถึงวันที่สภาเลือกอนุทินเป็นนายกฯ (5 ก.ย. 2568) [vid, วันที่, หัวข้อ, ความยาววินาที] */
+const MORE=[["V118DPNzuls", "9 ธ.ค. 2569", "อภิปรายไม่ไว้วางใจ วันที่ 3", 0], ["WJYARwRzg80", "8 ธ.ค. 2569", "อภิปรายไม่ไว้วางใจ วันที่ 2 (ช่วงต่อ)", 4195], ["TaFzv2sByc4", "8 ธ.ค. 2569", "อภิปรายไม่ไว้วางใจ วันที่ 2 (ช่วงต่อ)", 28727], ["qpAocZxOuBA", "8 ธ.ค. 2569", "อภิปรายไม่ไว้วางใจ วันที่ 2", 32755], ["2D_wwK8x_vs", "7 ธ.ค. 2569", "อภิปรายไม่ไว้วางใจ (ช่วงต่อ)", 41380], ["_j2IXeBR_H0", "7 ธ.ค. 2569", "", 0], ["bv6p-gMEla0", "3 ธ.ค. 2569", "", 0], ["0uA30QSPtws", "26 พ.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 40183], ["YfR5ykKx-Ig", "25 พ.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 29832], ["Hk7k9CUO_0A", "20 พ.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 26430], ["QXaEcPzZ3FE", "20 พ.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 2763], ["-VGvBbuHWS8", "19 พ.ย. 2569", "การประชุมสภาผู้แทนราษฎร (ช่วงต่อ)", 12125], ["InxLNWsr1pE", "19 พ.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 26559], ["HnKVUlGZB10", "18 พ.ย. 2569", "การประชุมสภาผู้แทนราษฎร (ช่วงต่อ)", 1999], ["-DVndI3Lg3k", "18 พ.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 42898], ["lsFpOkFDaGk", "12 พ.ย. 2569", "การประชุมสภาผู้แทนราษฎร (ช่วงต่อ)", 8216], ["v0MjJ5mut4k", "12 พ.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 28889], ["8dvXjx1aXHo", "11 พ.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 12210], ["kyR7vU2mFSw", "11 พ.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 27661], ["Vh5dHlNU8ME", "5 พ.ย. 2569", "การประชุมสภาผู้แทนราษฎร (ช่วงต่อ)", 11605], ["cc2LisRtckQ", "5 พ.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 28852], ["epd1KUFN4_4", "4 พ.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 36670], ["WGlir0Ne9Io", "29 ต.ค. 2569", "การประชุมสภาผู้แทนราษฎร", 35120], ["iLpxH_DnZVs", "28 ต.ค. 2569", "การประชุมสภาผู้แทนราษฎร", 5002], ["g1G14g3pZxU", "28 ต.ค. 2569", "การประชุมสภาผู้แทนราษฎร", 28845], ["BrhwgPTGHjg", "22 ต.ค. 2569", "การประชุมสภาผู้แทนราษฎร", 38359], ["y68U2CG_8hQ", "21 ต.ค. 2569", "การประชุมสภาผู้แทนราษฎร", 6124], ["HnEZ-MdoOjc", "21 ต.ค. 2569", "การประชุมสภาผู้แทนราษฎร", 28851], ["DVFPvpMbSMY", "8 ต.ค. 2569", "การประชุมสภาผู้แทนราษฎร", 31982], ["oHKPQbJBZlQ", "7 ต.ค. 2569", "การประชุมสภาผู้แทนราษฎร", 29312], ["4MCwnPIWpVE", "1 ต.ค. 2569", "การประชุมสภาผู้แทนราษฎร", 30676], ["5zeJ-rK_dTA", "30 ก.ย. 2569", "การประชุมสภาผู้แทนราษฎร (ช่วงต่อ)", 15437], ["LMJz5Opkk10", "30 ก.ย. 2569", "การประชุมสภาผู้แทนราษฎร (ช่วงต่อ)", 29372], ["FDAlbjYhN2M", "24 ก.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 6134], ["920qMusU2pA", "24 ก.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 28731], ["FimzsBlVSow", "23 ก.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 11550], ["BD1HP_84Zyw", "23 ก.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 26921], ["zHiHIKlweOw", "17 ก.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 34016], ["i_lY67YvxmY", "16 ก.ย. 2569", "การประชุมสภาผู้แทนราษฎร (ช่วงต่อ)", 12244], ["PWvakK0c2oQ", "16 ก.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 40612], ["8RdjumyjzhE", "10 ก.ย. 2569", "อภิปรายร่าง พ.ร.บ.งบประมาณ 2570", 40989], ["cZ6Ysf88ifo", "9 ก.ย. 2569", "อภิปรายร่าง พ.ร.บ.งบประมาณ 2570", 3870], ["-JmrHpdljHQ", "9 ก.ย. 2569", "อภิปรายร่าง พ.ร.บ.งบประมาณ 2570", 28945], ["i1ydxctDH9Q", "9 ก.ย. 2569", "อภิปรายร่าง พ.ร.บ.งบประมาณ 2570", 28305], ["e5d8Q3fUXWE", "8 ก.ย. 2569", "อภิปรายร่าง พ.ร.บ.งบประมาณ 2570 (ช่วงต่อ)", 27571], ["VlPYjIcmFRE", "8 ก.ย. 2569", "อภิปรายร่าง พ.ร.บ.งบประมาณ 2570", 28866], ["FcfRMymfzNk", "7 ก.ย. 2569", "อภิปรายร่าง พ.ร.บ.งบประมาณ 2570", 28904], ["lW3k6hlcsFE", "7 ก.ย. 2569", "อภิปรายร่าง พ.ร.บ.งบประมาณ 2570", 28885], ["MWmB4eje6hw", "3 ก.ย. 2569", "การประชุมสภาผู้แทนราษฎร (ช่วงต่อ)", 17955], ["efzU51R6SlE", "3 ก.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 28921], ["3JgaShIpEts", "2 ก.ย. 2569", "การประชุมสภาผู้แทนราษฎร (ช่วงต่อ)", 18040], ["xVr_HMVVlg0", "2 ก.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 17525], ["WrMjgrdO4z8", "27 ส.ค. 2569", "การประชุมสภาผู้แทนราษฎร", 38715], ["O80_r59aeZo", "26 ส.ค. 2569", "การประชุมสภาผู้แทนราษฎร (ช่วงต่อ)", 13806], ["7O7YyLQokB4", "26 ส.ค. 2569", "การประชุมสภาผู้แทนราษฎร", 41445], ["W0gqqT8AnYM", "9 ก.ค. 2569", "การประชุมสภาผู้แทนราษฎร (ช่วงต่อ)", 9299], ["ksipnVLRZtc", "9 ก.ค. 2569", "การประชุมสภาผู้แทนราษฎร", 28611], ["VlpPJYecguQ", "8 ก.ค. 2569", "การประชุมสภาผู้แทนราษฎร", 32582], ["uGF5pQXh77g", "2 ก.ค. 2569", "การประชุมสภาผู้แทนราษฎร", 28901], ["URZQw4ACOmM", "1 ก.ค. 2569", "อภิปรายร่าง พ.ร.บ.งบประมาณ 2570 (ช่วงต่อ)", 17661], ["D1wRMH1T4NE", "1 ก.ค. 2569", "อภิปรายร่าง พ.ร.บ.งบประมาณ 2570 (ช่วงต่อ)", 28975], ["elhtrXVeDX4", "30 มิ.ย. 2569", "อภิปรายร่าง พ.ร.บ.งบประมาณ 2570 (ช่วงต่อ)", 15376], ["fc_ObY_fIQ0", "30 มิ.ย. 2569", "อภิปรายร่าง พ.ร.บ.งบประมาณ 2570", 34679], ["scAgu8ilQFA", "29 มิ.ย. 2569", "อภิปรายร่าง พ.ร.บ.งบประมาณ 2570 (ช่วงต่อ)", 19525], ["CqUGQykAymE", "29 มิ.ย. 2569", "อภิปรายร่าง พ.ร.บ.งบประมาณ 2570 (ช่วงต่อ)", 28797], ["sWrswiKMBYE", "25 มิ.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 28741], ["lVyBqKDLGzs", "24 มิ.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 34506], ["quH-V3KDb9I", "18 มิ.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 35701], ["NMzt89TLKzY", "11 มิ.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 9884], ["6gaK6oM0qEs", "11 มิ.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 28640], ["4c007W2eMuQ", "10 มิ.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 31049], ["zXfcVsmNeSc", "4 มิ.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 30196], ["SQ67av-3Btc", "29 พ.ค. 2569", "การประชุมสภาผู้แทนราษฎร", 34577], ["lsIMEK-vGQ0", "28 พ.ค. 2569", "การประชุมสภาผู้แทนราษฎร", 19569], ["KYdaGWJaotY", "28 พ.ค. 2569", "การประชุมสภาผู้แทนราษฎร", 28865], ["aEWQsG3pm_U", "27 พ.ค. 2569", "การประชุมสภาผู้แทนราษฎร", 32697], ["5zlWx5keMk0", "21 พ.ค. 2569", "การประชุมสภาผู้แทนราษฎร", 38467], ["kxnEZtca0ZQ", "20 พ.ค. 2569", "การประชุมสภาผู้แทนราษฎร (ช่วงต่อ)", 3810], ["iVLNFu6Dx-w", "20 พ.ค. 2569", "การประชุมสภาผู้แทนราษฎร", 28870], ["s5tZCK3KnaI", "14 พ.ค. 2569", "การประชุมสภาผู้แทนราษฎร", 36945], ["RZ99dT1FLPA", "7 พ.ค. 2569", "การประชุมสภาผู้แทนราษฎร (ช่วงต่อ)", 7520], ["PzADXqqCxo4", "7 พ.ค. 2569", "การประชุมสภาผู้แทนราษฎร", 41315], ["Wr27ewAyXe4", "6 พ.ค. 2569", "การประชุมสภาผู้แทนราษฎร", 37711], ["oqHi9YQQhE8", "30 เม.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 31141], ["TnebZfCY0CE", "29 เม.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 35597], ["ZlsSs3LUWKw", "23 เม.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 40646], ["Eb0LOF1-3DU", "22 เม.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 7411], ["aYZ48WrnV08", "22 เม.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 28840], ["Bv7TuqEThvY", "8 เม.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 33581], ["ZfXXVyDsLog", "2 เม.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 31055], ["BDOkROZDKSI", "1 เม.ย. 2569", "การประชุมสภาผู้แทนราษฎร", 42575], ["2SopEaMijLw", "25 มี.ค. 2569", "การประชุมสภาผู้แทนราษฎร", 17147], ["vEozN3y3qp4", "25 มี.ค. 2569", "การประชุมสภาผู้แทนราษฎร", 28855], ["6HrWuV9gfxA", "19 มี.ค. 2569", "ลงมติเลือกนายกรัฐมนตรี", 13276], ["-EuRVkzvqTE", "30 ต.ค. 2568", "การประชุมสภาผู้แทนราษฎร", 40290], ["ft-tqlf9eNg", "29 ต.ค. 2568", "การประชุมสภาผู้แทนราษฎร", 37539], ["_UWKDcyookw", "22 ต.ค. 2568", "การประชุมสภาผู้แทนราษฎร", 22643], ["QfIXR_0uviU", "21 ต.ค. 2568", "การประชุมสภาผู้แทนราษฎร", 37425], ["imwvcxWjzSk", "16 ต.ค. 2568", "การประชุมสภาผู้แทนราษฎร", 38486], ["fSsRfz5J26c", "9 ต.ค. 2568", "การประชุมสภาผู้แทนราษฎร", 31296], ["2xz-lpq-iaI", "8 ต.ค. 2568", "การประชุมสภาผู้แทนราษฎร", 41235], ["pM_FkEXNPmk", "2 ต.ค. 2568", "การประชุมสภาผู้แทนราษฎร", 30886], ["FdfN42cb-LA", "2 ต.ค. 2568", "การประชุมสภาผู้แทนราษฎร", 8789], ["Q9hUjHuiQYk", "1 ต.ค. 2568", "การประชุมสภาผู้แทนราษฎร", 36774], ["NEmMyMn3nEA", "25 ก.ย. 2568", "การประชุมสภาผู้แทนราษฎร", 25458], ["w-q4IHU38EU", "24 ก.ย. 2568", "การประชุมสภาผู้แทนราษฎร", 37805], ["CsHUsN3XfG4", "18 ก.ย. 2568", "การประชุมสภาผู้แทนราษฎร", 29780], ["-LvhkFmBSh8", "17 ก.ย. 2568", "การประชุมสภาผู้แทนราษฎร", 36579], ["B5uYjj1zM4Y", "11 ก.ย. 2568", "การประชุมสภาผู้แทนราษฎร (ช่วงต่อ)", 6271], ["SwTL23ef-1Y", "11 ก.ย. 2568", "การประชุมสภาผู้แทนราษฎร", 27889], ["GXZ9yP--p5g", "10 ก.ย. 2568", "การประชุมสภาผู้แทนราษฎร", 35861], ["LfAEbh9Bs4E", "5 ก.ย. 2568", "ลงมติเลือกนายกรัฐมนตรี", 42896]];
+const MON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const dkey=d=>{const[a,b,c]=d.split(' ');return +c*10000+(MON.indexOf(b)+1)*100+(+a)};
+MORE.forEach(([vid,date,topic,len])=>{if(!T.some(t=>t.vid===vid))T.push({id:vid,vid,date,topic,kind:len?'ถ่ายทอดสด':'กำลังถ่ายทอดสด',len,done:false})});
+T.forEach(t=>{t.k=dkey(t.date);t.o=MORE.findIndex(m=>m[0]===t.vid);t.h26=t.k<25690301});
+T.sort((a,b)=>b.k-a.k||a.o-b.o);
+
+/* ป้ายตรวจข้อเท็จจริง: บอกสถานะหลักฐานที่เราหาเจอ ไม่ได้ตัดสินว่าใครถูก */
+const FC={doc:'มีเอกสารยืนยันบางส่วน',case:'อยู่ระหว่างคดี',unv:'ยังไม่พบแหล่งอื่นยืนยัน',op:'เป็นความเห็น',den:'ฝ่ายที่ถูกพาดพิงปฏิเสธ'};
+
+/* ศัพท์สภาแบบภาษาชาวบ้าน */
+const GL=[
+ ['ญัตติ','ข้อเสนอที่ สส. ยื่นให้สภาคุยกันแล้วลงมติ เช่น ญัตติไม่ไว้วางใจ'],
+ ['อภิปรายไม่ไว้วางใจ (ซักฟอก)','ฝ่ายค้านลุกขึ้นตรวจสอบนายกฯ หรือรัฐมนตรีหลายวัน แล้วสภาโหวต ถ้าเสียงไม่ไว้วางใจเกินครึ่งของ สส. ที่มีอยู่ คนนั้นต้องพ้นตำแหน่ง'],
+ ['มาตรา 151','มาตราในรัฐธรรมนูญที่ให้ สส. อย่างน้อย 1 ใน 5 ของที่มีอยู่ ร่วมกันยื่นญัตติไม่ไว้วางใจได้'],
+ ['ประท้วง','สส. ลุกขึ้นบอกประธานว่าคนที่กำลังพูดทำผิดกติกา ประธานเป็นคนตัดสิน ไม่ใช่การประท้วงบนถนน'],
+ ['ข้อบังคับการประชุม','กติกาของสภาที่ทุกคนต้องทำตาม ตอนประท้วงมักอ้างเป็น "ข้อ" เช่น ข้อ 9 ข้อ 69'],
+ ['ข้อ 9','ข้อที่ว่าด้วยหน้าที่ของประธาน คนที่ประท้วงตามข้อนี้มักขอให้ประธานคุมการประชุม'],
+ ['ข้อ 69','ข้อที่ห้ามพูดนอกเรื่อง ซ้ำซาก ใช้คำไม่สุภาพ หรือพูดถึงคนอื่นให้เสียหาย'],
+ ['พาดพิง','เมื่อมีคนพูดถึงชื่อหรือเรื่องของใคร คนนั้นขอลุกขึ้นชี้แจงได้'],
+ ['ถอนคำพูด','ประธานสั่งให้ถอนคำที่ผิดกติกา ให้ถือเหมือนไม่ได้พูดคำนั้น'],
+ ['วิป','ทีมประสานงานของแต่ละฝ่าย จัดว่าใครพูดเมื่อไหร่ และดูให้ สส. โหวตตามแนวพรรค "วิป 3 ฝ่าย" คือวิปรัฐบาล วิปฝ่ายค้าน และฝ่ายประธานสภา'],
+ ['องค์ประชุม','จำนวน สส. ที่ต้องอยู่ในห้องอย่างน้อยครึ่งหนึ่งของที่มีอยู่ ถึงจะประชุมหรือโหวตได้'],
+ ['ลงมติ','การโหวต มีเห็นด้วย ไม่เห็นด้วย งดออกเสียง หรืออยู่ในห้องแต่ไม่ลงคะแนน'],
+ ['งดออกเสียง','กดโหวตว่าไม่เลือกข้างไหน ต่างจากไม่มาประชุมหรือไม่กดเลย'],
+ ['โหวตสวนพรรค','สส. โหวตไม่เหมือนเสียงส่วนใหญ่ในพรรคตัวเอง'],
+ ['กระทู้ถาม','สส. ถามรัฐมนตรีเรื่องที่ชาวบ้านเดือดร้อน รัฐมนตรีต้องตอบ ไม่มีการโหวต'],
+ ['ร่าง พ.ร.บ.งบประมาณ','แผนใช้เงินของรัฐทั้งปี ต้องผ่านสภา 3 วาระ คือ รับหลักการ แก้รายละเอียดในกรรมาธิการ แล้วโหวตทั้งฉบับ'],
+ ['กรรมาธิการ','กลุ่ม สส. ที่สภาตั้งไปดูเรื่องหรือร่างกฎหมายอย่างละเอียด แล้วรายงานกลับมา'],
+ ['ผู้นำฝ่ายค้าน','หัวหน้าพรรคฝ่ายค้านที่มี สส. มากที่สุด เป็นตำแหน่งตามรัฐธรรมนูญ'],
+ ['สส.เขต / บัญชีรายชื่อ','สส. มี 500 คน 400 คนมาจากเขตเลือกตั้ง อีก 100 คนมาจากคะแนนเลือกพรรค'],
+ ['ครม.','คณะรัฐมนตรี คือนายกฯ กับรัฐมนตรีทุกคน'],
+ ['บัลลังก์ (ประธานในที่ประชุม)','ที่นั่งของประธานหรือรองประธานที่คุมการประชุมช่วงนั้น'],
+ ['สภาชุดที่ 26 / 27','ชุดที่ 26 ถูกยุบเมื่อ ธ.ค. 2568 ชุดที่ 27 มาจากการเลือกตั้งปี 2569 และเริ่มประชุมเดือน มี.ค. 2569']];
+let tape=T.find(t=>t.done);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clock=t=>{t=Math.max(0,t|0);const h=t/3600|0,m=(t%3600)/60|0,s=t%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
+const hrs=t=>{const h=t/3600|0,m=Math.round(t%3600/60);return(h?h+' ชม. ':'')+m+' นาที'};
+const yt=(t0)=>`https://www.youtube.com/watch?v=${encodeURIComponent(tape.vid)}${t0?'&t='+(t0|0)+'s':''}`;
+const at=(t0,txt)=>`<li><a href="${yt(t0)}" target="_blank" rel="noopener"><time>▶ ${clock(t0)}</time></a><span>${esc(txt)}</span></li>`;
+const SIDE={gov:{name:'ฝ่ายรัฐบาล',c:'var(--gov)',k:'side-g'},opp:{name:'ฝ่ายค้าน',c:'var(--opp)',k:'side-o'},vac:{name:'ที่นั่งว่าง',c:'#999',k:''}};
+const ppl=side=>tape.people?tape.people[side]:[{n:side==='gov'?HOUSE.pm:HOUSE.oppLeader,r:side==='gov'?'นายกรัฐมนตรี':'ผู้นำฝ่ายค้าน',p:side==='gov'?'พรรคภูมิใจไทย':'พรรคประชาชน',lead:1,said:[]}];
+
+/* seats: horseshoe rows, ordered left-bottom → top → right-bottom */
+const ROWS=10,CX=500,CY=455,R0=175,R1=440,LEG=230;
+let seats=[];
+function layout(n){
+  const rows=[...Array(ROWS)].map((_,i)=>{const r=R0+(R1-R0)*i/(ROWS-1);return{r,len:Math.PI*r+2*LEG}});
+  const L=rows.reduce((a,b)=>a+b.len,0);let left=n;const out=[];
+  rows.forEach((row,i)=>{const k=i==ROWS-1?left:Math.round(n*row.len/L);left-=k;
+    for(let j=0;j<k;j++){const d=(j+.5)/k*row.len;let x,y;
+      if(d<LEG){x=CX-row.r;y=CY+LEG-d}
+      else if(d<LEG+Math.PI*row.r){const a=Math.PI-(d-LEG)/row.r;x=CX+row.r*Math.cos(a);y=CY-row.r*Math.sin(a)}
+      else{x=CX+row.r;y=CY+(d-LEG-Math.PI*row.r)}
+      out.push({x,y,r:row.r,t:Math.round((j+.5)/k*400)/400})}});
+  return out.sort((a,b)=>a.t-b.t||(a.t<.5?a.r-b.r:b.r-a.r));
+}
+function drawSeats(){
+  const s=layout(HOUSE.total);const pa=PARTIES.flatMap(p=>Array(p.k).fill(p));
+  seats=s.map((p,i)=>({...p,party:pa[i],side:pa[i].s,person:-1}));
+  for(const side of ['opp','gov'])ppl(side).forEach((per,k)=>{
+    const free=seats.map((p,i)=>i).filter(i=>seats[i].side===side&&seats[i].person<0).sort((a,b)=>seats[a].r-seats[b].r);
+    const hit=free.find(i=>per.p&&per.p.includes(seats[i].party.n))??free[0];seats[hit].person=k});
+  $('#hemi').innerHTML=`<text x="500" y="690" text-anchor="middle" font-family="Itim" font-size="26" fill="#5b5b5b">บัลลังก์ประธาน</text><rect x="420" y="705" width="160" height="16" fill="#141414"/>`+
+   (voteMode&&tape.votes?voteSeats():seats.map((p,i)=>{const c=p.party.c;const per=p.person>=0?ppl(p.side)[p.person]:null;const ring=per&&per.said.length;
+    if(p.side==='vac')return `<circle data-i="${i}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="11" fill="#fff" stroke="#777" stroke-width="2" stroke-dasharray="4 3"><title>${esc(p.party.n)}</title></circle>`;
+    const tip=SIDE[p.side].name+' · พรรค'+p.party.n.replace(/^พรรค/,'')+(per?' · '+per.n:'');
+    return `<circle data-i="${i}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${ring?13:11}" fill="${c}" stroke="${ring?'#141414':c}" stroke-width="${ring?4:2}"><title>${esc(tip)}</title></circle>`}).join(''));
+}
+function voteSeats(){const V=tape.votes,maj=partyLine(V);const small=PARTIES.findIndex(p=>p.s==='gov'&&p.n.startsWith('พรรคเล็ก'));
+  const pool=PARTIES.map(()=>[]);Object.entries(V.who).forEach(([n,w])=>{const i=PARTIES.findIndex(p=>p.n===w.p);pool[i<0?small:i].push(n)});
+  const spare=[];seats.forEach((p,i)=>{if(p.side==='vac'){p.voter=null;return}const q=pool[PARTIES.indexOf(p.party)];p.voter=q.length?q.shift():null;if(!p.voter)spare.push(i)});
+  pool.flat().forEach(n=>{const i=spare.shift();if(i!=null)seats[i].voter=n});
+  return seats.map((p,i)=>{if(!p.voter)return `<circle data-i="${i}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="9" fill="#eee" stroke="#ccc"/>`;
+    const w=V.who[p.voter],c=w.v[motion]||'-',ag=against(V,maj,p.voter)[motion];
+    return `<circle data-i="${i}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="11" fill="${VC[c]}" stroke="${ag?'#c2185b':c==='-'?'#888':'#141414'}" stroke-width="${ag?5:2}"${c==='-'?' stroke-dasharray="3 3"':''}><title>${esc(p.voter+' · พรรค'+w.p+' · '+vlab(V,c)+(ag?' · สวนพรรค':''))}</title></circle>`}).join('')}
+
+function render(){
+  const top=T.slice(0,3).includes(tape)?T.slice(0,3):[...T.slice(0,2),tape];
+  $('#tapes').innerHTML=top.map(tapeBtn).join('')+`<button class="tape more" id="moreTapes">อื่นๆ<small>ทั้งหมด ${T.length} เทป</small></button>`;
+  $('#screen').href=yt(0);
+  $('#live').textContent=tape.done?'เทปย้อนหลัง':'ยังไม่ได้สรุป';
+  $('#vdate').textContent=`${tape.kind} ${tape.date} · ช่อง TPchannel`;
+  $('#vlen').textContent=tape.len?'ยาว '+hrs(tape.len):'';
+  $('#when').textContent=tape.done?`ข้อมูลของคลิป ${[tape.day,tape.date].filter(Boolean).join('ที่ ')}`:`เทป ${tape.date}`;
+  $('#topic').textContent=tape.topic;
+  $('#sess').innerHTML=tape.done?esc(tape.sess)+(tape.agenda?` · <a href="${esc(tape.agenda)}" target="_blank" rel="noopener">ระเบียบวาระ</a>`:''):(tape.why?esc(tape.why)+' · ':'')+'เทปนี้ยังไม่ได้สรุป กดที่จอเพื่อดูคลิปเต็มได้เลย'+(tape.h26?' · เทปนี้เป็นสภาชุดที่ 26 (ก่อนยุบสภา ธ.ค. 2568)':'');
+  $('#h26note').hidden=!tape.h26;$('#h26note').textContent='เทปนี้เป็นสภาชุดที่ 26 แต่ผังที่นั่ง พรรค และประธานด้านล่างเป็นของสภาชุดที่ 27';
+  $('#vbar').innerHTML=tape.votes?`<div class="seg"><button data-vm="0" aria-pressed="${!voteMode}">สีตามพรรค</button><button data-vm="1" aria-pressed="${voteMode}">สีตามผลโหวต</button></div>`+(voteMode?`<select id="motion" aria-label="เลือกมติ">${tape.votes.motions.map((m,i)=>`<option value="${i}"${i===motion?' selected':''}>${esc(m.m)}</option>`).join('')}</select><div class="vkey">${['y','n','a','x','-'].map(c=>`<span><i class="v-${c==='-'?'abs':c}"></i>${esc(vlab(tape.votes,c))}</span>`).join('')}<span><i class="v-ag"></i>โหวตสวนพรรค</span></div>`:'')
+   :tape.done&&tape.sum.voteNote?'<p class="note" style="margin:8px 0 0">หลังลงมติ ผังนี้จะเปลี่ยนสีตามผลโหวตรายคนได้ และบอกว่าใครไม่มา ใครโหวตสวนพรรค</p>':'';
+  const A=att(tape);$('#nIn').textContent=A?A.present:'–';$('#nOut').textContent=A?(A.absent?A.absent.length:HOUSE.members-A.present):'–';$('#nOutH').textContent=!A&&tape.attNews?`ข่าวระบุ ${tape.attNews.length} คน`:'';
+  $('#tmeta').innerHTML=tape.done?`<b>ไทม์ไลน์</b> · ${tape.topics.length} เรื่อง · คนที่พูด ${[...ppl('gov'),...ppl('opp')].filter(p=>p.said.length).length} คน`:'';
+  const tp=tape.done?(allTopics?tape.topics:tape.topics.slice(0,6)):[];
+  $('#topics').innerHTML=tp.map(([t0,x])=>`<li><a href="${yt(t0)}" target="_blank" rel="noopener"><time>${clock(t0)}</time><span>${esc(x)}</span></a></li>`).join('')+
+   (tape.done&&tape.topics.length>6?`<li class="more"><button id="allT">${allTopics?'ย่อ':'ดูทั้งหมด ('+tape.topics.length+' เรื่อง)'}</button></li>`:'');
+  $('#plist').innerHTML=PARTIES.map(p=>`<span><i style="background:${p.c}${p.s==='vac'?';border:2px dashed #777':''}"></i>${esc(p.n)} <b>${p.k}</b></span>`).join('');
+  $('#cOpp').textContent=HOUSE.opp;$('#cGov').textContent=HOUSE.gov;
+  const ch=tape.chairs||[];
+  $('#chairs').innerHTML=(ch.length?ch.map((c,i)=>`<button class="chair" data-c="${i}"><b>${esc(c.n)}</b><span>${esc(c.r)} · ${esc(c.at)}</span></button>`).join('')+'<p class="note" style="margin:8px 0 4px">แตะเพื่อดูว่าประธานพูดอะไร</p>':'')+
+   `<p style="margin:10px 0 0;font-size:14px;color:var(--mute)">ประธานและรองประธานสภาชุดนี้</p>`+HOUSE.speaker.map(s=>`<div style="font-size:14px;border-top:1px solid var(--line);padding:6px 0"><b>${esc(s.n)}</b><br><span style="color:var(--mute)">${esc(s.r)}</span></div>`).join('');
+  $('#pm').innerHTML=`<div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-bottom:8px">${face(HOUSE.pm,'face','#1b2a6b')}<b style="white-space:nowrap">${esc(HOUSE.pm)}</b></div>`+(!tape.done?`<p style="margin:0">${esc(HOUSE.pm)}</p><p class="note" style="margin:6px 0 0">ยังไม่ได้สรุปเทปนี้</p>`:
+   tape.pm.came&&tape.pm.sec==null?`<div class="yes">มาช่วงหลัง</div><div style="font-size:14px;color:var(--mute)">คลิปไม่ได้บอกว่าอยู่ในห้องกี่ชั่วโมง</div><p style="margin:8px 0 0">${esc(tape.pm.note)}</p>`
+   :tape.pm.came?`<div class="yes">มา · ${hrs(tape.pm.sec)}</div><div class="bar"><i style="width:${Math.min(100,tape.pm.sec/tape.len*100).toFixed(0)}%"></i></div><div style="font-size:14px;color:var(--mute)">จากเวลาในคลิป ${hrs(tape.len)}</div><p style="margin:8px 0 0">${esc(tape.pm.note)}</p>`
+   :`<div class="yes">ไม่อยู่ในคลิปนี้</div><div class="bar"><i style="width:0"></i></div><div style="font-size:14px;color:var(--mute)">0 จาก ${hrs(tape.len)} ในคลิป · นายกฯ ${esc(HOUSE.pm)}</div><p style="margin:8px 0 0">${esc(tape.pm.note)}</p>`)+credit(HOUSE.pm);
+  $('#src').innerHTML=`<li><a href="${yt(0)}" target="_blank" rel="noopener">คลิปต้นฉบับ ช่อง TPchannel</a></li>`+(tape.agenda?`<li><a href="${esc(tape.agenda)}" target="_blank" rel="noopener">ระเบียบวาระของสภา</a></li>`:'')+(tape.done&&tape.sum.news?tape.sum.news.map(n=>`<li><a href="${esc(n.u)}" target="_blank" rel="noopener">${esc(n.src)}: ${esc(n.t)}</a></li>`).join(''):'')+
+   `<li><a href="https://th.wikipedia.org/wiki/สภาผู้แทนราษฎรไทย_ชุดที่_27" target="_blank" rel="noopener">ประธานสภา นายกฯ ผู้นำฝ่ายค้าน และ สส. ต่อพรรค</a></li><li><a href="https://thestandard.co/parliament-vote-government-opposition/" target="_blank" rel="noopener">พรรคไหนอยู่ฝ่ายไหน (มี.ค. 2569)</a></li><li>รูปบุคคลจาก <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a> (สัญญาอนุญาตแบบเปิด เครดิตอยู่ใต้รูปแต่ละคน)</li><li>สรุปคำพูดโดย AI จากคำบรรยายอัตโนมัติของคลิป กดเวลาเพื่อฟังของจริงทุกครั้ง</li>`;
+  $('#sumbtn').textContent=tape.done?'สรุปเทปนี้':'ยังไม่ได้สรุป';
+  drawSeats();
+}
+
+/* sheet */
+let lastFocus=null;
+function openSheet(html,wide){lastFocus=document.activeElement;const s=$('#sheet');s.className='card sheet taped'+(wide?' wide':'');
+  s.innerHTML='<button class="x" aria-label="ปิด" data-close>×</button>'+html;$('#veil').classList.add('on');s.scrollTop=0;(s.querySelector('button:not(.x)')||s.querySelector('.x')).focus()}
+function closeSheet(){$('#veil').classList.remove('on');lastFocus?.focus()}
+const initial=n=>esc(n.trim().charAt(0));
+function list(side){const S=SIDE[side],ps=ppl(side);const quiet=HOUSE[side]-ps.filter(p=>p.said.length).length;
+  openSheet(`<h3 id="sheetTitle" class="${S.k}">${S.name}</h3><p style="margin:0 0 10px;color:var(--mute)">${HOUSE[side]} ที่นั่ง · เทป ${esc(tape.date)} · คนแรกคือหัวหน้าฝ่าย</p>`+
+   ps.map((p,i)=>`<button class="who${p.lead?' lead':''}" data-p="${side}:${i}">${face(p.n,'dot',S.c)}<span><b>${esc(p.n)}${p.lead?'<span class="tag">หัวหน้าฝ่าย</span>':''}</b><span>${esc(p.r)}${p.p?' · '+esc(p.p):''}</span></span><em>${p.said.length?p.said.length+' ประเด็น':'ไม่ได้พูด'}</em></button>`).join('')+
+   `<p class="note" style="margin:14px 0 0">${tape.done?`อีก ${quiet} คนในฝ่ายนี้ไม่ได้พูดในคลิปนี้`:'เทปนี้ยังไม่ได้สรุปว่าใครพูดอะไร'}</p>`+
+   (side==='gov'?`<p class="small" style="margin:8px 0 0">รัฐมนตรีบางคนไม่ได้เป็น สส. แต่นั่งฝั่งรัฐบาลเวลามาตอบในสภา</p>`:'')+
+   (tape.done&&tape.absent?`<div class="absent"><b>ใครไม่มาประชุม</b><br>${esc(tape.absent)}</div>`:''))}
+function person(side,i){const p=ppl(side)[i],S=SIDE[side];
+  openSheet(`<button class="back" data-list="${side}">← รายชื่อ${S.name}</button><div class="phead ${S.k}">${face(p.n,'face',S.c)}<div><h3 id="sheetTitle" style="margin:0">${esc(p.n)}</h3><p style="margin:0"><b>${esc(p.r)}</b>${p.p?' · '+esc(p.p):''} · ${S.name}</p></div></div>${credit(p.n)}`+
+   (p.said.length?`<p style="margin:10px 0 0;color:var(--mute)">พูดอะไรบ้างในเทป ${esc(tape.date)} · แตะเวลาเพื่อดูในคลิป</p><ul class="said">${p.said.map(s=>at(s[0],s[1])).join('')}</ul><p class="ai">สรุปใจความโดย AI ไม่ใช่คำพูดตรงตัว</p>`
+   :`<p>${tape.done?'ไม่ได้พูดในคลิปนี้':'เทปนี้ยังไม่ได้สรุป'}</p>`)+prBox(p.n)+voteBox(p.n)+`<button class="back" data-prof="${esc(p.n)}">ดูทุกเทปของคนนี้ →</button>`)}
+/* ---- การประท้วง: tape.pr=[[วินาที, ผู้ประท้วง, พรรค, คนที่กำลังพูด, ข้อบังคับ, ประท้วงเรื่องอะไร, ประธานว่าอย่างไร]] ---- */
+const prLi=(x,mode)=>`<li><a href="${yt(x[0])}" target="_blank" rel="noopener"><time>▶ ${clock(x[0])}</time></a><span>${mode==='on'?`<b>${esc(x[1])}</b>${x[2]?' (พรรค'+esc(x[2])+')':''}`:mode==='by'?`ประท้วงขณะ <b>${esc(x[3])}</b> พูด`:`<b>${esc(x[1])}</b>${x[2]?' (พรรค'+esc(x[2])+')':''} ประท้วงขณะ <b>${esc(x[3])}</b> พูด`}${x[4]?' · '+esc(x[4]):''}<br>${esc(x[5])}${x[6]?`<br><span class="rul">ประธาน: ${esc(x[6])}</span>`:''}</span></li>`;
+const PRNOTE='<p class="ai">ข้อมูลการประท้วงสรุปโดย AI จากคำบรรยายอัตโนมัติ ชื่อที่คำบรรยายสะกดไม่ชัดเราไม่เดา กดเวลาเพื่อฟังของจริง ข้อบังคับข้อ 9 = ขอให้ประธานคุมการประชุม ข้อ 69 = ห้ามพูดนอกประเด็น ซ้ำซาก เสียดสี หรือพาดพิงให้เสียหาย</p>';
+function prBox(n){const P=tape.pr||[];const on=P.filter(x=>x[3]===n),by=P.filter(x=>x[1]===n);if(!on.length&&!by.length)return '';
+  return (on.length?`<h4 style="margin:16px 0 0">ถูกประท้วงระหว่างพูด ${on.length} ครั้ง</h4><ul class="said pr">${on.map(x=>prLi(x,'on')).join('')}</ul>`:'')+
+   (by.length?`<h4 style="margin:16px 0 0">ลุกประท้วงคนอื่น ${by.length} ครั้ง</h4><ul class="said pr">${by.map(x=>prLi(x,'by')).join('')}</ul>`:'')+PRNOTE}
+function prSum(){const P=tape.pr||[];if(!P.length)return '';const c={};P.forEach(x=>{const k=x[2]||'ไม่ทราบพรรค';c[k]=(c[k]||0)+1});
+  return `<h4>การประท้วงระหว่างอภิปราย</h4><p style="margin:0">เราจับได้ ${P.length} ครั้ง: ${Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>(k==='ไม่ทราบพรรค'?k:'พรรค'+esc(k))+' '+v+' ครั้ง').join(' · ')}</p><details><summary>ดูทุกครั้ง</summary><ul class="said pr">${P.map(x=>prLi(x,'all')).join('')}</ul></details>${PRNOTE}`}
+function chair(i){const c=tape.chairs[i];
+  openSheet(`<h3 id="sheetTitle">ประธานพูดอะไรบ้าง</h3><div class="phead">${PH[c.n]?face(c.n,'face','#8a6d1d'):''}<p style="margin:0;color:var(--mute)">${esc(c.r)} · ${esc(c.n)}</p></div>${credit(c.n)}<ul class="said">${c.said.map(s=>at(s[0],s[1])).join('')}</ul><p class="ai">สรุปใจความโดย AI · ${esc(c.note||'คลิปไม่ได้บอกชื่อผู้นั่งบัลลังก์ ช่วงนั้นอาจเป็นประธานหรือรองประธานคนใดคนหนึ่ง')}</p>`)}
+function summary(){
+  if(!tape.done)return openSheet(`<h3 id="sheetTitle">${esc(tape.topic)}</h3><p>เทป ${esc(tape.date)} ยังไม่ได้สรุป</p><p><a href="${yt(0)}" target="_blank" rel="noopener">ดูคลิปเต็มบน YouTube</a></p>`);
+  const s=tape.sum,v=s.vote,L=Object.assign({a:'ฝ่ายถาม',b:'รัฐบาลตอบ',y:'รับปาก',n:'ยังไม่ตอบ'},s.lab);
+  openSheet(`<div class="sum"><p class="note" style="margin:0">สรุปเทป ${esc(tape.date)} · ${hrs(tape.len)}</p><h3 id="sheetTitle">${esc(tape.topic)}</h3>
+   <h4>คุยอะไรกันบ้าง</h4><ul>${s.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+   <h4>สองฝ่ายคิดยังไง แยกตามเรื่อง</h4>
+   ${s.issues.map(x=>`<div class="issue"><b><a href="${yt(x.at)}" target="_blank" rel="noopener">▶ ${clock(x.at)}</a> ${esc(x.t)}</b>
+     <div class="two" style="margin-top:6px"><div style="border-color:var(--opp)"><b class="side-o" style="font-size:15px">${esc(L.a)}</b><p>${esc(x.ask)}</p></div><div style="border-color:var(--gov)"><b class="side-g" style="font-size:15px">${esc(L.b)}</b><p>${esc(x.ans)}</p></div></div>
+     <div>${x.yes.map(y=>`<span class="pill">${esc(L.y)}: ${esc(y)}</span>`).join('')}${x.no.map(y=>`<span class="pill no">${esc(L.n)}: ${esc(y)}</span>`).join('')}</div>${x.fc?`<div class="fc"><b>ตรวจหลักฐาน</b>${x.fc.map(([k,txt,u])=>`<p><span class="fcb fc-${k}">${FC[k]}</span> ${esc(txt)}${u?` <a href="${esc(u)}" target="_blank" rel="noopener">ที่มา</a>`:''}</p>`).join('')}</div>`:''}</div>`).join('')}
+   ${s.issues.some(x=>x.fc)?'<p class="note" style="margin:6px 0 0">ป้าย "ตรวจหลักฐาน" บอกว่าเราหาหลักฐานเจอแค่ไหน ไม่ได้ตัดสินว่าใครถูกหรือผิด</p>':''}
+   ${prSum()}
+   ${s.hl?`<h4>ไฮไลต์ของการประชุม</h4><ul class="said">${s.hl.map(h=>at(h[0],h[1])).join('')}</ul>`:''}
+   <h4>ผลโหวต</h4>${s.voteNote?`<p style="margin:0">${esc(s.voteNote)}</p>`:v?'':'<p style="margin:0">ช่วงกระทู้ถามไม่มีการลงมติ</p>'}<div class="verdict">${esc(s.res)}</div>${voteSummary()}
+   ${s.news?`<h4>สำนักข่าวว่าอย่างไร</h4><div class="news">${s.news.map(n=>`<div class="issue"><b>${esc(n.src)}</b> <span style="color:var(--mute)">· ${esc(n.d)}</span><p style="margin:4px 0">${esc(n.x)}</p><a href="${esc(n.u)}" target="_blank" rel="noopener">อ่าน: ${esc(n.t)}</a></div>`).join('')}</div><p class="note" style="margin:6px 0 0">รวมหลายสำนักเพื่อให้เห็นหลายมุม เราสรุปสั้นๆ ควรกดอ่านต้นฉบับ</p>`:''}
+   <h4>ควรจับตา</h4><ul>${s.watch.map(([x,u])=>`<li>${esc(x)}${u?` <a href="${esc(u)}" target="_blank" rel="noopener">อ่านข่าว</a>`:''}</li>`).join('')}</ul>
+   <p class="ai">สรุปโดย AI จากคำบรรยายอัตโนมัติของคลิป เขียนให้เป็นกลาง ไม่เข้าข้างฝ่ายใด หากต่างจากคลิป ให้ยึดคลิปเป็นหลัก</p></div>`,true)}
+
+/* ---- ตัวเลือกเทป ---- */
+const tapeBtn=t=>`<button class="tape" data-t="${t.id}" aria-pressed="${t===tape}">${esc(t.date)}<small>${t.done?'สรุปแล้ว · ':'ยังไม่สรุป · '}${esc(t.topic)}</small></button>`;
+function tapeList(onlyDone){let mo='',h=false;
+  const rows=T.filter(t=>!onlyDone||t.done).map(t=>{let s='';const m=t.date.split(' ').slice(1).join(' ');
+    if(t.h26&&!h){h=true;s+=`<p class="h26">ก่อนหน้านี้เป็นสภาชุดที่ 26 (ยุบสภาเมื่อ ธ.ค. 2568) ผังที่นั่งในหน้าเทปเป็นของชุดที่ 27</p>`}
+    if(m!==mo){mo=m;s+=`<h4 class="mo">${esc(m)}</h4>`}
+    return s+`<button class="tl${t===tape?' on':''}" data-t="${t.id}"><b>${esc(t.date)}</b><span>${esc(t.topic||'การประชุมสภาผู้แทนราษฎร')}</span><small class="ln">${t.len?hrs(t.len):''}</small><em class="${t.done?'ok':''}">${t.done?'สรุปแล้ว':'ยังไม่สรุป'}</em></button>`}).join('');
+  openSheet(`<h3 id="sheetTitle">เทปการประชุมทั้งหมด</h3><p style="margin:0 0 8px;color:var(--mute)">เรียงจากใหม่ไปเก่า ย้อนถึง 5 ก.ย. 2568 วันที่สภาเลือกอนุทินเป็นนายกฯ · ${T.length} เทป สรุปแล้ว ${T.filter(t=>t.done).length} เทป</p>
+   <div class="seg"><button data-tf="all" aria-pressed="${!onlyDone}">ทั้งหมด</button><button data-tf="done" aria-pressed="${!!onlyDone}">เฉพาะที่สรุปแล้ว</button></div>${rows}`)}
+function pick(id){tape=T.find(t=>t.id===id);voteMode=false;allTopics=false;render()}
+/* ---- เข้าประชุม / ไม่เข้าประชุม ----
+ มาจาก tape.att={present:จำนวน, absent:[['ชื่อ','พรรค']], src:url} หรือคำนวณจาก tape.votes (ไม่มาทุกมติ = ไม่เข้าประชุม)
+ ถ้าไม่มีทั้งสองอย่าง ไม่เดา แสดง – และบอกเหตุผล (tape.noAtt) */
+let allTopics=false;
+function att(t){if(t.att)return t.att;const V=t.votes;if(!V)return null;const W=Object.entries(V.who);
+  const out=W.filter(([,w])=>[...w.v].every(c=>c==='-')).map(([n,w])=>[n,w.p]);return {present:W.length-out.length,absent:out,src:V.src,fromVote:1}}
+function attNews(){const N=tape.attNews||[];if(!N.length)return '';
+  return `<h4 style="margin:16px 0 4px">ที่ข่าวรายงานว่าลาหรือไม่อยู่ (${N.length} คน)</h4><p class="note" style="margin:0 0 6px">ระดับความแน่นอน: <b>ข่าวรายงาน</b> ยังไม่ใช่บันทึกการประชุมทางการของสภา และอาจไม่ครบทุกคน</p>`+
+   N.map(([n,r,p,x,src,u])=>{const c=(PARTIES.find(q=>q.n===p)||{}).c||'#777';return `<div class="who" style="cursor:default">${face(n,'dot',c)}<span><b>${esc(n)}</b><span>${esc(r)}${p?' · พรรค'+esc(p):''}</span><span>${esc(x)}</span><span>ที่มา: <a href="${esc(u)}" target="_blank" rel="noopener">${esc(src)}</a></span></span></div>`}).join('')}
+function attSheet(){const A=att(tape);
+  if(A&&!A.absent){const r=A.reads||[];return openSheet(`<h3 id="sheetTitle">เข้าประชุม / ไม่เข้าประชุม</h3><p style="margin:0">ป้ายบนจอในคลิปขึ้นว่า <b>จำนวนผู้มาประชุม ${A.present} คน</b> จากสมาชิกทั้งหมด ${HOUSE.members} คน จึงยังไม่มาลงชื่อ <b>${HOUSE.members-A.present} คน</b></p>
+   <h4 style="margin:14px 0 4px">ตัวเลขที่เราอ่านจากป้าย</h4><ul class="said">${r.map(([t0,n])=>`<li><a href="${yt(t0)}" target="_blank" rel="noopener"><time>▶ ${clock(t0)}</time></a><span>ผู้มาประชุม ${n} คน</span></li>`).join('')}</ul>
+   <p class="note">ป้ายนี้นับคนที่ลงชื่อเข้าประชุมครั้งนี้แล้ว ตัวเลขจะค่อยๆ เพิ่มขึ้นระหว่างวัน และนับต่อเนื่องข้ามวันเพราะการอภิปรายนี้เป็นการประชุมครั้งเดียวกัน (ครั้งที่ 31) ไม่ได้แปลว่าทุกคนนั่งอยู่ในห้องตอนนั้น ป้ายไม่ได้บอกชื่อว่าใครยังไม่มา รายชื่อจะรู้จากบันทึกการลงมติ</p>${attNews()}<p class="small">${esc(HOUSE.vacNote)}</p>`)}
+  if(!A)return openSheet(`<h3 id="sheetTitle">ใครไม่เข้าประชุม</h3><p>${esc(tape.noAtt||'เทปนี้ยังไม่มีข้อมูลการขานชื่อหรือการลงมติ จึงยังไม่รู้ว่าใครไม่มา')}</p><p class="note">เราไม่เดาจากคลิป เพราะคนที่ไม่ได้พูดหรือไม่เห็นในกล้องอาจนั่งอยู่ในห้องก็ได้</p>${attNews()}<p class="small">${esc(HOUSE.vacNote)}</p>`);
+  const g={};A.absent.forEach(([n,p])=>(g[p]=g[p]||[]).push(n));
+  const order=Object.keys(g).sort((a,b)=>g[b].length-g[a].length);
+  openSheet(`<h3 id="sheetTitle">ใครไม่เข้าประชุม</h3><p style="margin:0 0 10px;color:var(--mute)">เทป ${esc(tape.date)} · เข้าประชุม ${A.present} คน · ไม่เข้า ${A.absent.length} คน${A.fromVote?' (นับจากคนที่ไม่ได้ลงมติเลยสักครั้ง)':''}</p>`+
+   (order.length?order.map(p=>{const c=(PARTIES.find(x=>x.n===p)||{}).c||'#777';return `<h4 class="ap"><i style="background:${c}"></i>พรรค${esc(p)} <b>${g[p].length}</b></h4><div class="an">${g[p].map(n=>`<button class="who" data-prof="${esc(n)}">${face(n,'dot',c)}<span><b>${esc(n)}</b></span></button>`).join('')}</div>`}).join(''):'<p>ไม่มีใครขาด</p>')+
+   (A.src?`<p><a href="${esc(A.src)}" target="_blank" rel="noopener">ดูบันทึกต้นฉบับ</a></p>`:'')+attNews()+`<p class="small">${esc(HOUSE.vacNote)}</p>`,true)}
+function vacSheet(){openSheet(`<h3 id="sheetTitle">ที่นั่งว่าง 1 ที่</h3><p>${esc(HOUSE.vacNote)}</p><p class="note">เมื่อ กกต. รับรองผลแล้ว เราจะเติมชื่อ สส. คนใหม่และพรรคของเขาลงในผังนี้</p>`)}
+
+/* ---- ผลโหวตรายคน ----
+ tape.votes={src:url, lab:{y:'ไม่ไว้วางใจ',n:'ไว้วางใจ'}, motions:[{m:'ชื่อคนที่ถูกโหวต หรือชื่อเรื่อง',res:'ผล'}],
+   who:{'ชื่อ สส.':{p:'ชื่อพรรคตาม PARTIES',v:'ynax-'}}}  ตัวอักษรละ 1 มติ: y เห็นด้วย n ไม่เห็นด้วย a งดออกเสียง x ไม่ลงคะแนน - ไม่มา */
+const VC={y:'#141414',n:'#e6cf8a',a:'#9c9c9c',x:'#ffffff','-':'none'};
+const vlab=(V,c)=>({y:'เห็นด้วย',n:'ไม่เห็นด้วย',a:'งดออกเสียง',x:'ไม่ลงคะแนน','-':'ไม่มาลงมติ',...(V.lab||{})})[c]||c;
+let voteMode=false,motion=0;
+function partyLine(V){const out={};
+  for(const[n,w]of Object.entries(V.who))[...w.v].forEach((c,i)=>{if('yna'.includes(c)){const k=w.p+'|'+i;(out[k]=out[k]||{})[c]=(out[k][c]||0)+1}});
+  const maj={};for(const k in out){const e=Object.entries(out[k]).sort((a,b)=>b[1]-a[1]);maj[k]=e[0][0]}return maj}
+const against=(V,maj,n)=>{const w=V.who[n];return w?[...w.v].map((c,i)=>'yna'.includes(c)&&maj[w.p+'|'+i]&&maj[w.p+'|'+i]!==c):[]};
+function voteBox(n){const V=tape.votes;if(!V){return tape.done&&tape.sum.voteNote?`<div class="absent"><b>โหวตยังไง</b><br>ยังไม่มีผล ${esc(tape.sum.voteNote)} หลังลงมติจะเติมว่าคนนี้โหวตอะไร มาหรือไม่มา และโหวตสวนพรรคไหม</div>`:''}
+  const w=V.who[n];if(!w)return `<div class="absent"><b>โหวตยังไง</b><br>ไม่พบชื่อในบันทึกการลงมติ (อาจไม่ได้เป็น สส.)</div>`;
+  const ag=against(V,partyLine(V),n);
+  return `<div class="absent"><b>โหวตยังไง</b>${ag.some(Boolean)?' <span class="pill no">มีโหวตสวนพรรค</span>':''}<ul class="vl">${V.motions.map((m,i)=>`<li><span>${esc(m.m)}</span><b>${esc(vlab(V,w.v[i]))}${ag[i]?' · สวนพรรค':''}</b></li>`).join('')}</ul>${V.src?`<a href="${esc(V.src)}" target="_blank" rel="noopener">ดูบันทึกการลงมติ</a>`:''}</div>`}
+function voter(n){const w=tape.votes.who[n];const pc=(PARTIES.find(p=>p.n===w.p)||{}).c||'#777';
+  openSheet(`<div class="phead">${face(n,'face',pc)}<div><h3 id="sheetTitle" style="margin:0">${esc(n)}</h3><p style="margin:0">พรรค${esc(w.p)}</p></div></div>${credit(n)}${voteBox(n)}<button class="back" data-prof="${esc(n)}">ดูทุกเทปของคนนี้ →</button>`)}
+function voteSummary(){const V=tape.votes;if(!V)return '';const maj=partyLine(V);const W=Object.entries(V.who);
+  const cnt=i=>{const c={y:0,n:0,a:0,x:0,'-':0};W.forEach(([,w])=>c[w.v[i]]=(c[w.v[i]]||0)+1);return c};
+  const ag=W.filter(([n])=>against(V,maj,n).some(Boolean)),ab=W.filter(([,w])=>w.v.includes('-'));
+  return `<h4>ผลโหวตรายมติ</h4><div class="vt">${V.motions.map((m,i)=>{const c=cnt(i);return `<div><b>${esc(m.m)}</b><span>${esc(vlab(V,'y'))} ${c.y} · ${esc(vlab(V,'n'))} ${c.n} · งด ${c.a} · ไม่ลงคะแนน ${c.x} · ไม่มา ${c['-']}</span>${m.res?`<em>${esc(m.res)}</em>`:''}</div>`}).join('')}</div>
+   <h4>โหวตสวนพรรค (${ag.length} คน)</h4><p style="margin:0">${ag.length?ag.map(([n,w])=>`<button class="lk" data-prof="${esc(n)}">${esc(n)}</button> <small>(${esc(w.p)})</small>`).join(' · '):'ไม่มี'}</p>
+   <h4>ไม่มาลงมติอย่างน้อย 1 ครั้ง (${ab.length} คน)</h4><p style="margin:0">${ab.length?ab.map(([n,w])=>`${esc(n)} <small>(${esc(w.p)})</small>`).join(' · '):'ไม่มี'}</p>`}
+
+/* ---- ข้ามเทป: ลิงก์ไปคลิปของเทปนั้น ---- */
+const ytv=(vid,t0)=>`https://www.youtube.com/watch?v=${encodeURIComponent(vid)}${t0?'&t='+(t0|0)+'s':''}`;
+const hi=(txt,q)=>{let s=esc(txt);if(q)q.split(/\s+/).filter(Boolean).forEach(w=>{const e=esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');s=s.replace(new RegExp(e,'gi'),m=>`<mark>${m}</mark>`)});return s};
+const atv=(vid,t0,txt,q)=>`<li><a href="${ytv(vid,t0)}" target="_blank" rel="noopener"><time>▶ ${clock(t0)}</time></a><span>${hi(txt,q)}</span></li>`;
+function everyone(t){const o=[];for(const side of['opp','gov'])(t.people?t.people[side]:[]).forEach(p=>o.push({...p,side}));(t.chairs||[]).forEach(c=>o.push({...c,side:'chair'}));return o}
+
+/* ---- โปรไฟล์ สส. รวมทุกเทป ---- */
+function profile(n){const done=T.filter(t=>t.done);let side='opp',info=null;
+  const hits=done.map(t=>{const p=everyone(t).find(x=>x.n===n);if(p){info=info||p;side=p.side}return p?{t,p}:null}).filter(Boolean);
+  const spoke=hits.filter(h=>h.p.said.length);const pts=spoke.reduce((a,h)=>a+h.p.said.length,0);
+  const vt=T.filter(t=>t.votes&&t.votes.who[n]);const came=vt.filter(t=>![...t.votes.who[n].v].every(c=>c==='-')).length;
+  const c=side==='gov'?'var(--gov)':side==='chair'?'#8a6d1d':'var(--opp)';
+  openSheet(`<div class="phead">${face(n,'face',c)}<div><h3 id="sheetTitle" style="margin:0">${esc(n)}</h3><p style="margin:0">${info?esc(info.r)+(info.p?' · '+esc(info.p):''):''}</p></div></div>${credit(n)}
+   <div class="nums" style="margin-top:12px"><div><b>${spoke.length}</b>เทปที่พูด จาก ${done.length} เทปที่สรุปแล้ว</div><div><b>${pts}</b>ประเด็นที่พูดรวม</div><div><b>${vt.length?came+'/'+vt.length:'–'}</b>มาลงมติ</div></div>
+   ${vt.length?'':'<p class="note" style="margin:6px 0 0">สถิติการมาประชุมจะนับจากบันทึกการลงมติ ซึ่งยังไม่มีในเทปที่สรุปแล้ว (ชุดแรกคือการลงมติ 11 ธ.ค. 2569)</p>'}
+   ${spoke.map(h=>`<h4 class="mo">${esc(h.t.date)} · ${esc(h.t.topic)}</h4><ul class="said">${h.p.said.map(s=>atv(h.t.vid,s[0],s[1])).join('')}</ul>`).join('')||'<p>ยังไม่พบว่าพูดในเทปที่สรุปแล้ว</p>'}
+   <p class="ai">สรุปใจความโดย AI ไม่ใช่คำพูดตรงตัว นับเฉพาะเทปที่สรุปแล้ว</p>`)}
+
+/* ---- ค้นหาตามเรื่อง ---- */
+function search(q){q=(q||'').trim();openSheet(`<h3 id="sheetTitle">ค้นหาว่าใครพูดเรื่องอะไร</h3><input id="q" type="search" placeholder="พิมพ์เรื่อง เช่น ที่ดิน" value="${esc(q)}" aria-label="คำค้น">
+  <div class="chips">${['ที่ดิน','ชายแดน','สว.','โรงพยาบาล','น้ำท่วม','รถไฟ','ทุจริต','ข้าราชการ'].map(w=>`<button data-q="${w}">${w}</button>`).join('')}</div><div id="qres"></div>`,true);
+  $('#q').focus();results(q)}
+function results(q){const box=$('#qres');if(!box)return;q=q.trim();if(!q){box.innerHTML=`<p class="note">ค้นจาก ${T.filter(t=>t.done).length} เทปที่สรุปแล้ว ทั้งคำพูดของแต่ละคน หัวข้อ และประเด็นในสรุป</p>`;return}
+  const ws=q.toLowerCase().split(/\s+/).filter(Boolean),ok=s=>{s=String(s).toLowerCase();return ws.every(w=>s.includes(w))};
+  const byP=new Map(),other=[];
+  for(const t of T.filter(t=>t.done)){
+    for(const p of everyone(t))for(const s of p.said)if(ok(s[1])){if(!byP.has(p.n))byP.set(p.n,{p,h:[]});byP.get(p.n).h.push({t,s})}
+    for(const[t0,x]of t.topics)if(ok(x))other.push({t,at:t0,x:'หัวข้อ: '+x});
+    for(const x of t.sum.issues)if(ok(x.t+' '+x.ask+' '+x.ans))other.push({t,at:x.at,x:x.t+' — '+x.ask});}
+  const P=[...byP.values()];
+  box.innerHTML=(P.length?`<h4>มี ${P.length} คนพูดถึง "${esc(q)}"</h4>`+P.map(({p,h})=>{const c=p.side==='gov'?'var(--gov)':p.side==='chair'?'#8a6d1d':'var(--opp)';
+     return `<div class="hit"><button class="who" data-prof="${esc(p.n)}">${face(p.n,'dot',c)}<span><b>${esc(p.n)}</b><span>${esc(p.r)}${p.p?' · '+esc(p.p):''}</span></span><em>${h.length} ครั้ง ›</em></button><ul class="said">${h.map(({t,s})=>atv(t.vid,s[0],t.date+': '+s[1],q)).join('')}</ul></div>`}).join(''):`<p>ยังไม่พบใครพูดถึง "${esc(q)}" ในเทปที่สรุปแล้ว</p>`)+
+   (other.length?`<h4>หัวข้อและประเด็นที่เกี่ยวข้อง</h4><ul class="said">${other.map(o=>atv(o.t.vid,o.at,o.t.date+': '+o.x,q)).join('')}</ul>`:'')+
+   `<p class="ai">ค้นจากสรุปโดย AI ไม่ใช่คำพูดตรงตัว กดเวลาเพื่อฟังของจริง</p>`}
+
+/* ---- ศัพท์สภา ---- */
+function glossary(){openSheet(`<h3 id="sheetTitle">ศัพท์สภา แบบภาษาชาวบ้าน</h3><dl class="gl">${GL.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl><p class="ai">อธิบายแบบย่อให้เข้าใจง่าย รายละเอียดจริงดูได้ที่รัฐธรรมนูญและข้อบังคับการประชุมสภาผู้แทนราษฎร</p>`,true)}
+
+/* routing */
+function route(){const s=location.hash==='#session';$('#home').classList.toggle('on',!s);$('#session').classList.toggle('on',s);window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+$('#enter').addEventListener('click',()=>{location.hash='session'});
+$('#home-link').addEventListener('click',()=>{location.hash='home'});
+$('#tapes').addEventListener('click',e=>{if(e.target.closest('#moreTapes'))return tapeList(false);const b=e.target.closest('[data-t]');if(b)pick(b.dataset.t)});
+$('#findbtn').addEventListener('click',()=>search(''));
+$('#glossbtn').addEventListener('click',glossary);
+$('#vbar').addEventListener('click',e=>{const b=e.target.closest('[data-vm]');if(!b)return;voteMode=b.dataset.vm==='1';render()});
+$('#vbar').addEventListener('change',e=>{if(e.target.id==='motion'){motion=+e.target.value;drawSeats()}});
+$('#sheet').addEventListener('input',e=>{if(e.target.id==='q')results(e.target.value)});
+$('#chairs').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)chair(+b.dataset.c)});
+$('#sumbtn').addEventListener('click',summary);
+document.querySelector('.nums').addEventListener('click',e=>{const b=e.target.closest('.nb');if(!b)return;if(b.id==='nMem')return vacSheet();attSheet()});
+$('#topics').addEventListener('click',e=>{if(e.target.id==='allT'){allTopics=!allTopics;render()}});
+document.querySelector('.legend').addEventListener('click',e=>{const b=e.target.closest('[data-side]');if(b)list(b.dataset.side)});
+$('#hemi').addEventListener('click',e=>{const c=e.target.closest('circle');if(!c)return;const p=seats[+c.dataset.i];
+  if(p.side==='vac')return vacSheet();
+  if(voteMode&&tape.votes){if(p.voter)voter(p.voter);return}
+  if(p.person>=0)person(p.side,p.person);else list(p.side)});
+$('#veil').addEventListener('click',e=>{if(e.target.id==='veil'||e.target.closest('[data-close]'))return closeSheet();
+  const tf=e.target.closest('[data-tf]');if(tf)return tapeList(tf.dataset.tf==='done');
+  const tb=e.target.closest('[data-t]');if(tb){closeSheet();pick(tb.dataset.t);return window.scrollTo(0,0)}
+  const pf=e.target.closest('[data-prof]');if(pf)return profile(pf.dataset.prof);
+  const qb=e.target.closest('[data-q]');if(qb){$('#q').value=qb.dataset.q;return results(qb.dataset.q)}
+  const w=e.target.closest('[data-p]');if(w){const[s,i]=w.dataset.p.split(':');return person(s,+i)}
+  const b=e.target.closest('[data-list]');if(b)list(b.dataset.list)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#veil').classList.contains('on'))closeSheet()});
+render();route();
+}
+</script>
+</body>
+</html>
