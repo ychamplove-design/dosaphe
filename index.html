@@ -619,6 +619,11 @@ const dkey=d=>{const[a,b,c]=d.split(' ');return +c*10000+(MON.indexOf(b)+1)*100+
 MORE.forEach(([vid,date,topic,len])=>{if(!T.some(t=>t.vid===vid))T.push({id:vid,vid,date,topic,kind:len?'ถ่ายทอดสด':'กำลังถ่ายทอดสด',len,done:false})});
 T.forEach(t=>{t.k=dkey(t.date);t.o=MORE.findIndex(m=>m[0]===t.vid);t.h26=t.k<25690301});
 T.sort((a,b)=>b.k-a.k||a.o-b.o);
+const DAYPTS={
+ '7 ธ.ค. 2569':['วันแรกของการอภิปรายไม่ไว้วางใจรัฐมนตรีรายบุคคล 18 คน รวมนายกฯ ตามญัตติของ สส.ฝ่ายค้าน 145 คน ประชุมยาวถึงราว 03.10 น.','เรื่องหลัก: การเลือก สว. ปี 2567 (ใช้เวลาเกือบครึ่งวัน), TH-AI Passport, ที่ดินเขากระโดงและที่ดินในบุรีรัมย์, การแทรกแซงโยกย้ายข้าราชการ และช่วงดึกเป็นเรื่องเศรษฐกิจ ราคาปุ๋ย และสัมปทานประปา','กลางวันยังไม่มีรัฐมนตรีลุกชี้แจง ช่วงดึกนายกฯ ลุกชี้แจงเอง ตามด้วย รมว.ยุติธรรมเรื่องสำนวน DSI','สส.ภูมิใจไทยประท้วงบ่อยมาก ส่วนใหญ่อ้างข้อบังคับข้อ 9 (ให้ประธานคุมประชุม) และข้อ 69 (ห้ามใส่ร้าย ห้ามพูดซ้ำซาก)'],
+ '8 ธ.ค. 2569':['วันที่ 2 ของการอภิปรายไม่ไว้วางใจ ฝ่ายค้านอภิปรายราว 17 คน ส่วนใหญ่มุ่งที่นายกฯ ประชุมปิดราว 01.49 น.','เรื่องหลัก: สัมปทานดิวตี้ฟรี ที่ดินเขากระโดง งบโมโตจีพี ที่ดินที่ปากช่อง ทุจริตสอบท้องถิ่น เครือข่ายบริษัท และช่วงดึกเป็นเรื่องน้ำท่วมและปลาหมอคางดำ','ฝ่ายรัฐบาลส่ง รมช.มหาดไทย และรองนายกฯ ปกรณ์ ทรงศักดิ์ ศุภจี ขึ้นชี้แจง นายกฯ ลุกชี้แจงสั้นๆ ช่วงค่ำ','ภราดรใช้สิทธิ์พาดพิงชี้แจงเรื่องการเลือก สว. นานหลายชั่วโมง รวมเวลาที่ถกกันเรื่องสิทธิ์พาดพิง'],
+ '9 ธ.ค. 2569':['วันที่ 3 ของการอภิปรายไม่ไว้วางใจ ช่วงกลางวันฝ่ายค้านอภิปราย 6 คน คือ อิทธิพล รังสิมันต์ รัดเกล้า สาทิตย์ พิทักษ์เดช และอภิสิทธิ์','เรื่องหลัก: กองทุนหมู่บ้าน 20,000 ล้าน, สแกมเมอร์และเว็บพนัน, คลังน้ำมัน, น้ำท่วมและมลพิษ, ภาษีคดีเก่า, ซื้อขายตำแหน่ง และที่ดินเขากระโดง','ช่วงกลางวันรองนายกฯ ยศชนันลุกตอบเรื่องแม่น้ำกกแทนนายกฯ ส่วน รมว.ยุติธรรมรุทธพลและ รมว.คลังเอกนิติชี้แจงช่วงค่ำ','มีการประท้วงอย่างน้อย 15 ครั้งในช่วงกลางวัน วิปฝ่ายค้านขอให้ลดการประท้วง เพราะกินเวลาที่รัฐมนตรีจะได้ชี้แจง']};
+
 
 /* ป้ายตรวจข้อเท็จจริง: บอกสถานะหลักฐานที่เราหาเจอ ไม่ได้ตัดสินว่าใครถูก */
 const FC={doc:'มีเอกสารยืนยันบางส่วน',case:'อยู่ระหว่างคดี',unv:'ยังไม่พบแหล่งอื่นยืนยัน',op:'เป็นความเห็น',den:'ฝ่ายที่ถูกพาดพิงปฏิเสธ'};
@@ -647,13 +652,51 @@ const GL=[
  ['ครม.','คณะรัฐมนตรี คือนายกฯ กับรัฐมนตรีทุกคน'],
  ['บัลลังก์ (ประธานในที่ประชุม)','ที่นั่งของประธานหรือรองประธานที่คุมการประชุมช่วงนั้น'],
  ['สภาชุดที่ 26 / 27','ชุดที่ 26 ถูกยุบเมื่อ ธ.ค. 2568 ชุดที่ 27 มาจากการเลือกตั้งปี 2569 และเริ่มประชุมเดือน มี.ค. 2569']];
+
+const ALIAS={};
+/* รวมคลิปหลายช่วงของวันเดียวกันเป็นเทปเดียว เวลาในข้อมูลของช่วงหลังจะถูกบวกความยาวช่วงก่อนหน้า */
+(()=>{const by={};T.forEach(t=>(by[t.date]=by[t.date]||[]).push(t));
+ for(const parts of Object.values(by)){if(parts.length<2)continue;
+  parts.sort((a,b)=>(b.o<0?1e9:b.o)-(a.o<0?1e9:a.o));
+  const base=parts.find(p=>p.done)||parts[0],off=[];let acc=0;parts.forEach(p=>{off.push(acc);acc+=p.len||0});
+  const m={id:base.id,vid:parts[0].vid,date:base.date,day:base.day,kind:base.kind,len:acc,k:base.k,o:Math.min(...parts.map(p=>p.o<0?1e9:p.o)),h26:base.h26,
+   done:parts.some(p=>p.done),sess:base.sess,agenda:base.agenda,noAtt:base.noAtt,
+   clips:parts.map((p,i)=>({vid:p.vid,len:p.len||0,done:!!p.done,topic:p.topic,start:off[i]})),
+   topic:(base.topic||'').replace(/\s*\((ช่วง|ช่วงแรก|ต่อ)[^)]*\)\s*$/,'')};
+  const sh=(a,i)=>a.map(x=>{const y=x.slice();y[0]=(y[0]||0)+off[i];return y});
+  m.topics=[];m.pr=[];m.chairs=[];m.attNews=[];const ppl={gov:[],opp:[]};
+  let att=null;const S={pts:[],issues:[],hl:[],news:[],watch:[]};
+  parts.forEach((p,i)=>{if(!p.done){if(m.done)S.pts.push(`คลิปช่วงที่ ${i+1} (${((p.len||0)/3600).toFixed(1)} ชม.) ยังไม่ได้สรุป`);return}
+   if(p.topics)m.topics.push(...sh(p.topics,i));if(p.pr)m.pr.push(...sh(p.pr,i));
+   if(p.chairs)p.chairs.forEach(c=>m.chairs.push({...c,said:sh(c.said||[],i)}));
+   if(p.attNews)p.attNews.forEach(a=>{if(!m.attNews.some(b=>b[0]===a[0]&&b[3]===a[3]))m.attNews.push(a)});
+   if(p.att){const r=sh(p.att.reads||[],i);att=att?{...att,present:Math.max(att.present||0,p.att.present||0),reads:att.reads.concat(r)}:{...p.att,reads:r}}
+   for(const side of ['gov','opp'])(p.people?.[side]||[]).forEach(x=>{const ex=ppl[side].find(y=>y.n===x.n);const said=sh(x.said||[],i);
+     if(ex){ex.said.push(...said);if((x.r||'').length>(ex.r||'').length)ex.r=x.r;if(!ex.p)ex.p=x.p}else ppl[side].push({...x,said})});
+   const s=p.sum||{};
+   (s.pts||[]).forEach(x=>{if(!S.pts.includes(x))S.pts.push(x)});
+   (s.issues||[]).forEach(x=>S.issues.push({...x,at:(x.at||0)+off[i]}));
+   S.hl.push(...sh(s.hl||[],i));
+   (s.news||[]).forEach(n=>{if(!S.news.some(o=>o.u===n.u))S.news.push(n)});
+   (s.watch||[]).forEach(w=>{if(!S.watch.some(o=>o[0]===w[0]))S.watch.push(w)});
+   for(const k of ['lab','vote','voteNote','res'])if(s[k]!==undefined&&s[k]!==null)S[k]=s[k];
+   if(p.votes)m.votes=p.votes;});
+  const pms=parts.filter(p=>p.done&&p.pm);
+  if(pms.length)m.pm={came:pms.some(p=>p.pm.came),sec:pms.reduce((a,p)=>a+(p.pm.sec||0),0),note:pms.map(p=>p.pm.note).filter(Boolean).join(' · ')};
+  if(att)m.att=att;if(!m.attNews.length)delete m.attNews;
+  m.people=ppl;m.sum=S;if(!S.news.length)delete S.news;if(!S.hl.length)delete S.hl;
+  if(DAYPTS[m.date])S.pts=DAYPTS[m.date].concat(S.pts.filter(x=>/ยังไม่ได้สรุป/.test(x)));
+  parts.forEach(p=>{ALIAS[p.id]=m.id;ALIAS[p.vid]=m.id});T.splice(T.indexOf(parts[0]),0,m);parts.forEach(p=>T.splice(T.indexOf(p),1));}})();
 let tape=T.find(t=>t.done);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clock=t=>{t=Math.max(0,t|0);const h=t/3600|0,m=(t%3600)/60|0,s=t%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
 const hrs=t=>{const h=t/3600|0,m=Math.round(t%3600/60);return(h?h+' ชม. ':'')+m+' นาที'};
-const yt=(t0)=>`https://www.youtube.com/watch?v=${encodeURIComponent(tape.vid)}${t0?'&t='+(t0|0)+'s':''}`;
-const at=(t0,txt)=>`<li><a href="${yt(t0)}" target="_blank" rel="noopener"><time>▶ ${clock(t0)}</time></a><span>${esc(txt)}</span></li>`;
+const seg=(tp,t)=>{t=t|0;const c=tp&&tp.clips;if(!c)return{vid:tp.vid,t,i:0,n:1};for(let i=0;i<c.length;i++)if(t<c[i].start+c[i].len||i===c.length-1)return{vid:c[i].vid,t:t-c[i].start,i,n:c.length}};
+const ytl=(vid,t)=>`https://www.youtube.com/watch?v=${encodeURIComponent(vid)}${t?'&t='+(t|0)+'s':''}`;
+const yt=(t0)=>{const g=seg(tape,t0||0);return ytl(g.vid,g.t)};
+const clk=(tp,t)=>{const g=seg(tp,t);return (g.n>1?'คลิป '+(g.i+1)+' · ':'')+clock(g.t)};
+const at=(t0,txt)=>`<li><a href="${yt(t0)}" target="_blank" rel="noopener"><time>▶ ${clk(tape,t0)}</time></a><span>${esc(txt)}</span></li>`;
 const SIDE={gov:{name:'ฝ่ายรัฐบาล',c:'var(--gov)',k:'side-g'},opp:{name:'ฝ่ายค้าน',c:'var(--opp)',k:'side-o'},vac:{name:'ที่นั่งว่าง',c:'#999',k:''}};
 const ppl=side=>tape.people?tape.people[side]:[{n:side==='gov'?HOUSE.pm:HOUSE.oppLeader,r:side==='gov'?'นายกรัฐมนตรี':'ผู้นำฝ่ายค้าน',p:side==='gov'?'พรรคภูมิใจไทย':'พรรคประชาชน',lead:1,said:[]}];
 
@@ -718,7 +761,7 @@ function render(){
    tape.pm.came&&tape.pm.sec==null?`<div class="yes">มาช่วงหลัง</div><div style="font-size:14px;color:var(--mute)">คลิปไม่ได้บอกว่าอยู่ในห้องกี่ชั่วโมง</div><p style="margin:8px 0 0">${esc(tape.pm.note)}</p>`
    :tape.pm.came?`<div class="yes">มา · ${hrs(tape.pm.sec)}</div><div class="bar"><i style="width:${Math.min(100,tape.pm.sec/tape.len*100).toFixed(0)}%"></i></div><div style="font-size:14px;color:var(--mute)">จากเวลาในคลิป ${hrs(tape.len)}</div><p style="margin:8px 0 0">${esc(tape.pm.note)}</p>`
    :`<div class="yes">ไม่อยู่ในคลิปนี้</div><div class="bar"><i style="width:0"></i></div><div style="font-size:14px;color:var(--mute)">0 จาก ${hrs(tape.len)} ในคลิป · นายกฯ ${esc(HOUSE.pm)}</div><p style="margin:8px 0 0">${esc(tape.pm.note)}</p>`)+credit(HOUSE.pm);
-  $('#src').innerHTML=`<li><a href="${yt(0)}" target="_blank" rel="noopener">คลิปต้นฉบับ ช่อง TPchannel</a></li>`+(tape.agenda?`<li><a href="${esc(tape.agenda)}" target="_blank" rel="noopener">ระเบียบวาระของสภา</a></li>`:'')+(tape.done&&tape.sum.news?tape.sum.news.map(n=>`<li><a href="${esc(n.u)}" target="_blank" rel="noopener">${esc(n.src)}: ${esc(n.t)}</a></li>`).join(''):'')+
+  $('#src').innerHTML=(tape.clips?tape.clips.map((c,i)=>`<li><a href="${ytl(c.vid,0)}" target="_blank" rel="noopener">คลิปต้นฉบับ ช่วงที่ ${i+1} (${hrs(c.len)}) ช่อง TPchannel</a>${c.done?'':' · ยังไม่ได้สรุป'}</li>`).join(''):`<li><a href="${yt(0)}" target="_blank" rel="noopener">คลิปต้นฉบับ ช่อง TPchannel</a></li>`)+(tape.agenda?`<li><a href="${esc(tape.agenda)}" target="_blank" rel="noopener">ระเบียบวาระของสภา</a></li>`:'')+(tape.done&&tape.sum.news?tape.sum.news.map(n=>`<li><a href="${esc(n.u)}" target="_blank" rel="noopener">${esc(n.src)}: ${esc(n.t)}</a></li>`).join(''):'')+
    `<li><a href="https://th.wikipedia.org/wiki/สภาผู้แทนราษฎรไทย_ชุดที่_27" target="_blank" rel="noopener">ประธานสภา นายกฯ ผู้นำฝ่ายค้าน และ สส. ต่อพรรค</a></li><li><a href="https://thestandard.co/parliament-vote-government-opposition/" target="_blank" rel="noopener">พรรคไหนอยู่ฝ่ายไหน (มี.ค. 2569)</a></li><li>รูปบุคคลจาก <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a> (สัญญาอนุญาตแบบเปิด เครดิตอยู่ใต้รูปแต่ละคน)</li><li>สรุปคำพูดโดย AI จากคำบรรยายอัตโนมัติของคลิป กดเวลาเพื่อฟังของจริงทุกครั้ง</li>`;
   $('#sumbtn').textContent=tape.done?'สรุปเทปนี้':'ยังไม่ได้สรุป';
   drawSeats();
@@ -787,7 +830,7 @@ function summary(){
   openSheet(`<div class="sum"><p class="note" style="margin:0">สรุปเทป ${esc(tape.date)} · ${hrs(tape.len)}</p><h3 id="sheetTitle">${esc(tape.topic)}</h3>
    <h4>คุยอะไรกันบ้าง</h4><ul>${s.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
    <h4>สองฝ่ายคิดยังไง แยกตามเรื่อง</h4>
-   ${s.issues.map(x=>`<div class="issue"><b><a href="${yt(x.at)}" target="_blank" rel="noopener">▶ ${clock(x.at)}</a> ${esc(x.t)}</b>
+   ${s.issues.map(x=>`<div class="issue"><b><a href="${yt(x.at)}" target="_blank" rel="noopener">▶ ${clk(tape,x.at)}</a> ${esc(x.t)}</b>
      <div class="two" style="margin-top:6px"><div style="border-color:var(--opp)"><b class="side-o" style="font-size:15px">${esc(L.a)}</b><p>${esc(x.ask)}</p></div><div style="border-color:var(--gov)"><b class="side-g" style="font-size:15px">${esc(L.b)}</b><p>${esc(x.ans)}</p></div></div>
      <div>${x.yes.map(y=>`<span class="pill">${esc(L.y)}: ${esc(y)}</span>`).join('')}${x.no.map(y=>`<span class="pill no">${esc(L.n)}: ${esc(y)}</span>`).join('')}</div>${x.fc?`<div class="fc"><b>ตรวจหลักฐาน</b>${x.fc.map(([k,txt,u])=>`<p><span class="fcb fc-${k}">${FC[k]}</span> ${esc(txt)}${u?` <a href="${esc(u)}" target="_blank" rel="noopener">ที่มา</a>`:''}</p>`).join('')}</div>`:''}</div>`).join('')}
    ${s.issues.some(x=>x.fc)?'<p class="note" style="margin:6px 0 0">ป้าย "ตรวจหลักฐาน" บอกว่าเราหาหลักฐานเจอแค่ไหน ไม่ได้ตัดสินว่าใครถูกหรือผิด</p>':''}
@@ -807,7 +850,7 @@ function tapeList(onlyDone){let mo='',h=false;
     return s+`<button class="tl${t===tape?' on':''}" data-t="${t.id}"><b>${esc(t.date)}</b><span>${esc(t.topic||'การประชุมสภาผู้แทนราษฎร')}</span><small class="ln">${t.len?hrs(t.len):''}</small><em class="${t.done?'ok':''}">${t.done?'สรุปแล้ว':'ยังไม่สรุป'}</em></button>`}).join('');
   openSheet(`<h3 id="sheetTitle">เทปการประชุมทั้งหมด</h3><p style="margin:0 0 8px;color:var(--mute)">เรียงจากใหม่ไปเก่า ย้อนถึง 5 ก.ย. 2568 วันที่สภาเลือกอนุทินเป็นนายกฯ · ${T.length} เทป สรุปแล้ว ${T.filter(t=>t.done).length} เทป</p>
    <div class="seg"><button data-tf="all" aria-pressed="${!onlyDone}">ทั้งหมด</button><button data-tf="done" aria-pressed="${!!onlyDone}">เฉพาะที่สรุปแล้ว</button></div>${rows}`)}
-function pick(id){tape=T.find(t=>t.id===id);voteMode=false;allTopics=false;render()}
+function pick(id){tape=T.find(t=>t.id===(ALIAS[id]||id))||tape;voteMode=false;allTopics=false;render()}
 /* ---- เข้าประชุม / ไม่เข้าประชุม ----
  มาจาก tape.att={present:จำนวน, absent:[['ชื่อ','พรรค']], src:url} หรือคำนวณจาก tape.votes (ไม่มาทุกมติ = ไม่เข้าประชุม)
  ถ้าไม่มีทั้งสองอย่าง ไม่เดา แสดง – และบอกเหตุผล (tape.noAtt) */
@@ -853,9 +896,9 @@ function voteSummary(){const V=tape.votes;if(!V)return '';const maj=partyLine(V)
    <h4>ไม่มาลงมติอย่างน้อย 1 ครั้ง (${ab.length} คน)</h4><p style="margin:0">${ab.length?ab.map(([n,w])=>`${esc(n)} <small>(${esc(w.p)})</small>`).join(' · '):'ไม่มี'}</p>`}
 
 /* ---- ข้ามเทป: ลิงก์ไปคลิปของเทปนั้น ---- */
-const ytv=(vid,t0)=>`https://www.youtube.com/watch?v=${encodeURIComponent(vid)}${t0?'&t='+(t0|0)+'s':''}`;
+const ytv=(tp,t0)=>{const g=seg(tp,t0||0);return ytl(g.vid,g.t)};
 const hi=(txt,q)=>{let s=esc(txt);if(q)q.split(/\s+/).filter(Boolean).forEach(w=>{const e=esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');s=s.replace(new RegExp(e,'gi'),m=>`<mark>${m}</mark>`)});return s};
-const atv=(vid,t0,txt,q)=>`<li><a href="${ytv(vid,t0)}" target="_blank" rel="noopener"><time>▶ ${clock(t0)}</time></a><span>${hi(txt,q)}</span></li>`;
+const atv=(tp,t0,txt,q)=>`<li><a href="${ytv(tp,t0)}" target="_blank" rel="noopener"><time>▶ ${clk(tp,t0)}</time></a><span>${hi(txt,q)}</span></li>`;
 function everyone(t){const o=[];for(const side of['opp','gov'])(t.people?t.people[side]:[]).forEach(p=>o.push({...p,side}));(t.chairs||[]).forEach(c=>o.push({...c,side:'chair'}));return o}
 
 /* ---- โปรไฟล์ สส. รวมทุกเทป ---- */
@@ -867,7 +910,7 @@ function profile(n){const done=T.filter(t=>t.done);let side='opp',info=null;
   openSheet(`<div class="phead">${face(n,'face',c)}<div><h3 id="sheetTitle" style="margin:0">${esc(n)}</h3><p style="margin:0">${info?esc(info.r)+(info.p?' · '+esc(info.p):''):''}</p></div></div>${credit(n)}
    <div class="nums" style="margin-top:12px"><div><b>${spoke.length}</b>เทปที่พูด จาก ${done.length} เทปที่สรุปแล้ว</div><div><b>${pts}</b>ประเด็นที่พูดรวม</div><div><b>${vt.length?came+'/'+vt.length:'–'}</b>มาลงมติ</div></div>
    ${vt.length?'':'<p class="note" style="margin:6px 0 0">สถิติการมาประชุมจะนับจากบันทึกการลงมติ ซึ่งยังไม่มีในเทปที่สรุปแล้ว (ชุดแรกคือการลงมติ 11 ธ.ค. 2569)</p>'}
-   ${spoke.map(h=>`<h4 class="mo">${esc(h.t.date)} · ${esc(h.t.topic)}</h4><ul class="said">${h.p.said.map(s=>atv(h.t.vid,s[0],s[1])).join('')}</ul>`).join('')||'<p>ยังไม่พบว่าพูดในเทปที่สรุปแล้ว</p>'}
+   ${spoke.map(h=>`<h4 class="mo">${esc(h.t.date)} · ${esc(h.t.topic)}</h4><ul class="said">${h.p.said.map(s=>atv(h.t,s[0],s[1])).join('')}</ul>`).join('')||'<p>ยังไม่พบว่าพูดในเทปที่สรุปแล้ว</p>'}
    <p class="ai">สรุปใจความโดย AI ไม่ใช่คำพูดตรงตัว นับเฉพาะเทปที่สรุปแล้ว</p>`)}
 
 /* ---- ค้นหาตามเรื่อง ---- */
@@ -883,8 +926,8 @@ function results(q){const box=$('#qres');if(!box)return;q=q.trim();if(!q){box.in
     for(const x of t.sum.issues)if(ok(x.t+' '+x.ask+' '+x.ans))other.push({t,at:x.at,x:x.t+' — '+x.ask});}
   const P=[...byP.values()];
   box.innerHTML=(P.length?`<h4>มี ${P.length} คนพูดถึง "${esc(q)}"</h4>`+P.map(({p,h})=>{const c=p.side==='gov'?'var(--gov)':p.side==='chair'?'#8a6d1d':'var(--opp)';
-     return `<div class="hit"><button class="who" data-prof="${esc(p.n)}">${face(p.n,'dot',c)}<span><b>${esc(p.n)}</b><span>${esc(p.r)}${p.p?' · '+esc(p.p):''}</span></span><em>${h.length} ครั้ง ›</em></button><ul class="said">${h.map(({t,s})=>atv(t.vid,s[0],t.date+': '+s[1],q)).join('')}</ul></div>`}).join(''):`<p>ยังไม่พบใครพูดถึง "${esc(q)}" ในเทปที่สรุปแล้ว</p>`)+
-   (other.length?`<h4>หัวข้อและประเด็นที่เกี่ยวข้อง</h4><ul class="said">${other.map(o=>atv(o.t.vid,o.at,o.t.date+': '+o.x,q)).join('')}</ul>`:'')+
+     return `<div class="hit"><button class="who" data-prof="${esc(p.n)}">${face(p.n,'dot',c)}<span><b>${esc(p.n)}</b><span>${esc(p.r)}${p.p?' · '+esc(p.p):''}</span></span><em>${h.length} ครั้ง ›</em></button><ul class="said">${h.map(({t,s})=>atv(t,s[0],t.date+': '+s[1],q)).join('')}</ul></div>`}).join(''):`<p>ยังไม่พบใครพูดถึง "${esc(q)}" ในเทปที่สรุปแล้ว</p>`)+
+   (other.length?`<h4>หัวข้อและประเด็นที่เกี่ยวข้อง</h4><ul class="said">${other.map(o=>atv(o.t,o.at,o.t.date+': '+o.x,q)).join('')}</ul>`:'')+
    `<p class="ai">ค้นจากสรุปโดย AI ไม่ใช่คำพูดตรงตัว กดเวลาเพื่อฟังของจริง</p>`}
 
 /* ---- ศัพท์สภา ---- */
