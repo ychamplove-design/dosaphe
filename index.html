@@ -146,6 +146,18 @@ a{color:inherit;text-decoration-color:var(--gold);text-decoration-thickness:2px;
 .tts select{min-height:44px;font:inherit;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 6px}
 .tts small{flex-basis:100%;color:var(--mute);font-size:12px}
 .reading{background:#f6e7bd;outline:2px solid #f6e7bd;border-radius:4px}
+.gstart{position:relative;z-index:2;display:block;margin:14px auto 0;min-height:56px;padding:0 24px;font-size:clamp(18px,2vw,22px);font-weight:700;border:2px solid var(--gold);border-radius:999px;background:#fff;box-shadow:0 3px 0 var(--gold)}
+.gstart[aria-pressed="true"]{background:var(--gold);color:#fff}
+#guideBtn[aria-pressed="true"]{background:var(--gold);color:#fff;border-color:var(--gold)}
+.vp{position:fixed;right:16px;bottom:16px;z-index:30;width:min(480px,calc(100vw - 32px));background:#141414;color:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);overflow:hidden}
+.vp[hidden]{display:none}
+.vp header{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;font-size:14px}
+.vp header span{flex:1}
+.vp header a{color:#f6e7bd}
+.vp header button{width:44px;height:44px;border:0;background:none;color:#fff;font-size:24px}
+.vp .fr{position:relative;aspect-ratio:16/9}
+.vp iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+@media (max-width:700px){.vp{left:8px;right:8px;bottom:8px;width:auto}}
 .ai{font-size:13px;color:var(--mute);border-top:1px solid var(--line);margin-top:22px;padding-top:10px}
 .tools{display:flex;gap:8px}
 .tools button{background:#fff;border:1.5px solid var(--ink);padding:8px 14px;min-height:44px;font-size:15px;box-shadow:2px 2px 0 var(--ink)}
@@ -200,6 +212,7 @@ h4.ap{display:flex;align-items:center;gap:8px;margin:14px 0 4px}h4.ap i{width:12
   <p class="sub">ดูว่าสภาคุยอะไรกัน ใครพูดอะไร ฝ่ายไหนคิดยังไง กดดูคลิปจริงได้ทุกนาที</p>
   <p class="hint note">แตะที่สภาเพื่อเข้าไปดู
     <svg viewBox="0 0 70 50" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round"><path d="M10 4c4 18 14 30 34 38"/><path d="M34 44l11-1-5-10"/></svg></p>
+  <button type="button" class="gstart" id="guideStart" aria-pressed="false">🔊 แตะเพื่อฟังวิธีใช้</button>
   <button class="bld" id="enter" aria-label="เข้าสู่หน้าการประชุมสภา"><img src="building.webp" alt="อาคารรัฐสภา" width="1920" height="670"></button>
 </section>
 
@@ -207,7 +220,7 @@ h4.ap{display:flex;align-items:center;gap:8px;margin:14px 0 4px}h4.ap i{width:12
   <header class="top">
     <button class="mark" id="home-link" aria-label="กลับหน้าแรก"><b>Do</b>สภา</button>
     <div class="tapes" id="tapes" role="group" aria-label="เลือกเทปย้อนหลัง"></div>
-    <div class="tools"><button id="findbtn">ค้นหาเรื่อง</button><button id="glossbtn">ศัพท์สภา</button></div>
+    <div class="tools"><button id="findbtn">ค้นหาเรื่อง</button><button id="glossbtn">ศัพท์สภา</button><button id="guideBtn" aria-pressed="false">🔊 เสียงนำทาง</button></div>
     <button class="sumbtn" id="sumbtn">สรุปเทปนี้</button>
   </header>
   <main class="grid">
@@ -243,6 +256,7 @@ h4.ap{display:flex;align-items:center;gap:8px;margin:14px 0 4px}h4.ap i{width:12
   </main>
 </section>
 
+<div class="vp" id="vp" hidden role="dialog" aria-label="คลิปการประชุม"><header><span id="vpT">คลิป</span><a id="vpA" href="#" target="_blank" rel="noopener">เปิดใน YouTube</a><button type="button" id="vpX" aria-label="ปิดคลิป">×</button></header><div class="fr" id="vpF"></div></div>
 <div class="veil" id="veil"><div class="card sheet taped" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div></div>
 
 <script>
@@ -650,22 +664,27 @@ function render(){
 let lastFocus=null;
 /* อ่านให้ฟัง: ใช้เสียงสังเคราะห์ของเบราว์เซอร์ (Web Speech API) ไม่ส่งข้อมูลไปที่ไหน */
 const TTS={ok:'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window,rate:(()=>{try{return +(localStorage.getItem('ttsRate')||1)}catch(e){return 1}})(),q:[],i:0,on:false,voice:null};
-function ttsVoice(){if(!TTS.ok)return null;const v=speechSynthesis.getVoices();return v.find(x=>/^th/i.test(x.lang)&&/google/i.test(x.name))||v.find(x=>/^th/i.test(x.lang))||null}
+function ttsVoice(){if(!TTS.ok)return null;const th=speechSynthesis.getVoices().filter(x=>/^th/i.test(x.lang)||/thai|ไทย/i.test(x.name));if(!th.length)return null;
+  /* ให้คะแนนเสียงที่ฟังเป็นธรรมชาติก่อน: Natural/Neural/Enhanced/Premium (Edge, Apple), แล้ว Google, แล้วเสียงในเครื่อง */
+  const sc=x=>(/natural|neural|online/i.test(x.name)?50:0)+(/premium/i.test(x.name)?45:0)+(/enhanced|ปรับปรุง/i.test(x.name)?40:0)+(/google/i.test(x.name)?30:0)+(/premwadee|niwat|kanya|narisa/i.test(x.name)?10:0)+(x.localService?0:5);
+  return th.sort((a,b)=>sc(b)-sc(a))[0]}
 if(TTS.ok){TTS.voice=ttsVoice();speechSynthesis.onvoiceschanged=()=>{TTS.voice=ttsVoice()}}
 function ttsBar(){if(!TTS.ok)return '';const r=[0.75,1,1.25,1.5];
   return `<div class="tts" role="group" aria-label="อ่านให้ฟัง"><button type="button" data-tts aria-pressed="false">🔊 อ่านให้ฟัง</button><label>ความเร็ว <select data-ttsrate aria-label="ความเร็วเสียงอ่าน">${r.map(x=>`<option value="${x}"${x===TTS.rate?' selected':''}>${x}x</option>`).join('')}</select></label><small>เสียงสังเคราะห์จากเครื่องของคุณ อ่านตามข้อความในหน้านี้${TTS.voice?'':' · ถ้าไม่มีเสียง ให้ติดตั้งเสียงภาษาไทยในการตั้งค่าเครื่อง'}</small></div>`}
+const SAY_FIX=[[/สส\./g,'ส.ส. '],[/สว\./g,'ส.ว. '],[/รมช\./g,'รัฐมนตรีช่วย '],[/รมว\./g,'รัฐมนตรีว่าการ '],[/ครม\./g,'ครม '],[/พ\.ร\.บ\./g,'พระราชบัญญัติ '],[/กกต\./g,'กกต '],[/นายกฯ/g,'นายก'],[/ฯลฯ/g,'และอื่นๆ'],[/(\d)\s*ชม\./g,'$1 ชั่วโมง'],[/ม\.ค\./g,'มกราคม'],[/ก\.พ\./g,'กุมภาพันธ์'],[/มี\.ค\./g,'มีนาคม'],[/เม\.ย\./g,'เมษายน'],[/พ\.ค\./g,'พฤษภาคม'],[/มิ\.ย\./g,'มิถุนายน'],[/ก\.ค\./g,'กรกฎาคม'],[/ส\.ค\./g,'สิงหาคม'],[/ก\.ย\./g,'กันยายน'],[/ต\.ค\./g,'ตุลาคม'],[/พ\.ย\./g,'พฤศจิกายน'],[/ธ\.ค\./g,'ธันวาคม'],[/\b(\d{1,2}):(\d{2})(:\d{2})?\b/g,''],[/https?:\/\/\S+/g,''],[/[()"“”'‘’\[\]{}]/g,' '],[/[·•|→←▶×/–—]/g,' , ']];
+const sayable=t=>{for(const [a,b] of SAY_FIX)t=t.replace(a,b);return t.replace(/(\s*,\s*)+/g,', ').replace(/^[,\s]+|[,\s]+$/g,'').replace(/\s+/g,' ')};
 const TTS_BLOCK='h3,h4,p,li,dt,dd,button.who,button.tl,.hit,blockquote,td';
 function ttsChunks(){const s=$('#sheet'),out=[];
   s.querySelectorAll(TTS_BLOCK).forEach(el=>{if(el.closest('.tts,.credit,.x'))return;if(el.parentElement&&el.parentElement.closest(TTS_BLOCK))return;
     const c=el.cloneNode(true);c.querySelectorAll('time,.credit,select,input,script,style,svg').forEach(x=>x.remove());
-    let t=c.textContent.replace(/[·•|→←▶×]/g,' ').replace(/\s+/g,' ').trim();if(!t)return;
+    let t=sayable(c.textContent.replace(/\s+/g,' ').trim());if(!t)return;
     /* ตัดยาวเกิน ~180 ตัว ที่ช่องว่าง เพราะบางเบราว์เซอร์หยุดอ่านกลางคันถ้ายาวเกิน */
-    while(t.length>180){let k=t.lastIndexOf(' ',180);if(k<60)k=180;out.push([el,t.slice(0,k)]);t=t.slice(k).trim()}
+    while(t.length>120){let k=t.lastIndexOf(' ',120);if(k<40)k=120;out.push([el,t.slice(0,k)]);t=t.slice(k).trim()}
     if(t)out.push([el,t])});return out}
 function ttsMark(el){document.querySelectorAll('.reading').forEach(x=>x.classList.remove('reading'));if(el){el.classList.add('reading');el.scrollIntoView?.({block:'nearest',behavior:'smooth'})}}
 function ttsUi(){const b=document.querySelector('[data-tts]');if(b){b.setAttribute('aria-pressed',TTS.on);b.textContent=TTS.on?'■ หยุดอ่าน':'🔊 อ่านให้ฟัง'}}
 function ttsSpeak(){if(!TTS.on)return;if(TTS.i>=TTS.q.length){ttsStop();return}
-  const [el,t]=TTS.q[TTS.i],u=new SpeechSynthesisUtterance(t);u.lang='th-TH';if(TTS.voice)u.voice=TTS.voice;u.rate=TTS.rate;
+  const [el,t]=TTS.q[TTS.i],u=new SpeechSynthesisUtterance(t);u.lang='th-TH';if(TTS.voice)u.voice=TTS.voice;u.rate=TTS.rate;u.pitch=1.05;
   u.onend=()=>{if(!TTS.on||u._x)return;TTS.i++;ttsSpeak()};u.onerror=e=>{if(u._x||e.error==='interrupted'||e.error==='canceled')return;TTS.i++;ttsSpeak()};
   TTS.cur=u;ttsMark(el);speechSynthesis.speak(u)}
 function ttsStart(){if(!TTS.ok)return;speechSynthesis.cancel();TTS.q=ttsChunks();TTS.i=0;TTS.on=true;ttsUi();ttsSpeak()}
@@ -675,7 +694,7 @@ $('#sheet').addEventListener('change',e=>{const r=e.target.closest('[data-ttsrat
   if(TTS.on){if(TTS.cur)TTS.cur._x=true;speechSynthesis.cancel();ttsSpeak()}});
 addEventListener('pagehide',()=>{if(TTS.ok)speechSynthesis.cancel()});
 function openSheet(html,wide){lastFocus=document.activeElement;const s=$('#sheet');s.className='card sheet taped'+(wide?' wide':'');
-  ttsStop();s.innerHTML='<button class="x" aria-label="ปิด" data-close>×</button>'+ttsBar()+html;$('#veil').classList.add('on');s.scrollTop=0;(s.querySelector('button:not(.x)')||s.querySelector('.x')).focus()}
+  ttsStop();s.innerHTML='<button class="x" aria-label="ปิด" data-close>×</button>'+ttsBar()+html;$('#veil').classList.add('on');s.scrollTop=0;(s.querySelector('button:not(.x)')||s.querySelector('.x')).focus();guideSheet(s)}
 function closeSheet(){ttsStop();$('#veil').classList.remove('on');lastFocus?.focus()}
 const initial=n=>esc(n.trim().charAt(0));
 function list(side){const S=SIDE[side],ps=ppl(side);const quiet=HOUSE[side]-ps.filter(p=>p.said.length).length;
@@ -835,7 +854,40 @@ $('#veil').addEventListener('click',e=>{if(e.target.id==='veil'||e.target.closes
   const w=e.target.closest('[data-p]');if(w){const[s,i]=w.dataset.p.split(':');return person(s,+i)}
   const b=e.target.closest('[data-list]');if(b)list(b.dataset.list)});
 
-addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#veil').classList.contains('on'))closeSheet()});
+
+/* เสียงนำทางสอนใช้งาน (เปิด/ปิดได้ จำค่าไว้) */
+const GUIDE={on:(()=>{try{return localStorage.getItem('guide')==='1'}catch(e){return false}})(),said:new Set()};
+const GTXT={
+ home:['สวัสดีจ้า','ที่นี่คือ ดูสภา','เราสรุปว่า ในสภาเขาคุยอะไรกัน แบบฟังง่ายๆ','ลองแตะที่รูปตึกรัฐสภา ด้านล่างดูนะ'],
+ session:['เข้ามาในห้องประชุมแล้ว','ข้างบน มีวันประชุมให้เลือก','อยากรู้ว่าวันนั้นคุยเรื่องอะไร กดปุ่ม สรุปเทปนี้ ได้เลย','หรือจะแตะที่ผังที่นั่ง ดูว่าใครพูดอะไร ก็ได้นะ'],
+ sum:['นี่คือสรุปของวันนี้','ขี้เกียจอ่าน กดปุ่ม อ่านให้ฟัง ข้างบนได้เลย','ถ้าอยากเห็นคลิปจริง แตะที่ตัวเลขเวลา','คลิปจะเปิดตรงช่วงนั้นพอดี'],
+ list:['นี่คือรายชื่อคนในฝ่ายนี้','อยากรู้ว่าใครพูดอะไร แตะที่ชื่อได้เลย'],
+ person:['นี่คือเรื่องที่คนนี้พูดในสภา','แตะตัวเลขเวลา เพื่อดูตอนที่เขาพูดจริงๆ','หรือกด อ่านให้ฟัง ก็ได้'],
+ search:['อยากรู้เรื่องไหน พิมพ์ลงไปเลย','เช่น ที่ดิน หรือ ค่าแรง','เดี๋ยวจะบอกว่าใครพูดเรื่องนั้นบ้าง'],
+ gl:['ศัพท์สภาบางคำฟังยาก','ตรงนี้อธิบายไว้แบบง่ายๆ','กด อ่านให้ฟัง ถ้าอยากฟังทั้งหมด']};
+function guideSay(k,force){if(!TTS.ok||!GUIDE.on||!GTXT[k])return;if(!force&&GUIDE.said.has(k))return;GUIDE.said.add(k);
+  if(TTS.on)return;speechSynthesis.cancel();TTS.voice=TTS.voice||ttsVoice();
+  for(const line of GTXT[k]){const u=new SpeechSynthesisUtterance(line);u.lang='th-TH';if(TTS.voice)u.voice=TTS.voice;u.rate=Math.min(TTS.rate,1.25)*1.02;u.pitch=1.08;speechSynthesis.speak(u)}}
+function guideHere(){return $('#veil').classList.contains('on')?sheetKind($('#sheet')):(location.hash==='#session'?'session':'home')}
+function sheetKind(s){if(s.querySelector('.sum'))return 'sum';if(s.querySelector('#q'))return 'search';if(s.querySelector('dl.gl'))return 'gl';if(s.querySelector('.phead')&&s.querySelector('.said,[data-prof],.vote'))return 'person';if(s.querySelector('button.who[data-p]'))return 'list';return ''}
+function guideSheet(s){guideSay(sheetKind(s))}
+function guideUi(){for(const id of ['#guideStart','#guideBtn']){const b=$(id);if(!b)continue;b.setAttribute('aria-pressed',GUIDE.on);b.hidden=!TTS.ok}
+  $('#guideStart').textContent=GUIDE.on?'🔊 เสียงนำทางเปิดอยู่ (แตะเพื่อปิด)':'🔊 แตะเพื่อฟังวิธีใช้';$('#guideBtn').textContent=GUIDE.on?'🔊 เสียงนำทาง: เปิด':'🔇 เสียงนำทาง: ปิด'}
+function guideToggle(){GUIDE.on=!GUIDE.on;try{localStorage.setItem('guide',GUIDE.on?'1':'0')}catch(e){}guideUi();
+  if(GUIDE.on){GUIDE.said.clear();guideSay(guideHere(),true)}else if(TTS.ok&&!TTS.on)speechSynthesis.cancel()}
+$('#guideStart').addEventListener('click',guideToggle);$('#guideBtn').addEventListener('click',guideToggle);
+addEventListener('hashchange',()=>guideSay(guideHere()));guideUi();
+addEventListener('pointerdown',()=>setTimeout(()=>guideSay(guideHere()),400),{once:true});
+/* เปิดคลิปช่วงนั้นในหน้าเว็บ (เว็บที่ฝังวิดีโอได้ เช่น GitHub Pages) ถ้าฝังไม่ได้จะเปิดใน YouTube ตามเดิม */
+const CAN_EMBED=/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)||location.protocol==='file:';
+function vpOpen(vid,t0,href){ttsStop();if(TTS.ok)speechSynthesis.cancel();
+  $('#vpF').innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}?start=${t0|0}&autoplay=1&rel=0&playsinline=1" title="คลิปการประชุมสภา" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  $('#vpT').textContent='คลิปช่วง '+clock(t0|0);$('#vpA').href=href;$('#vp').hidden=false;$('#vpX').focus()}
+function vpClose(){$('#vp').hidden=true;$('#vpF').innerHTML=''}
+$('#vpX').addEventListener('click',vpClose);
+document.addEventListener('click',e=>{if(!CAN_EMBED)return;const a=e.target.closest('a[href*="youtube.com/watch"]');if(!a||a.closest('#vp'))return;
+  let u;try{u=new URL(a.href)}catch(x){return}const v=u.searchParams.get('v');if(!v)return;e.preventDefault();vpOpen(v,parseInt(u.searchParams.get('t')||'0',10),a.href)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#vp').hidden){vpClose();return}if(e.key==='Escape'&&$('#veil').classList.contains('on'))closeSheet()});
 render();route();
 }
 </script>
