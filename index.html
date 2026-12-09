@@ -158,6 +158,20 @@ a{color:inherit;text-decoration-color:var(--gold);text-decoration-thickness:2px;
 .vp .fr{position:relative;aspect-ratio:16/9}
 .vp iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 @media (max-width:700px){.vp{left:8px;right:8px;bottom:8px;width:auto}}
+.tools{flex-wrap:wrap}
+.ev{border:1px solid var(--line);padding:10px 12px;margin:8px 0;background:#fff}
+.ev p{margin:6px 0 0}
+.evb{display:inline-block;font-size:12px;padding:1px 8px;margin-right:6px;border:1px solid #141414;white-space:nowrap}
+.ev-found{background:#141414;color:#fff}.ev-case{background:#e6cf8a}.ev-nf{border-style:dashed}.ev-secret{background:#ececec}.ev-clip{background:#fff6d8}
+.qz button.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;min-height:52px;border:1.5px solid var(--ink);background:#fff;font-size:16px;box-shadow:2px 2px 0 var(--ink)}
+.qz button.opt.right{background:#141414;color:#fff}.qz button.opt.wrong{background:#f3dede}
+.qz .score{font-size:28px;font-weight:700}
+.vf label{display:block;margin:10px 0 4px;font-weight:600}
+.vf input,.vf select{width:100%;min-height:44px;font:inherit;border:1.5px solid var(--ink);padding:0 10px;background:#fff}
+.vf .chk{display:flex;gap:10px;align-items:flex-start;font-weight:400}.vf .chk input{width:22px;min-height:22px;margin-top:3px}
+.vbtn{display:block;width:100%;margin:8px 0;padding:14px;min-height:56px;font-size:18px;font-weight:700;border:2px solid var(--ink);background:#fff;box-shadow:3px 3px 0 var(--ink)}
+.vbtn[aria-pressed="true"]{background:var(--gold);color:#fff}
+.vres{display:grid;grid-template-columns:8em 1fr 3em;gap:6px;align-items:center;margin:4px 0}.vres i{display:block;height:14px;background:var(--gold)}
 .ai{font-size:13px;color:var(--mute);border-top:1px solid var(--line);margin-top:22px;padding-top:10px}
 .tools{display:flex;gap:8px}
 .tools button{background:#fff;border:1.5px solid var(--ink);padding:8px 14px;min-height:44px;font-size:15px;box-shadow:2px 2px 0 var(--ink)}
@@ -220,7 +234,7 @@ h4.ap{display:flex;align-items:center;gap:8px;margin:14px 0 4px}h4.ap i{width:12
   <header class="top">
     <button class="mark" id="home-link" aria-label="กลับหน้าแรก"><b>Do</b>สภา</button>
     <div class="tapes" id="tapes" role="group" aria-label="เลือกเทปย้อนหลัง"></div>
-    <div class="tools"><button id="findbtn">ค้นหาเรื่อง</button><button id="glossbtn">ศัพท์สภา</button><button id="guideBtn" aria-pressed="false">🔊 เสียงนำทาง</button></div>
+    <div class="tools"><button id="findbtn">ค้นหาเรื่อง</button><button id="glossbtn">ศัพท์สภา</button><button id="votebtn">🗳️ โหวต</button><button id="quizbtn">🎯 เกมทายหลักฐาน</button><button id="guideBtn" aria-pressed="false">🔊 เสียงนำทาง</button></div>
     <button class="sumbtn" id="sumbtn">สรุปเทปนี้</button>
   </header>
   <main class="grid">
@@ -313,7 +327,20 @@ const credit=n=>{const f=PH[n];return f?`<p class="credit">รูป: ${esc(f[1]
 
 /* เทป: เวลาในคลิปเป็นวินาที */
 const T=[
-{id:'ncm9a',vid:'V118DPNzuls',date:'9 ธ.ค. 2569',day:'วันพุธ',kind:'ถ่ายทอดสด',len:28883,done:true,
+{id:'ncm9a',vid:'V118DPNzuls',
+ ev:[
+  [554,'อิทธิพล','ผลตรวจเอกสารด้วย AI (ผ่าน 43,663 กองทุน ไม่ผ่าน 775) และมติคณะอนุกรรมการ SML วันที่ 8 ก.ค. 2569 ที่ให้ขนเล่มมาตรวจที่ส่วนกลาง','secret','เป็นรายงานการประชุมภายในของ สทบ. เราไม่พบว่าเผยแพร่ในที่สาธารณะ ข่าวไทยพีบีเอสรายงานตามที่ผู้อภิปรายพูด แต่ไม่ได้บอกว่าเอกสารมาจากไหน',[['ไทยพีบีเอส 9 ธ.ค. 2569','https://www.thaipbs.or.th/news/content/573962']]],
+  [4614,'อิทธิพล','คลิปรัฐมนตรีลงพื้นที่ช่วงเลือกตั้งซ่อม และภาพซองที่มีเงิน 500 บาทกับสำเนาบัตรประชาชน','clip','เราหาคลิปต้นฉบับนอกสภาไม่เจอ แต่ดูคลิปที่ฉายในสภาได้ตามเวลาด้านซ้าย ผู้อภิปรายบอกว่าจะส่งหลักฐานให้ กกต. ยังไม่พบคำชี้แจงจากรัฐมนตรีเรื่องนี้',[['ไทยรัฐ 9 ธ.ค. 2569','https://www.thairath.co.th/news/politic/2977193']]],
+  [6588,'รังสิมันต์','รายชื่อที่ กมธ. สภาคองเกรสสหรัฐฯ ส่งให้รัฐบาลสหรัฐฯ พิจารณาคว่ำบาตร มีชื่อคนไทยอยู่ร่วมกับ "เบน สมิธ" และยิม เลียก','found','พบข่าวว่าเมื่อ 15 ก.ย. 2569 ประธาน กมธ. 2 คณะของสภาผู้แทนฯ สหรัฐฯ ส่งรายชื่อ 28 รายถึง รมว.ต่างประเทศและ รมว.คลังสหรัฐฯ มีชื่อวรภัค ธันยาวงษ์ อดีต รมช.คลัง และยิม เลียก ส่วน "เบน สมิธ" คือชื่อเรียกของ Benjamin Mauerberger รายชื่อนี้เป็นคำขอให้พิจารณา ยังไม่ใช่คำสั่งคว่ำบาตร',[['Nation Thailand 15 ก.ย. 2569','https://www.nationthailand.com/news/general/40071119'],['วิกิพีเดีย: Benjamin Mauerberger','https://en.wikipedia.org/wiki/Benjamin_Mauerberger']]],
+  [6711,'รังสิมันต์','ตัวเลขว่าวรภัคได้รับคริปโต 2.99 ล้าน USDT เป็นผลตอบแทน','nf','เรายังไม่พบเอกสารสาธารณะที่ยืนยันหรือแย้งตัวเลขนี้',[]],
+  [7291,'รังสิมันต์','การซื้อคลังน้ำมันและท่าเรือที่เพชรบุรี 9,000 ล้านบาท ว่าแพงเกินจริงราว 3,900 ล้าน','case','ดีลนี้มีจริง บริษัท BCPG ซื้อราว 9,000 ล้านบาท และ DSI กำลังสอบว่ามูลค่าสูงเกินจริงหรือไม่ แต่ยังไม่มีข้อสรุป ตัวเลข 3,900 ล้านเรายังไม่พบแหล่งอื่น',[['โพสต์ทูเดย์','https://www.posttoday.com/business/748849']]],
+  [8281,'รังสิมันต์','คดีเว็บพนัน Shuffle ที่ DSI ทำอยู่','case','DSI รับเป็นคดีที่ 148/2569 และยังสอบอยู่ Bitkub แจ้ง กมธ. ว่าพบธุรกรรมกว่า 100 ล้านบาทของลูกค้า 49 ราย ช่วงค่ำ รมว.ยุติธรรมยืนยันว่า DSI ยังไม่ยุติคดี มีจุดที่ยังต่างกัน คือ DSI บอกว่าไม่พบการโฆษณาในไทย แต่ผู้อภิปรายเปิดคลิปรีวิวชวนเล่น',[['PPTV 23 ต.ค. 2569','https://www.pptvhd36.com/news/%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87/285754'],['THE STANDARD 9 ธ.ค. 2569','https://thestandard.co/ruddhapol-clashes-rome-no-confidence-debate/']]],
+  [9848,'รังสิมันต์','สำนวนเรื่องสินบน 40 ล้านบาทเพื่อดูแลเว็บพนัน','secret','สำนวนคดีไม่เปิดเผย ผู้อภิปรายบอกว่าข้อมูลมาจากเจ้าหน้าที่ DSI ที่ให้ข้อมูลต่อ กมธ. ส่วน รมว.ยุติธรรมชี้แจงว่า ป.ป.ช. ไม่รับคำร้องเรื่องนี้แล้ว',[['THE STANDARD 9 ธ.ค. 2569','https://thestandard.co/ruddhapol-clashes-rome-no-confidence-debate/']]],
+  [15865,'รัดเกล้า','คำพูดของรองนายกฯ ทรงศักดิ์ว่า "เอาอยู่" ช่วงน้ำท่วม','found','มีข่าวยืนยันว่าพูดจริง ต่อมาเมื่อ 26 ก.ย. 2569 ทรงศักดิ์อธิบายว่า "เอาอยู่" หมายถึงความพร้อมรับมือ ไม่ใช่ห้ามฝนตก และยอมรับว่าวันนั้นสถานการณ์ "เอาไม่อยู่"',[['PPTV 26 ก.ย. 2569','https://www.pptvhd36.com/news/%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87/284181']]],
+  [19593,'สาทิตย์','คดีภาษีที่ประเมินพร้อมเบี้ยปรับ 17,629 ล้านบาท','found','ตรงกับคดีภาษีขายหุ้นชินคอร์ปของทักษิณ ชินวัตร สรรพากรประเมินไว้ 17,629.59 ล้านบาทเมื่อปี 2560 ศาลฎีกายกฟ้องที่ทักษิณขอเพิกถอนการประเมิน (ฎีกาที่ 6890/2568) ปลายเดือน ก.ย. 2569 สรรพากรขอให้อัยการฟ้องล้มละลาย และยึดทรัพย์ได้ราว 209 ล้านบาท ข่าวที่เราอ่านไม่ได้พูดถึงการสืบทรัพย์ต่างประเทศ',[['ไทยพับลิก้า ต.ค. 2569','https://thaipublica.org/2026/10/thaksin-shinawatra-bankruptcy-lawsuit-tax-debt/']]],
+  [21607,'พิทักษ์เดช','เอกสารเรื่องการซื้อขายตำแหน่งข้าราชการ','secret','ผู้อภิปรายปิดชื่อในเอกสารเอง และไม่ได้บอกที่มา เราไม่พบเอกสารนี้ในที่สาธารณะ',[]],
+  [27162,'อภิสิทธิ์','คำพิพากษาหลายคดีที่บอกว่าที่ดินเขากระโดงเป็นของการรถไฟ','found','คำพิพากษามีจริง ได้แก่ ฎีกาที่ 842–876/2560, 8027/2561, ศาลอุทธรณ์ภาค 3 ที่ 1112/2563 และศาลปกครองกลางคดีแดงที่ 582/2566 แต่กรมที่ดินชี้แจงว่าคดีแพ่งผูกพันเฉพาะแปลงของคู่ความ จึงเพิกถอนทั้ง 5,083 ไร่ไม่ได้ ตรงนี้ยังเห็นต่างกันอยู่',[['ข่าวสด 25 ก.ค. 2569','https://www.khaosod.co.th/politics/news_10337116']]]],
+date:'9 ธ.ค. 2569',day:'วันพุธ',kind:'ถ่ายทอดสด',len:28883,done:true,
  topic:'อภิปรายไม่ไว้วางใจ วันที่ 3 (ช่วงแรก)',
  sess:'สภาฯ ชุดที่ 27 ปีที่ 1 ครั้งที่ 31 (เป็นพิเศษ) · ญัตติอภิปรายทั่วไปเพื่อลงมติไม่ไว้วางใจรัฐมนตรีเป็นรายบุคคล 18 คน · เริ่ม 08.00 น.',
  agenda:'https://pis.parliament.go.th/PARWeb/doc/meeting-agenda/MeetingAgendaDetailForQRCode?meetId=354465',
@@ -667,7 +694,7 @@ const ALIAS={};
   m.topics=[];m.pr=[];m.chairs=[];m.attNews=[];const ppl={gov:[],opp:[]};
   let att=null;const S={pts:[],issues:[],hl:[],news:[],watch:[]};
   parts.forEach((p,i)=>{if(!p.done){if(m.done)S.pts.push(`คลิปช่วงที่ ${i+1} (${((p.len||0)/3600).toFixed(1)} ชม.) ยังไม่ได้สรุป`);return}
-   if(p.topics)m.topics.push(...sh(p.topics,i));if(p.pr)m.pr.push(...sh(p.pr,i));
+   if(p.ev)(m.ev=m.ev||[]).push(...sh(p.ev,i));if(p.topics)m.topics.push(...sh(p.topics,i));if(p.pr)m.pr.push(...sh(p.pr,i));
    if(p.chairs)p.chairs.forEach(c=>m.chairs.push({...c,said:sh(c.said||[],i)}));
    if(p.attNews)p.attNews.forEach(a=>{if(!m.attNews.some(b=>b[0]===a[0]&&b[3]===a[3]))m.attNews.push(a)});
    if(p.att){const r=sh(p.att.reads||[],i);att=att?{...att,present:Math.max(att.present||0,p.att.present||0),reads:att.reads.concat(r)}:{...p.att,reads:r}}
@@ -794,7 +821,7 @@ function ttsSpeak(){if(!TTS.on)return;if(TTS.i>=TTS.q.length){ttsStop();return}
   const [el,t]=TTS.q[TTS.i],u=new SpeechSynthesisUtterance(t);u.lang='th-TH';if(TTS.voice)u.voice=TTS.voice;u.rate=TTS.rate;u.pitch=1.05;
   u.onend=()=>{if(!TTS.on||u._x)return;TTS.i++;ttsSpeak()};u.onerror=e=>{if(u._x||e.error==='interrupted'||e.error==='canceled')return;TTS.i++;ttsSpeak()};
   TTS.cur=u;ttsMark(el);speechSynthesis.speak(u)}
-function ttsStart(){if(!TTS.ok)return;speechSynthesis.cancel();TTS.q=ttsChunks();TTS.i=0;TTS.on=true;ttsUi();ttsSpeak()}
+function ttsStart(){if(!TTS.ok)return;if(gAudio){gAudio.pause();gAudio=null}speechSynthesis.cancel();TTS.q=ttsChunks();TTS.i=0;TTS.on=true;ttsUi();ttsSpeak()}
 function ttsStop(){if(!TTS.ok)return;TTS.on=false;if(TTS.cur)TTS.cur._x=true;speechSynthesis.cancel();ttsMark(null);ttsUi()}
 $('#sheet').addEventListener('click',e=>{if(e.target.closest('[data-tts]')){TTS.on?ttsStop():ttsStart()}});
 $('#sheet').addEventListener('change',e=>{const r=e.target.closest('[data-ttsrate]');if(!r)return;TTS.rate=+r.value;try{localStorage.setItem('ttsRate',TTS.rate)}catch(e){}
@@ -834,6 +861,7 @@ function summary(){
      <div class="two" style="margin-top:6px"><div style="border-color:var(--opp)"><b class="side-o" style="font-size:15px">${esc(L.a)}</b><p>${esc(x.ask)}</p></div><div style="border-color:var(--gov)"><b class="side-g" style="font-size:15px">${esc(L.b)}</b><p>${esc(x.ans)}</p></div></div>
      <div>${x.yes.map(y=>`<span class="pill">${esc(L.y)}: ${esc(y)}</span>`).join('')}${x.no.map(y=>`<span class="pill no">${esc(L.n)}: ${esc(y)}</span>`).join('')}</div>${x.fc?`<div class="fc"><b>ตรวจหลักฐาน</b>${x.fc.map(([k,txt,u])=>`<p><span class="fcb fc-${k}">${FC[k]}</span> ${esc(txt)}${u?` <a href="${esc(u)}" target="_blank" rel="noopener">ที่มา</a>`:''}</p>`).join('')}</div>`:''}</div>`).join('')}
    ${s.issues.some(x=>x.fc)?'<p class="note" style="margin:6px 0 0">ป้าย "ตรวจหลักฐาน" บอกว่าเราหาหลักฐานเจอแค่ไหน ไม่ได้ตัดสินว่าใครถูกหรือผิด</p>':''}
+   ${evSum()}
    ${prSum()}
    ${s.hl?`<h4>ไฮไลต์ของการประชุม</h4><ul class="said">${s.hl.map(h=>at(h[0],h[1])).join('')}</ul>`:''}
    <h4>ผลโหวต</h4>${s.voteNote?`<p style="margin:0">${esc(s.voteNote)}</p>`:v?'':'<p style="margin:0">ช่วงกระทู้ถามไม่มีการลงมติ</p>'}<div class="verdict">${esc(s.res)}</div>${voteSummary()}
@@ -962,6 +990,86 @@ $('#veil').addEventListener('click',e=>{if(e.target.id==='veil'||e.target.closes
   const b=e.target.closest('[data-list]');if(b)list(b.dataset.list)});
 
 
+
+/* ---- ตรวจหลักฐาน: บอกว่าเราหาหลักฐานที่ถูกยกขึ้นมาเจอแค่ไหน ไม่ได้ตัดสินว่าใครถูก ---- */
+const EVK={found:'หาเจอ มีเอกสารหรือข่าวยืนยัน',case:'เจอบางส่วน อยู่ระหว่างตรวจสอบ/คดี',nf:'ยังหาไม่เจอ',secret:'เอกสารภายใน หาในที่สาธารณะไม่เจอ',clip:'เป็นคลิป หาต้นฉบับนอกสภาไม่เจอ'};
+function evSum(){const E=tape.ev;if(!E||!E.length)return '';
+  return `<h4>ตรวจหลักฐานที่ถูกยกขึ้นมา</h4><p class="note" style="margin:0">เราลองค้นว่าหลักฐานที่ผู้อภิปรายบอกว่ามีอยู่ หาเจอในที่สาธารณะไหม <button class="back" data-quiz style="min-height:0;padding:0;text-decoration:underline">ลองเล่นเป็นเกมทายก่อน →</button></p>`+
+  E.map(e=>`<div class="ev"><b><a href="${yt(e[0])}" target="_blank" rel="noopener">▶ ${clk(tape,e[0])}</a> ${esc(e[1])}: ${esc(e[2])}</b><p><span class="evb ev-${e[3]}">${EVK[e[3]]}</span>${esc(e[4])}</p>${e[5].length?`<p class="small">${e[5].map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(' · ')}</p>`:''}</div>`).join('')+
+  '<p class="note" style="margin:6px 0 0">ป้ายบอกแค่ว่าเราหาหลักฐานเจอแค่ไหน ไม่ได้ตัดสินว่าใครพูดจริงหรือเท็จ หลักฐานที่หาไม่เจอไม่ได้แปลว่าไม่มีจริง</p>'}
+
+/* ---- เกมทายหลักฐาน ---- */
+const QOPT=[['found','หาเจอ มีเอกสารหรือข่าวยืนยัน'],['case','เจอบางส่วน ยังตรวจสอบหรือเป็นคดีอยู่'],['hidden','หาไม่เจอ เพราะเป็นคลิป เอกสารลับ หรือไม่มีที่มา']];
+const qAns=k=>k==='found'?'found':k==='case'?'case':'hidden';
+let QZ=null;
+function quiz(){const E=(tape.ev||[]).slice();
+  if(!E.length)return openSheet(`<h3 id="sheetTitle">เกมทายหลักฐาน</h3><p>เทป ${esc(tape.date)} ยังไม่มีข้อมูลตรวจหลักฐาน ลองเลือกเทปวันที่ 9 ธ.ค. 2569</p>`);
+  QZ={q:E.sort(()=>Math.random()-.5).slice(0,Math.min(6,E.length)),i:0,ok:0,done:false};quizStep()}
+function quizStep(){const z=QZ;if(z.i>=z.q.length){const msg=z.ok===z.q.length?'เก่งมาก ทายถูกหมด':z.ok>=z.q.length/2?'ดีเลย':'ลองใหม่ได้นะ';
+   return openSheet(`<div class="qz"><h3 id="sheetTitle">จบเกม</h3><p class="score">${z.ok} / ${z.q.length}</p><p>${msg}</p><p class="note">เกมนี้ไม่ได้ถามว่าใครพูดจริง แต่ถามว่าหลักฐานที่ถูกยกขึ้นมา คนทั่วไปหาเจอแค่ไหน</p><button class="vbtn" data-qagain>เล่นอีกรอบ</button><button class="vbtn" data-qsum>ดูผลตรวจหลักฐานทั้งหมด</button></div>`)}
+  const e=z.q[z.i];
+  openSheet(`<div class="qz"><p class="note" style="margin:0">ข้อ ${z.i+1} / ${z.q.length} · คะแนน ${z.ok}</p><h3 id="sheetTitle">หลักฐานนี้หาเจอในที่สาธารณะไหม</h3>
+   <p><b>${esc(e[1])}</b> ยกขึ้นมาว่า: ${esc(e[2])} <a href="${yt(e[0])}" target="_blank" rel="noopener">▶ ดูตอนที่พูด</a></p>
+   ${QOPT.map(([k,t])=>`<button class="opt" data-qa="${k}">${esc(t)}</button>`).join('')}<div id="qfb"></div></div>`)}
+function quizAnswer(k){const z=QZ,e=z.q[z.i],right=qAns(e[3]);if(z.answered)return;z.answered=true;const ok=k===right;if(ok)z.ok++;
+  document.querySelectorAll('[data-qa]').forEach(b=>{b.disabled=true;if(b.dataset.qa===right)b.classList.add('right');else if(b.dataset.qa===k)b.classList.add('wrong')});
+  $('#qfb').innerHTML=`<p style="margin-top:12px"><b>${ok?'ถูกต้อง':'ยังไม่ใช่'}</b> · <span class="evb ev-${e[3]}">${EVK[e[3]]}</span>${esc(e[4])}</p>${e[5].length?`<p class="small">${e[5].map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(' · ')}</p>`:''}<button class="vbtn" data-qnext>${z.i+1<z.q.length?'ข้อต่อไป →':'ดูคะแนน'}</button>`}
+$('#quizbtn').addEventListener('click',quiz);
+$('#sheet').addEventListener('click',e=>{const t=e.target;
+  if(t.closest('[data-quiz]'))return quiz();
+  const a=t.closest('[data-qa]');if(a)return quizAnswer(a.dataset.qa);
+  if(t.closest('[data-qnext]')){QZ.i++;QZ.answered=false;return quizStep()}
+  if(t.closest('[data-qagain]'))return quiz();
+  if(t.closest('[data-qsum]'))return summary()});
+
+/* ---- โหวตของประชาชน ----
+   เก็บผ่าน Google Form ของเจ้าของเว็บ (ตั้งค่าใน VOTE_CFG) ถ้ายังไม่ตั้งค่า จะบันทึกไว้ในเครื่องนี้อย่างเดียว */
+const VOTE_CFG={form:'',fields:{nick:'',prov:'',zone:'',age:'',tape:'',choice:'',consent:''},csv:''};
+const PROV='กรุงเทพมหานคร กระบี่ กาญจนบุรี กาฬสินธุ์ กำแพงเพชร ขอนแก่น จันทบุรี ฉะเชิงเทรา ชลบุรี ชัยนาท ชัยภูมิ ชุมพร เชียงราย เชียงใหม่ ตรัง ตราด ตาก นครนายก นครปฐม นครพนม นครราชสีมา นครศรีธรรมราช นครสวรรค์ นนทบุรี นราธิวาส น่าน บึงกาฬ บุรีรัมย์ ปทุมธานี ประจวบคีรีขันธ์ ปราจีนบุรี ปัตตานี พระนครศรีอยุธยา พะเยา พังงา พัทลุง พิจิตร พิษณุโลก เพชรบุรี เพชรบูรณ์ แพร่ ภูเก็ต มหาสารคาม มุกดาหาร แม่ฮ่องสอน ยโสธร ยะลา ร้อยเอ็ด ระนอง ระยอง ราชบุรี ลพบุรี ลำปาง ลำพูน เลย ศรีสะเกษ สกลนคร สงขลา สตูล สมุทรปราการ สมุทรสงคราม สมุทรสาคร สระแก้ว สระบุรี สิงห์บุรี สุโขทัย สุพรรณบุรี สุราษฎร์ธานี สุรินทร์ หนองคาย หนองบัวลำภู อ่างทอง อำนาจเจริญ อุดรธานี อุตรดิตถ์ อุทัยธานี อุบลราชธานี'.split(' ');
+const AGES=['ต่ำกว่า 18 ปี','18–24 ปี','25–34 ปี','35–44 ปี','45–59 ปี','60 ปีขึ้นไป'];
+const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function voteKind(t){return /ไม่ไว้วางใจ|เลือกนายก/.test(t.topic||'')?'side':'policy'}
+function voteOpts(t){return voteKind(t)==='side'?['ฝ่ายรัฐบาล','ฝ่ายค้าน','ยังไม่แน่ใจ']:['เห็นด้วย','ไม่เห็นด้วย','ยังไม่แน่ใจ']}
+function voteQ(t){return voteKind(t)==='side'?`ฟังการประชุมวันที่ ${t.date} แล้ว คุณเห็นด้วยกับฝ่ายไหนมากกว่า`:`คุณเห็นด้วยกับเรื่องที่สภาคุยกันวันที่ ${t.date} ไหม: ${t.topic}`}
+function vote(edit){const me=ls.get('dsVoter');
+  if(!me||edit)return openSheet(`<div class="vf"><h3 id="sheetTitle">ก่อนโหวต ขอรู้จักกันหน่อย</h3>
+   <p class="note" style="margin:0">ใช้ดูภาพรวมว่าคนจังหวัดไหน ช่วงอายุไหน คิดอย่างไร เราไม่ขอชื่อจริง และไม่แสดงข้อมูลรายคน</p>
+   <label for="vNick">ชื่อเล่น (ไม่ใส่ก็ได้)</label><input id="vNick" maxlength="30" value="${esc(me?.nick||'')}">
+   <label for="vProv">จังหวัด</label><select id="vProv"><option value="">เลือกจังหวัด</option>${PROV.map(p=>`<option${me?.prov===p?' selected':''}>${p}</option>`).join('')}</select>
+   <label for="vZone">เขตเลือกตั้ง (ถ้ารู้)</label><select id="vZone"><option value="">ไม่ทราบ</option>${Array.from({length:33},(_,i)=>`<option${me?.zone==i+1?' selected':''}>${i+1}</option>`).join('')}</select>
+   <label for="vAge">ช่วงอายุ</label><select id="vAge"><option value="">เลือกช่วงอายุ</option>${AGES.map(a=>`<option${me?.age===a?' selected':''}>${a}</option>`).join('')}</select>
+   <label class="chk"><input type="checkbox" id="vOk"${me?' checked':''}> <span>ฉันยินยอมให้ Doสภา เก็บจังหวัด เขต ช่วงอายุ และคำตอบโหวตของฉัน เพื่อแสดงเป็นผลรวมเท่านั้น (ความเห็นทางการเมืองเป็นข้อมูลอ่อนไหว ถอนความยินยอมได้โดยแจ้งเจ้าของเว็บ)</span></label>
+   <p id="vErr" class="note" style="color:#b00020"></p><button class="vbtn" data-vsave>ไปโหวต →</button></div>`);
+  const t=tape,key='dsVote:'+t.date,mine=ls.get(key);
+  openSheet(`<div class="vf"><h3 id="sheetTitle">โหวตของประชาชน</h3><p style="margin:0 0 6px">${esc(voteQ(t))}</p>
+   ${voteOpts(t).map(o=>`<button class="vbtn" data-vote="${esc(o)}" aria-pressed="${mine?.choice===o}">${esc(o)}</button>`).join('')}
+   ${voteKind(t)==='side'?`<label for="vParty">ถ้าเลือกตั้งวันนี้ อยากเลือกพรรคไหน (ไม่ตอบก็ได้)</label><select id="vParty"><option value="">ไม่ตอบ</option>${PARTIES.filter(p=>p.s!=='vac'&&!/พรรคเล็ก/.test(p.n)).map(p=>`<option${mine?.party===p.n?' selected':''}>${p.n}</option>`).join('')}<option${mine?.party==='พรรคอื่น'?' selected':''}>พรรคอื่น</option></select>`:''}
+   <div id="vMsg">${mine?`<p>คุณโหวตเทปนี้ไว้แล้วว่า <b>${esc(mine.choice)}</b>${mine.party?' · '+esc(mine.party):''} กดใหม่เพื่อเปลี่ยนได้</p>`:''}</div><div id="vRes"></div>
+   <p class="small">${esc(me.prov)}${me.zone?' เขต '+esc(me.zone):''} · ${esc(me.age)} <button class="back" data-vedit style="min-height:0;padding:0;text-decoration:underline">แก้ข้อมูล</button></p>
+   <p class="ai">ผลโหวตนี้มาจากคนที่เข้าเว็บเอง ไม่ใช่โพลที่สุ่มตัวอย่าง จึงไม่ได้สะท้อนความเห็นของคนทั้งประเทศ</p></div>`);
+  voteResults()}
+function voteSave(){const v={nick:$('#vNick').value.trim(),prov:$('#vProv').value,zone:$('#vZone').value,age:$('#vAge').value};
+  if(!v.prov||!v.age)return $('#vErr').textContent='กรุณาเลือกจังหวัดและช่วงอายุ';
+  if(!$('#vOk').checked)return $('#vErr').textContent='กรุณาติ๊กยินยอมก่อนโหวต';
+  ls.set('dsVoter',v);vote()}
+function voteCast(choice){const me=ls.get('dsVoter'),t=tape,party=$('#vParty')?.value||'';const rec={choice,party,at:Date.now()};ls.set('dsVote:'+t.date,rec);
+  document.querySelectorAll('[data-vote]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vote===choice));
+  let sent=false;
+  if(VOTE_CFG.form){const F=VOTE_CFG.fields,fd=new URLSearchParams();const put=(k,v)=>{if(F[k])fd.append(F[k],v)};
+    put('nick',me.nick);put('prov',me.prov);put('zone',me.zone);put('age',me.age);put('tape',t.date);put('choice',choice+(party?' · '+party:''));put('consent','ยินยอม');
+    fetch(VOTE_CFG.form,{method:'POST',mode:'no-cors',body:fd}).catch(()=>{});sent=true}
+  $('#vMsg').innerHTML=`<p>บันทึกแล้วว่า <b>${esc(choice)}</b>${party?' · '+esc(party):''}${sent?' ส่งเข้าระบบผลรวมแล้ว':' (ระบบเก็บผลรวมของทุกคนยังไม่เปิด ตอนนี้บันทึกไว้ในเครื่องนี้)'}</p>`;
+  setTimeout(voteResults,1500)}
+async function voteResults(){const box=$('#vRes');if(!box||!VOTE_CFG.csv)return;
+  try{const r=await fetch(VOTE_CFG.csv,{cache:'no-store'});const rows=(await r.text()).trim().split('\n').slice(1).map(l=>l.split(',').map(x=>x.replace(/^"|"$/g,'')));
+   const mine=rows.filter(x=>x[0]===tape.date),cnt={};mine.forEach(([_,c,n])=>{const k=c.split(' · ')[0];cnt[k]=(cnt[k]||0)+(+n||0)});
+   const tot=Object.values(cnt).reduce((a,b)=>a+b,0);if(!tot)return box.innerHTML='<p class="note">ยังไม่มีคนโหวตเทปนี้</p>';
+   box.innerHTML=`<h4>ผลรวมตอนนี้ (${tot} คน)</h4>`+voteOpts(tape).map(o=>{const n=cnt[o]||0;return `<div class="vres"><span>${esc(o)}</span><i style="width:${(n/tot*100).toFixed(0)}%"></i><b>${(n/tot*100).toFixed(0)}%</b></div>`}).join('')}catch(e){}}
+$('#votebtn').addEventListener('click',()=>vote());
+$('#sheet').addEventListener('click',e=>{const t=e.target;
+  if(t.closest('[data-vsave]'))return voteSave();
+  if(t.closest('[data-vedit]'))return vote(true);
+  const b=t.closest('[data-vote]');if(b)voteCast(b.dataset.vote)});
 /* เสียงนำทางสอนใช้งาน (เปิด/ปิดได้ จำค่าไว้) */
 const GUIDE={on:(()=>{try{return localStorage.getItem('guide')==='1'}catch(e){return false}})(),said:new Set()};
 const GTXT={
@@ -971,12 +1079,20 @@ const GTXT={
  list:['นี่คือรายชื่อคนในฝ่ายนี้','อยากรู้ว่าใครพูดอะไร แตะที่ชื่อได้เลย'],
  person:['นี่คือเรื่องที่คนนี้พูดในสภา','แตะตัวเลขเวลา เพื่อดูตอนที่เขาพูดจริงๆ','หรือกด อ่านให้ฟัง ก็ได้'],
  search:['อยากรู้เรื่องไหน พิมพ์ลงไปเลย','เช่น ที่ดิน หรือ ค่าแรง','เดี๋ยวจะบอกว่าใครพูดเรื่องนั้นบ้าง'],
+ quiz:['มาเล่นเกมกัน','ทายดูว่า หลักฐานที่ถูกยกขึ้นมาในสภา คนทั่วไปหาเจอไหม','เลือกคำตอบได้เลย'],
+ vote:['อยากบอกว่าคุณคิดยังไง ก็โหวตได้ที่นี่','กดเลือกฝ่าย หรือเลือกว่าเห็นด้วยไหมได้เลย'],
  gl:['ศัพท์สภาบางคำฟังยาก','ตรงนี้อธิบายไว้แบบง่ายๆ','กด อ่านให้ฟัง ถ้าอยากฟังทั้งหมด']};
-function guideSay(k,force){if(!TTS.ok||!GUIDE.on||!GTXT[k])return;if(!force&&GUIDE.said.has(k))return;GUIDE.said.add(k);
+/* ไฟล์เสียงนำทางที่อัดไว้ล่วงหน้า (เช่นจาก OmniVoice) วางไว้ในโฟลเดอร์ a/ แล้วใส่ชื่อหน้าลงในรายการนี้ ถ้าไม่มีไฟล์ จะใช้เสียงของเครื่องแทน */
+const GUIDE_AUDIO=[];let gAudio=null;
+function guideSay(k,force){if(!GUIDE.on||!GTXT[k])return;if(!force&&GUIDE.said.has(k))return;GUIDE.said.add(k);
+  if(gAudio){gAudio.pause();gAudio=null}
+  if(GUIDE_AUDIO.includes(k)&&!TTS.on){if(TTS.ok)speechSynthesis.cancel();gAudio=new Audio('a/guide-'+k+'.mp3');gAudio.play().catch(()=>{gAudio=null;guideTTS(k)});return}
+  guideTTS(k)}
+function guideTTS(k){if(!TTS.ok)return;
   if(TTS.on)return;speechSynthesis.cancel();TTS.voice=TTS.voice||ttsVoice();
   for(const line of GTXT[k]){const u=new SpeechSynthesisUtterance(line);u.lang='th-TH';if(TTS.voice)u.voice=TTS.voice;u.rate=Math.min(TTS.rate,1.25)*1.02;u.pitch=1.08;speechSynthesis.speak(u)}}
 function guideHere(){return $('#veil').classList.contains('on')?sheetKind($('#sheet')):(location.hash==='#session'?'session':'home')}
-function sheetKind(s){if(s.querySelector('.sum'))return 'sum';if(s.querySelector('#q'))return 'search';if(s.querySelector('dl.gl'))return 'gl';if(s.querySelector('.phead')&&s.querySelector('.said,[data-prof],.vote'))return 'person';if(s.querySelector('button.who[data-p]'))return 'list';return ''}
+function sheetKind(s){if(s.querySelector('.qz'))return 'quiz';if(s.querySelector('.vf'))return 'vote';if(s.querySelector('.sum'))return 'sum';if(s.querySelector('#q'))return 'search';if(s.querySelector('dl.gl'))return 'gl';if(s.querySelector('.phead')&&s.querySelector('.said,[data-prof],.vote'))return 'person';if(s.querySelector('button.who[data-p]'))return 'list';return ''}
 function guideSheet(s){guideSay(sheetKind(s))}
 function guideUi(){for(const id of ['#guideStart','#guideBtn']){const b=$(id);if(!b)continue;b.setAttribute('aria-pressed',GUIDE.on);b.hidden=!TTS.ok}
   $('#guideStart').textContent=GUIDE.on?'🔊 เสียงนำทางเปิดอยู่ (แตะเพื่อปิด)':'🔊 แตะเพื่อฟังวิธีใช้';$('#guideBtn').textContent=GUIDE.on?'🔊 เสียงนำทาง: เปิด':'🔇 เสียงนำทาง: ปิด'}
@@ -987,7 +1103,7 @@ addEventListener('hashchange',()=>guideSay(guideHere()));guideUi();
 addEventListener('pointerdown',()=>setTimeout(()=>guideSay(guideHere()),400),{once:true});
 /* เปิดคลิปช่วงนั้นในหน้าเว็บ (เว็บที่ฝังวิดีโอได้ เช่น GitHub Pages) ถ้าฝังไม่ได้จะเปิดใน YouTube ตามเดิม */
 const CAN_EMBED=/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)||location.protocol==='file:';
-function vpOpen(vid,t0,href){ttsStop();if(TTS.ok)speechSynthesis.cancel();
+function vpOpen(vid,t0,href){ttsStop();if(gAudio){gAudio.pause();gAudio=null}if(TTS.ok)speechSynthesis.cancel();
   $('#vpF').innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}?start=${t0|0}&autoplay=1&rel=0&playsinline=1" title="คลิปการประชุมสภา" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
   $('#vpT').textContent='คลิปช่วง '+clock(t0|0);$('#vpA').href=href;$('#vp').hidden=false;$('#vpX').focus()}
 function vpClose(){$('#vp').hidden=true;$('#vpF').innerHTML=''}
