@@ -804,13 +804,16 @@ function render(){
 let lastFocus=null;
 /* อ่านให้ฟัง: ใช้เสียงสังเคราะห์ของเบราว์เซอร์ (Web Speech API) ไม่ส่งข้อมูลไปที่ไหน */
 const TTS={ok:'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window,rate:(()=>{try{return +(localStorage.getItem('ttsRate')||1)}catch(e){return 1}})(),q:[],i:0,on:false,voice:null};
+/* champ ขอเสียงผู้หญิง: ให้คะแนนเสียงผู้หญิงสูงสุด ถ้าเครื่องมีแต่เสียงผู้ชายจะยกโทนเสียงขึ้น */
+const TH_F=/premwadee|achara|kanya|narisa|female|ผู้หญิง|google/i,TH_M=/niwat|pattara|\bmale\b|ผู้ชาย/i;
+const ttsPitch=b=>TTS.voice&&TH_M.test(TTS.voice.name)?b+0.25:b;
 function ttsVoice(){if(!TTS.ok)return null;const th=speechSynthesis.getVoices().filter(x=>/^th/i.test(x.lang)||/thai|ไทย/i.test(x.name));if(!th.length)return null;
   /* ให้คะแนนเสียงที่ฟังเป็นธรรมชาติก่อน: Natural/Neural/Enhanced/Premium (Edge, Apple), แล้ว Google, แล้วเสียงในเครื่อง */
-  const sc=x=>(/natural|neural|online/i.test(x.name)?50:0)+(/premium/i.test(x.name)?45:0)+(/enhanced|ปรับปรุง/i.test(x.name)?40:0)+(/google/i.test(x.name)?30:0)+(/premwadee|niwat|kanya|narisa/i.test(x.name)?10:0)+(x.localService?0:5);
+  const sc=x=>(/natural|neural|online/i.test(x.name)?50:0)+(/premium/i.test(x.name)?45:0)+(/enhanced|ปรับปรุง/i.test(x.name)?40:0)+(/google/i.test(x.name)?30:0)+(TH_F.test(x.name)?100:0)-(TH_M.test(x.name)?100:0)+(x.localService?0:5);
   return th.sort((a,b)=>sc(b)-sc(a))[0]}
 if(TTS.ok){TTS.voice=ttsVoice();speechSynthesis.onvoiceschanged=()=>{TTS.voice=ttsVoice()}}
 function ttsBar(){if(!TTS.ok)return '';const r=[0.75,1,1.25,1.5];
-  return `<div class="tts" role="group" aria-label="อ่านให้ฟัง"><button type="button" data-tts aria-pressed="false">🔊 อ่านให้ฟัง</button><label>ความเร็ว <select data-ttsrate aria-label="ความเร็วเสียงอ่าน">${r.map(x=>`<option value="${x}"${x===TTS.rate?' selected':''}>${x}x</option>`).join('')}</select></label><small>เสียงสังเคราะห์จากเครื่องของคุณ อ่านตามข้อความในหน้านี้${TTS.voice?'':' · ถ้าไม่มีเสียง ให้ติดตั้งเสียงภาษาไทยในการตั้งค่าเครื่อง'}</small></div>`}
+  return `<div class="tts" role="group" aria-label="อ่านให้ฟัง"><button type="button" data-tts aria-pressed="false">🔊 อ่านให้ฟัง</button><label>ความเร็ว <select data-ttsrate aria-label="ความเร็วเสียงอ่าน">${r.map(x=>`<option value="${x}"${x===TTS.rate?' selected':''}>${x}x</option>`).join('')}</select></label><small>เสียงสังเคราะห์จากเครื่องของคุณ อ่านตามข้อความในหน้านี้${TTS.voice?(TH_M.test(TTS.voice.name)?' · เครื่องนี้มีแต่เสียงไทยผู้ชาย ถ้าอยากได้เสียงผู้หญิง ให้ติดตั้งเสียง Kanya/Narisa (iPhone, Mac) หรือใช้ Chrome/Edge':''):' · ถ้าไม่มีเสียง ให้ติดตั้งเสียงภาษาไทยในการตั้งค่าเครื่อง'}</small></div>`}
 const SAY_FIX=[[/สส\./g,'ส.ส. '],[/สว\./g,'ส.ว. '],[/รมช\./g,'รัฐมนตรีช่วย '],[/รมว\./g,'รัฐมนตรีว่าการ '],[/ครม\./g,'ครม '],[/พ\.ร\.บ\./g,'พระราชบัญญัติ '],[/กกต\./g,'กกต '],[/นายกฯ/g,'นายก'],[/ฯลฯ/g,'และอื่นๆ'],[/(\d)\s*ชม\./g,'$1 ชั่วโมง'],[/ม\.ค\./g,'มกราคม'],[/ก\.พ\./g,'กุมภาพันธ์'],[/มี\.ค\./g,'มีนาคม'],[/เม\.ย\./g,'เมษายน'],[/พ\.ค\./g,'พฤษภาคม'],[/มิ\.ย\./g,'มิถุนายน'],[/ก\.ค\./g,'กรกฎาคม'],[/ส\.ค\./g,'สิงหาคม'],[/ก\.ย\./g,'กันยายน'],[/ต\.ค\./g,'ตุลาคม'],[/พ\.ย\./g,'พฤศจิกายน'],[/ธ\.ค\./g,'ธันวาคม'],[/\b(\d{1,2}):(\d{2})(:\d{2})?\b/g,''],[/https?:\/\/\S+/g,''],[/[()"“”'‘’\[\]{}]/g,' '],[/[·•|→←▶×/–—]/g,' , ']];
 /* แปลงตัวเลขเป็นคำอ่านภาษาไทย เช่น 20,000 ล้าน → สองหมื่นล้าน */
 const TH_D=['ศูนย์','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'],TH_P=['','สิบ','ร้อย','พัน','หมื่น','แสน'];
@@ -835,7 +838,7 @@ function ttsChunks(){const s=$('#sheet'),out=[];
 function ttsMark(el){document.querySelectorAll('.reading').forEach(x=>x.classList.remove('reading'));if(el){el.classList.add('reading');el.scrollIntoView?.({block:'nearest',behavior:'smooth'})}}
 function ttsUi(){const b=document.querySelector('[data-tts]');if(b){b.setAttribute('aria-pressed',TTS.on);b.textContent=TTS.on?'■ หยุดอ่าน':'🔊 อ่านให้ฟัง'}}
 function ttsSpeak(){if(!TTS.on)return;if(TTS.i>=TTS.q.length){ttsStop();return}
-  const [el,t]=TTS.q[TTS.i],u=new SpeechSynthesisUtterance(t);u.lang='th-TH';if(TTS.voice)u.voice=TTS.voice;u.rate=TTS.rate;u.pitch=1.05;
+  const [el,t]=TTS.q[TTS.i],u=new SpeechSynthesisUtterance(t);u.lang='th-TH';if(TTS.voice)u.voice=TTS.voice;u.rate=TTS.rate;u.pitch=ttsPitch(1.05);
   u.onend=()=>{if(!TTS.on||u._x)return;TTS.i++;ttsSpeak()};u.onerror=e=>{if(u._x||e.error==='interrupted'||e.error==='canceled')return;TTS.i++;ttsSpeak()};
   TTS.cur=u;ttsMark(el);speechSynthesis.speak(u)}
 function ttsStart(){if(!TTS.ok)return;if(gAudio){gAudio.pause();gAudio=null}speechSynthesis.cancel();TTS.q=ttsChunks();TTS.i=0;TTS.on=true;ttsUi();ttsSpeak()}
@@ -1115,7 +1118,7 @@ function guideSay(k,force){if(!GUIDE.on||!GTXT[k])return;if(!force&&GUIDE.said.h
   guideTTS(k)}
 function guideTTS(k){if(!TTS.ok)return;
   if(TTS.on)return;speechSynthesis.cancel();TTS.voice=TTS.voice||ttsVoice();
-  for(const line of GTXT[k]){const u=new SpeechSynthesisUtterance(sayable(line));u.lang='th-TH';if(TTS.voice)u.voice=TTS.voice;u.rate=Math.min(TTS.rate,1.25)*1.02;u.pitch=1.08;speechSynthesis.speak(u)}}
+  for(const line of GTXT[k]){const u=new SpeechSynthesisUtterance(sayable(line));u.lang='th-TH';if(TTS.voice)u.voice=TTS.voice;u.rate=Math.min(TTS.rate,1.25)*1.02;u.pitch=ttsPitch(1.08);speechSynthesis.speak(u)}}
 function guideHere(){return $('#veil').classList.contains('on')?sheetKind($('#sheet')):(location.hash==='#session'?'session':'home')}
 function sheetKind(s){if(s.querySelector('.qz'))return 'quiz';if(s.querySelector('.vf'))return 'vote';if(s.querySelector('.sum'))return 'sum';if(s.querySelector('#q'))return 'search';if(s.querySelector('dl.gl'))return 'gl';if(s.querySelector('.phead')&&s.querySelector('.said,[data-prof],.vote'))return 'person';if(s.querySelector('button.who[data-p]'))return 'list';return ''}
 function guideSheet(s){guideSay(sheetKind(s))}
