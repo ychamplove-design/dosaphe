@@ -329,7 +329,7 @@ const credit=n=>{const f=PH[n];return f?`<p class="credit">รูป: ${esc(f[1]
 
 /* เทป: เวลาในคลิปเป็นวินาที */
 const T=[
-{id:'ncm9a',vid:'V118DPNzuls',
+{id:'ncm9a',vid:'V118DPNzuls',att:{"present": 495, "reads": [[1500, 493], [28700, 495]], "src": "ป้ายบนจอในคลิป (คลิปช่วงที่ 2 ตอนจบก็ยังเป็น 495)"},
  ev:[
   [554,'อิทธิพล','ผลตรวจเอกสารด้วย AI (ผ่าน 43,663 กองทุน ไม่ผ่าน 775) และมติคณะอนุกรรมการ SML วันที่ 8 ก.ค. 2569 ที่ให้ขนเล่มมาตรวจที่ส่วนกลาง','secret','เป็นรายงานการประชุมภายในของ สทบ. เราไม่พบว่าเผยแพร่ในที่สาธารณะ ข่าวไทยพีบีเอสรายงานตามที่ผู้อภิปรายพูด แต่ไม่ได้บอกว่าเอกสารมาจากไหน',[['ไทยพีบีเอส 9 ธ.ค. 2569','https://www.thaipbs.or.th/news/content/573962']]],
   [4614,'อิทธิพล','คลิปรัฐมนตรีลงพื้นที่ช่วงเลือกตั้งซ่อม และภาพซองที่มีเงิน 500 บาทกับสำเนาบัตรประชาชน','clip','เราหาคลิปต้นฉบับนอกสภาไม่เจอ แต่ดูคลิปที่ฉายในสภาได้ตามเวลาด้านซ้าย ผู้อภิปรายบอกว่าจะส่งหลักฐานให้ กกต. ยังไม่พบคำชี้แจงจากรัฐมนตรีเรื่องนี้',[['ไทยรัฐ 9 ธ.ค. 2569','https://www.thairath.co.th/news/politic/2977193']]],
@@ -812,7 +812,18 @@ if(TTS.ok){TTS.voice=ttsVoice();speechSynthesis.onvoiceschanged=()=>{TTS.voice=t
 function ttsBar(){if(!TTS.ok)return '';const r=[0.75,1,1.25,1.5];
   return `<div class="tts" role="group" aria-label="อ่านให้ฟัง"><button type="button" data-tts aria-pressed="false">🔊 อ่านให้ฟัง</button><label>ความเร็ว <select data-ttsrate aria-label="ความเร็วเสียงอ่าน">${r.map(x=>`<option value="${x}"${x===TTS.rate?' selected':''}>${x}x</option>`).join('')}</select></label><small>เสียงสังเคราะห์จากเครื่องของคุณ อ่านตามข้อความในหน้านี้${TTS.voice?'':' · ถ้าไม่มีเสียง ให้ติดตั้งเสียงภาษาไทยในการตั้งค่าเครื่อง'}</small></div>`}
 const SAY_FIX=[[/สส\./g,'ส.ส. '],[/สว\./g,'ส.ว. '],[/รมช\./g,'รัฐมนตรีช่วย '],[/รมว\./g,'รัฐมนตรีว่าการ '],[/ครม\./g,'ครม '],[/พ\.ร\.บ\./g,'พระราชบัญญัติ '],[/กกต\./g,'กกต '],[/นายกฯ/g,'นายก'],[/ฯลฯ/g,'และอื่นๆ'],[/(\d)\s*ชม\./g,'$1 ชั่วโมง'],[/ม\.ค\./g,'มกราคม'],[/ก\.พ\./g,'กุมภาพันธ์'],[/มี\.ค\./g,'มีนาคม'],[/เม\.ย\./g,'เมษายน'],[/พ\.ค\./g,'พฤษภาคม'],[/มิ\.ย\./g,'มิถุนายน'],[/ก\.ค\./g,'กรกฎาคม'],[/ส\.ค\./g,'สิงหาคม'],[/ก\.ย\./g,'กันยายน'],[/ต\.ค\./g,'ตุลาคม'],[/พ\.ย\./g,'พฤศจิกายน'],[/ธ\.ค\./g,'ธันวาคม'],[/\b(\d{1,2}):(\d{2})(:\d{2})?\b/g,''],[/https?:\/\/\S+/g,''],[/[()"“”'‘’\[\]{}]/g,' '],[/[·•|→←▶×/–—]/g,' , ']];
-const sayable=t=>{for(const [a,b] of SAY_FIX)t=t.replace(a,b);return t.replace(/(\s*,\s*)+/g,', ').replace(/^[,\s]+|[,\s]+$/g,'').replace(/\s+/g,' ')};
+/* แปลงตัวเลขเป็นคำอ่านภาษาไทย เช่น 20,000 ล้าน → สองหมื่นล้าน */
+const TH_D=['ศูนย์','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'],TH_P=['','สิบ','ร้อย','พัน','หมื่น','แสน'];
+const thGrp=s=>{s=s.replace(/^0+/,'');let o='';const L=s.length;for(let i=0;i<L;i++){const d=+s[i],p=L-1-i;if(!d)continue;
+  if(p===1&&d===1)o+='สิบ';else if(p===1&&d===2)o+='ยี่สิบ';else if(p===0&&d===1&&L>1)o+='เอ็ด';else o+=TH_D[d]+TH_P[p]}return o};
+const thInt=s=>{s=s.replace(/^0+(?=\d)/,'');if(/^0+$/.test(s))return 'ศูนย์';let o='';while(s.length>6){const h=s.slice(0,s.length-6);s=s.slice(-6);o=o+(o?'':'')+thGrp(h)+'ล้าน';o=o.replace(/^(.*?)ล้าน$/,'$1ล้าน')}
+  return o+thGrp(s)};
+const thNum=(i,f)=>{let o=thInt(i);if(f)o+='จุด'+[...f].map(d=>TH_D[+d]).join('');return o};
+const sayNums=t=>t.replace(/(\d)\s*[–-]\s*(?=\d)/g,'$1 ถึง ')
+  .replace(/(\d[\d,]*)(?:\.(\d+))?\s*%/g,(m,i,f)=>thNum(i.replace(/,/g,''),f)+' เปอร์เซ็นต์')
+  .replace(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g,m=>{const [i,f]=m.replace(/,/g,'').split('.');return thNum(i,f)})
+  .replace(/(หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า|สิบ|เอ็ด|ร้อย|พัน|หมื่น|แสน|ล้าน|ศูนย์)\s+(สิบ|ร้อย|พัน|หมื่น|แสน|ล้าน)/g,'$1$2');
+const sayable=t=>{t=t.replace(/(\d{1,2})[:.](\d{2})\s*น\./g,(m,h,mm)=>h+' นาฬิกา'+(+mm?' '+(+mm)+' นาที':''));t=t.replace(/\b(\d{1,2}):(\d{2})(:\d{2})?\b/g,'');t=t.replace(/(\d)\s*[–-]\s*(?=\d)/g,'$1 ถึง ');for(const [a,b] of SAY_FIX)t=t.replace(a,b);t=sayNums(t);return t.replace(/(\s*,\s*)+/g,', ').replace(/^[,\s]+|[,\s]+$/g,'').replace(/\s+/g,' ')};
 const TTS_BLOCK='h3,h4,p,li,dt,dd,button.who,button.tl,.hit,blockquote,td';
 function ttsChunks(){const s=$('#sheet'),out=[];
   s.querySelectorAll(TTS_BLOCK).forEach(el=>{if(el.closest('.tts,.credit,.x'))return;if(el.parentElement&&el.parentElement.closest(TTS_BLOCK))return;
@@ -1065,12 +1076,20 @@ function voteCast(choice){const me=ls.get('dsVoter'),t=tape,party=$('#vParty')?.
     put('nick',me.nick);put('prov',me.prov);put('zone',me.zone);put('age',me.age);put('tape',t.date);put('choice',choice+(party?' · '+party:''));put('consent','ยินยอม');
     fetch(VOTE_CFG.form,{method:'POST',mode:'no-cors',body:fd}).catch(()=>{});sent=true}
   $('#vMsg').innerHTML=`<p>บันทึกแล้วว่า <b>${esc(choice)}</b>${party?' · '+esc(party):''}${sent?' ส่งเข้าระบบผลรวมแล้ว':' (ระบบเก็บผลรวมของทุกคนยังไม่เปิด ตอนนี้บันทึกไว้ในเครื่องนี้)'}</p>`;
-  setTimeout(voteResults,1500)}
-async function voteResults(){const box=$('#vRes');if(!box||!VOTE_CFG.csv)return;
+  voteResults();if(VOTE_CFG.csv)setTimeout(voteResults,2500)}
+const VCOL={'ฝ่ายรัฐบาล':'var(--gov)','ฝ่ายค้าน':'var(--opp)','เห็นด้วย':'#a8781c','ไม่เห็นด้วย':'#5b3a1e','ยังไม่แน่ใจ':'#bdb6a8'};
+function votePie(cnt,tot,title,note){let a=0;const R=60,C=2*Math.PI*R,opts=voteOpts(tape);
+  const arcs=opts.map(o=>{const n=cnt[o]||0,f=n/tot,d=`<circle r="${R}" cx="80" cy="80" fill="none" stroke="${VCOL[o]}" stroke-width="36" stroke-dasharray="${(f*C).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-a*C).toFixed(2)}" transform="rotate(-90 80 80)"/>`;a+=f;return n?d:''}).join('');
+  return `<div class="vpie"><h4 style="margin:12px 0 6px">${title}</h4><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+   <svg viewBox="0 0 160 160" width="150" height="150" role="img" aria-label="แผนภูมิวงกลมผลโหวต">${arcs}<text x="80" y="76" text-anchor="middle" font-size="26" font-weight="700" fill="currentColor">${tot}</text><text x="80" y="98" text-anchor="middle" font-size="13" fill="currentColor">คนโหวต</text></svg>
+   <ul style="list-style:none;margin:0;padding:0">${opts.map(o=>{const n=cnt[o]||0;return `<li style="display:flex;align-items:center;gap:8px;margin:4px 0"><i style="width:14px;height:14px;border-radius:3px;background:${VCOL[o]};display:inline-block"></i>${esc(o)} <b>${n} คน · ${(n/tot*100).toFixed(0)}%</b></li>`}).join('')}</ul></div>${note?`<p class="note">${note}</p>`:''}</div>`}
+async function voteResults(){const box=$('#vRes');if(!box)return;const mine=ls.get('dsVote:'+tape.date);
+  if(!VOTE_CFG.csv){if(!mine){box.innerHTML='';return}const c={};c[mine.choice]=1;
+   box.innerHTML=votePie(c,1,'ผลในเครื่องนี้','ตอนนี้ยังแสดงได้แค่คำตอบของคุณในเครื่องนี้ ระบบรวมผลของทุกคนกำลังจะเปิด เมื่อเปิดแล้วตรงนี้จะขึ้นจำนวนคนโหวตทั้งหมด');return}
   try{const r=await fetch(VOTE_CFG.csv,{cache:'no-store'});const rows=(await r.text()).trim().split('\n').slice(1).map(l=>l.split(',').map(x=>x.replace(/^"|"$/g,'')));
-   const mine=rows.filter(x=>x[0]===tape.date),cnt={};mine.forEach(([_,c,n])=>{const k=c.split(' · ')[0];cnt[k]=(cnt[k]||0)+(+n||0)});
+   const mr=rows.filter(x=>x[0]===tape.date),cnt={};mr.forEach(([_,c,n])=>{const k=c.split(' · ')[0];cnt[k]=(cnt[k]||0)+(+n||0)});
    const tot=Object.values(cnt).reduce((a,b)=>a+b,0);if(!tot)return box.innerHTML='<p class="note">ยังไม่มีคนโหวตเทปนี้</p>';
-   box.innerHTML=`<h4>ผลรวมตอนนี้ (${tot} คน)</h4>`+voteOpts(tape).map(o=>{const n=cnt[o]||0;return `<div class="vres"><span>${esc(o)}</span><i style="width:${(n/tot*100).toFixed(0)}%"></i><b>${(n/tot*100).toFixed(0)}%</b></div>`}).join('')}catch(e){}}
+   box.innerHTML=votePie(cnt,tot,'ผลรวมของทุกคนตอนนี้','')}catch(e){box.innerHTML='<p class="note">โหลดผลรวมไม่ได้ ลองใหม่อีกครั้ง</p>'}}
 $('#votebtn').addEventListener('click',()=>vote());
 $('#sheet').addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-vsave]'))return voteSave();
@@ -1096,7 +1115,7 @@ function guideSay(k,force){if(!GUIDE.on||!GTXT[k])return;if(!force&&GUIDE.said.h
   guideTTS(k)}
 function guideTTS(k){if(!TTS.ok)return;
   if(TTS.on)return;speechSynthesis.cancel();TTS.voice=TTS.voice||ttsVoice();
-  for(const line of GTXT[k]){const u=new SpeechSynthesisUtterance(line);u.lang='th-TH';if(TTS.voice)u.voice=TTS.voice;u.rate=Math.min(TTS.rate,1.25)*1.02;u.pitch=1.08;speechSynthesis.speak(u)}}
+  for(const line of GTXT[k]){const u=new SpeechSynthesisUtterance(sayable(line));u.lang='th-TH';if(TTS.voice)u.voice=TTS.voice;u.rate=Math.min(TTS.rate,1.25)*1.02;u.pitch=1.08;speechSynthesis.speak(u)}}
 function guideHere(){return $('#veil').classList.contains('on')?sheetKind($('#sheet')):(location.hash==='#session'?'session':'home')}
 function sheetKind(s){if(s.querySelector('.qz'))return 'quiz';if(s.querySelector('.vf'))return 'vote';if(s.querySelector('.sum'))return 'sum';if(s.querySelector('#q'))return 'search';if(s.querySelector('dl.gl'))return 'gl';if(s.querySelector('.phead')&&s.querySelector('.said,[data-prof],.vote'))return 'person';if(s.querySelector('button.who[data-p]'))return 'list';return ''}
 function guideSheet(s){guideSay(sheetKind(s))}
