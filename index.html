@@ -24,7 +24,7 @@
    PICTURE: Champ's gold/purple duotone parliament building; a horseshoe of 500 seats
    COLOUR and TYPE: paper white, ink black, gold #a8781c; seats in each party's own colour (Champ asked). Kanit wordmark, Sarabun text, Itim for margin notes
    LAYOUT: landing = wordmark top-left, building along the bottom. Session = clip | info | chairs, seats + PM below; one column in portrait */
-:root{color-scheme:light;--ink:#141414;--mute:#5b5b5b;--gold:#a8781c;--opp:#3b3b3b;--gov:#b8891c;--paper:#fff;--line:#d8d8d8}
+:root{color-scheme:light;--pr:#b0306a;--ink:#141414;--mute:#5b5b5b;--gold:#a8781c;--opp:#3b3b3b;--gov:#b8891c;--paper:#fff;--line:#d8d8d8}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{color:var(--ink);font:16px/1.6 Sarabun,"Noto Sans Thai",Tahoma,sans-serif;overflow-x:clip;background:#efefef}
@@ -115,6 +115,43 @@ a{color:inherit;text-decoration-color:var(--gold);text-decoration-thickness:2px;
  .top .mark{font-size:28px}
  .tapes{order:3;flex-basis:100%}
 }
+/* ---------- ไทม์ไลน์ใครพูด ---------- */
+.tlx .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 4px}
+.tlx .tile{border:2px solid var(--ink);background:#fff;padding:8px 10px;box-shadow:3px 3px 0 var(--ink)}
+.tlx .tile b{display:block;font-size:clamp(22px,4vw,30px);line-height:1.1;font-variant-numeric:tabular-nums}
+.tlx .tile span{font-size:13px;color:var(--mute)}
+.tlx .share{display:flex;height:14px;border:2px solid var(--ink);margin:14px 0 4px;overflow:hidden}
+.tlx .share i{display:block;height:100%}
+.tlx .key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin:4px 0 8px}
+.tlx .key span{display:inline-flex;align-items:center;gap:5px}
+.tlx .key i{width:14px;height:10px;display:inline-block;border:1px solid #0003}
+.tlx .flt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tlx .flt button{border:2px solid var(--ink);background:#fff;padding:4px 12px;min-height:40px;font-weight:600}
+.tlx .flt button[aria-pressed=true]{background:var(--ink);color:#fff}
+.tlx .row{margin:16px 0 4px}
+.tlx .row h5{margin:0 0 4px;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.tlx .row h5 small{color:var(--mute);font-weight:400}
+.tlx .bar{position:relative;height:44px;background:repeating-linear-gradient(90deg,#f3f0e8 0 1px,#fbfaf6 1px 100%);border:2px solid var(--ink)}
+.tlx .bar button{position:absolute;top:3px;bottom:3px;min-width:3px;min-height:0;height:auto;border:0;padding:0;cursor:pointer;border-right:1px solid #fff8}
+.tlx .bar button.chair{top:12px;bottom:12px}
+.tlx .bar button.pr{top:0;bottom:0;width:4px!important;min-width:4px;background:var(--pr)!important;z-index:2;border:0}
+.tlx .bar button.pr::before{content:"";position:absolute;left:50%;top:-9px;transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--pr);border-bottom:0}
+.tlx .bar button.dim{opacity:.18}
+.tlx .bar button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px;z-index:3}
+.tlx .ticks{position:relative;height:18px;font-size:11px;color:var(--mute)}
+.tlx .ticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.tlx .ticks span:first-child{transform:none}
+.tlx .det{border:2px dashed var(--line);padding:10px 12px;margin:8px 0;min-height:48px;background:#fff}
+.tlx .det p{margin:2px 0}
+.tlx .det .acts{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px}
+.tlx .rank{list-style:none;padding:0;margin:6px 0}
+.tlx .rank li{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 4.2em;gap:8px;align-items:center;padding:4px 0;border-top:1px solid var(--line)}
+.tlx .rank button{background:none;border:0;padding:4px 0;text-align:left;min-height:40px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tlx .rank small{display:block;font-weight:400;color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.tlx .rank .rb{height:14px;background:#eee;position:relative}
+.tlx .rank .rb i{position:absolute;left:0;top:0;bottom:0}
+.tlx .rank em{font-style:normal;font-variant-numeric:tabular-nums;text-align:right;font-size:14px}
+@media (max-width:560px){.tlx .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tlx .rank li{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 3.8em}}
 /* ---------- sheet ---------- */
 .veil{position:fixed;inset:0;display:none;place-items:center;z-index:10;padding:16px}
 .veil.on{display:grid;background:#3b3b3b33;backdrop-filter:blur(1px)}
@@ -247,7 +284,7 @@ h4.ap{display:flex;align-items:center;gap:8px;margin:14px 0 4px}h4.ap i{width:12
   <header class="top">
     <button class="mark" id="home-link" aria-label="กลับหน้าแรก"><b>Do</b>สภา</button>
     <div class="tapes" id="tapes" role="group" aria-label="เลือกเทปย้อนหลัง"></div>
-    <div class="tools"><button id="findbtn">ค้นหาเรื่อง</button><button id="glossbtn">ศัพท์สภา</button><button id="votebtn">🗳️ โหวต</button><button id="quizbtn">🎯 เกมทายหลักฐาน</button><button id="guideBtn" aria-pressed="false">🔊 เสียงนำทาง</button></div>
+    <div class="tools"><button id="tlbtn">⏱️ เวลาพูด</button><button id="findbtn">ค้นหาเรื่อง</button><button id="glossbtn">ศัพท์สภา</button><button id="votebtn">🗳️ โหวต</button><button id="quizbtn">🎯 เกมทายหลักฐาน</button><button id="guideBtn" aria-pressed="false">🔊 เสียงนำทาง</button></div>
     <button class="sumbtn" id="sumbtn">สรุปเทปนี้</button>
   </header>
   <main class="grid">
@@ -2005,7 +2042,7 @@ function render(){
   $('#vbar').innerHTML=tape.votes?`<div class="seg"><button data-vm="0" aria-pressed="${!voteMode}">สีตามพรรค</button><button data-vm="1" aria-pressed="${voteMode}">สีตามผลโหวต</button></div>`+(voteMode?`<select id="motion" aria-label="เลือกมติ">${tape.votes.motions.map((m,i)=>`<option value="${i}"${i===motion?' selected':''}>${esc(m.m)}</option>`).join('')}</select><div class="vkey">${['y','n','a','x','-'].map(c=>`<span><i class="v-${c==='-'?'abs':c}"></i>${esc(vlab(tape.votes,c))}</span>`).join('')}<span><i class="v-ag"></i>โหวตสวนพรรค</span></div>`:'')
    :tape.done&&tape.sum.voteNote?'<p class="note" style="margin:8px 0 0">หลังลงมติ ผังนี้จะเปลี่ยนสีตามผลโหวตรายคนได้ และบอกว่าใครไม่มา ใครโหวตสวนพรรค</p>':'';
   const A=att(tape);$('#nIn').textContent=A?A.present:'–';$('#nOut').textContent=A?(A.absent?A.absent.length:HOUSE.members-A.present):'–';$('#nOutH').textContent=!A&&tape.attNews?`ข่าวระบุ ${tape.attNews.length} คน`:'';
-  $('#tmeta').innerHTML=tape.done?`<b>ไทม์ไลน์</b> · ${tape.topics.length} เรื่อง · คนที่พูด ${[...ppl('gov'),...ppl('opp')].filter(p=>p.said.length).length} คน`:'';
+  $('#tmeta').innerHTML=tape.done?`<b>ไทม์ไลน์</b> · ${tape.topics.length} เรื่อง · คนที่พูด ${[...ppl('gov'),...ppl('opp')].filter(p=>p.said.length).length} คน · <button class="lk" data-tl2>ดูว่าใครพูดนานแค่ไหน ⏱️</button>`:'';
   const tp=tape.done?(allTopics?tape.topics:tape.topics.slice(0,6)):[];
   $('#topics').innerHTML=tp.map(([t0,x])=>`<li><a href="${yt(t0)}" target="_blank" rel="noopener"><time>${clk(tape,t0)}</time><span>${esc(x)}</span></a></li>`).join('')+
    (tape.done&&tape.topics.length>6?`<li class="more"><button id="allT">${allTopics?'ย่อ':'ดูทั้งหมด ('+tape.topics.length+' เรื่อง)'}</button></li>`:'');
@@ -2100,7 +2137,7 @@ function summary(){
   if(!tape.done)return openSheet(`<h3 id="sheetTitle">${esc(tape.topic)}</h3><p>เทป ${esc(tape.date)} ยังไม่ได้สรุป</p><p><a href="${yt(0)}" target="_blank" rel="noopener">ดูคลิปเต็มบน YouTube</a></p>`);
   const s=tape.sum,v=s.vote,L=Object.assign({a:'ฝ่ายถาม',b:'รัฐบาลตอบ',y:'รับปาก',n:'ยังไม่ตอบ'},s.lab);
   openSheet(`<div class="sum"><p class="note" style="margin:0">สรุปเทป ${esc(tape.date)} · ${hrs(tape.len)}</p><h3 id="sheetTitle">${esc(tape.topic)}</h3>
-   <h4>คุยอะไรกันบ้าง</h4><ul>${s.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+   <p style="margin:6px 0 0"><button class="lk" data-tl>⏱️ ดูไทม์ไลน์ใครพูด นานแค่ไหน →</button></p><h4>คุยอะไรกันบ้าง</h4><ul>${s.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
    <h4>สองฝ่ายคิดยังไง แยกตามเรื่อง</h4>
    ${s.issues.map(x=>`<div class="issue"><b><a href="${yt(x.at)}" target="_blank" rel="noopener">▶ ${clk(tape,x.at)}</a> ${esc(x.t)}</b>
      <div class="two" style="margin-top:6px"><div style="border-color:var(--opp)"><b class="side-o" style="font-size:15px">${esc(L.a)}</b><p>${esc(x.ask)}</p></div><div style="border-color:var(--gov)"><b class="side-g" style="font-size:15px">${esc(L.b)}</b><p>${esc(x.ans)}</p></div></div>
@@ -2260,6 +2297,64 @@ function quizAnswer(k){const z=QZ,e=z.q[z.i],right=qAns(e[3]);if(z.answered)retu
   document.querySelectorAll('[data-qa]').forEach(b=>{b.disabled=true;if(b.dataset.qa===right)b.classList.add('right');else if(b.dataset.qa===k)b.classList.add('wrong')});
   $('#qfb').innerHTML=`<p style="margin-top:12px"><b>${ok?'ถูกต้อง':'ยังไม่ใช่'}</b> · <span class="evb ev-${e[3]}">${EVK[e[3]]}</span>${esc(e[4])}</p>${e[5].length?`<p class="small">${e[5].map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(' · ')}</p>`:''}<button class="vbtn" data-qnext>${z.i+1<z.q.length?'ข้อต่อไป →':'ดูคะแนน'}</button>`}
 $('#quizbtn').addEventListener('click',quiz);
+/* ---- ไทม์ไลน์ใครพูด: ประมาณช่วงพูดจากจุดเริ่มพูดใน said/chairs/pr ---- */
+const TLC={opp:'var(--opp)',gov:'var(--gov)',chair:'#9aa3ad',pr:'var(--pr)'};
+const TLN={opp:'ฝ่ายค้าน',gov:'ฝ่ายรัฐบาล',chair:'ประธานในที่ประชุม',pr:'ประท้วง'};
+let TLF='all',TLsel=-1;
+function tlSegs(tp){const ev=[];let CAP=3600;
+  for(const side of ['opp','gov'])(tp.people?.[side]||[]).forEach(p=>(p.said||[]).forEach(s=>ev.push({t:s[0],n:p.n,side,r:p.r,p:p.p,x:s[1]})));
+  (tp.chairs||[]).forEach(c=>(c.said||[]).forEach(s=>ev.push({t:s[0],n:c.n,side:'chair',r:c.r,x:s[1]})));
+  const prs=(tp.pr||[]).map(x=>({t:x[0],n:x[1],side:'pr',p:x[2]?'พรรค'+x[2]:'',x:`ประท้วงขณะ ${x[3]} พูด${x[4]?' ('+x[4]+')':''}: ${x[5]}${x[6]?' · ประธาน: '+x[6]:''}`}));
+  ev.sort((a,b)=>a.t-b.t);if(ev.length<25)CAP=1200;
+  const cuts=(tp.topics||[]).map(x=>x[0]).filter(t=>!ev.some(e=>Math.abs(e.t-t)<90));
+  const clips=tp.clips||[{start:0,len:tp.len}];const cend=t=>{const c=clips.find(c=>t<c.start+c.len)||clips[clips.length-1];return c.start+c.len};
+  const out=[];
+  ev.forEach((e,i)=>{const nx=ev.slice(i+1).find(o=>o.t>e.t);let end=Math.min(nx?nx.t:Infinity,cend(e.t),e.t+CAP,...cuts.filter(c=>c>e.t));
+    if(!isFinite(end))end=e.t+600;
+    const last=out[out.length-1];
+    if(last&&last.n===e.n&&last.end>=e.t-5){last.end=Math.max(last.end,end);last.xs.push([e.t,e.x]);return}
+    out.push({...e,end:Math.max(end,e.t+20),xs:[[e.t,e.x]]})});
+  prs.forEach(p=>out.push({...p,end:p.t+60,xs:[[p.t,p.x]]}));
+  return out.sort((a,b)=>a.t-b.t)}
+function tlRank(S){const m={};S.filter(s=>s.side!=='pr').forEach(s=>{const k=s.n+'|'+s.side;(m[k]=m[k]||{n:s.n,side:s.side,r:s.r,p:s.p,d:0,c:0});m[k].d+=s.end-s.t;m[k].c++});
+  return Object.values(m).sort((a,b)=>b.d-a.d)}
+const mins=d=>d>=3600?(d/3600).toFixed(1).replace(/\.0$/,'')+' ชม.':Math.max(1,Math.round(d/60))+' น.';
+function timeline(){
+  if(!tape.done)return openSheet(`<h3 id="sheetTitle">ไทม์ไลน์ใครพูด</h3><p>เทป ${esc(tape.date)} ยังไม่ได้สรุป เลยยังไม่มีไทม์ไลน์</p>`);
+  const S=tlSegs(tape),R=tlRank(S),talk=S.filter(s=>s.side!=='pr');
+  const tot={opp:0,gov:0,chair:0};talk.forEach(s=>tot[s.side]+=s.end-s.t);const all=tot.opp+tot.gov+tot.chair||1;
+  const clips=tape.clips||[{vid:tape.vid,start:0,len:tape.len,done:true}];
+  const rows=clips.map((c,ci)=>{const segs=S.map((s,i)=>[s,i]).filter(([s])=>s.t>=c.start&&s.t<c.start+c.len);
+    const step=c.len>14400?7200:3600,ticks=[];for(let h=0;h<=c.len;h+=step)ticks.push(`<span style="left:${h/c.len*100}%">${h/3600|0} ชม.</span>`);
+    return `<div class="row"><h5><span>${clips.length>1?'คลิป '+(ci+1):'คลิปเต็ม'}</span><small>${hrs(c.len)}${c.done===false?' · ยังไม่ได้สรุป':''}</small></h5>
+     <div class="bar" role="group" aria-label="${clips.length>1?'คลิป '+(ci+1):'คลิป'}">${segs.map(([s,i])=>`<button class="${s.side}" data-tli="${i}" style="left:${(s.t-c.start)/c.len*100}%;width:${(s.end-s.t)/c.len*100}%;background:${TLC[s.side]}" aria-label="${esc(s.n)} ${TLN[s.side]} ${clk(tape,s.t)}" title="${esc(s.n)} · ${clk(tape,s.t)}"></button>`).join('')}</div>
+     <div class="ticks">${ticks.join('')}</div></div>`}).join('');
+  const top=R.slice(0,12),mx=R[0]?.d||1;
+  const rk=list=>list.map(r=>`<li><button data-prof="${esc(r.n)}">${esc(r.n)}<small>${esc(TLN[r.side])}${r.p?' · '+esc(r.p):''}</small></button><span class="rb"><i style="width:${r.d/mx*100}%;background:${TLC[r.side]}"></i></span><em>${mins(r.d)}</em></li>`).join('');
+  openSheet(`<div class="tlx"><p class="note" style="margin:0">เทป ${esc(tape.date)} · ${hrs(tape.len)}</p><h3 id="sheetTitle">ไทม์ไลน์ใครพูด</h3>
+   <div class="tiles"><div class="tile"><b>${new Set(talk.filter(s=>s.side!=='chair').map(s=>s.n)).size}</b><span>คนที่ลุกพูด</span></div><div class="tile"><b>${talk.filter(s=>s.side!=='chair').length}</b><span>ครั้งที่ลุกพูด</span></div><div class="tile"><b>${(tape.len/3600).toFixed(1).replace(/\.0$/,'')}</b><span>ชั่วโมงในเทป</span></div><div class="tile"><b>${(tape.pr||[]).length}</b><span>ครั้งที่ประท้วง</span></div></div>
+   <div class="share" aria-label="สัดส่วนเวลาพูดโดยประมาณ">${['opp','gov','chair'].map(k=>`<i style="width:${tot[k]/all*100}%;background:${TLC[k]}"></i>`).join('')}</div>
+   <div class="key">${['opp','gov','chair'].map(k=>`<span><i style="background:${TLC[k]}"></i>${TLN[k]} ${Math.round(tot[k]/all*100)}%</span>`).join('')}<span><i style="background:var(--pr)"></i>ประท้วง</span></div>
+   <div class="flt" role="group" aria-label="กรองไทม์ไลน์">${[['all','ทั้งหมด'],['opp','ฝ่ายค้าน'],['gov','ฝ่ายรัฐบาล'],['chair','ประธาน'],['pr','เฉพาะประท้วง']].map(([k,l])=>`<button data-tlf="${k}" aria-pressed="${TLF===k}">${l}</button>`).join('')}</div>
+   ${rows}
+   <div class="det" id="tlDet" aria-live="polite"><p style="color:var(--mute)">แตะแถบสีเพื่อดูว่าใครพูดอะไร แล้วกดดูคลิปช่วงนั้นได้เลย</p></div>
+   <h4>ใครพูดนานสุด (โดยประมาณ)</h4><ol class="rank">${rk(top)}</ol>${R.length>12?`<details><summary>ดูอีก ${R.length-12} คน</summary><ol class="rank">${rk(R.slice(12))}</ol></details>`:''}
+   <p class="ai">เวลาพูดเป็นค่าประมาณ นับจากจุดที่แต่ละคนเริ่มพูดในสรุปของเรา ไปจนถึงคนถัดไปหรือเรื่องถัดไป ไม่ได้จับเวลาจริงจากคลิป ${talk.length<25?'เทปนี้สรุปแบบสั้น จุดเริ่มพูดมีน้อย ตัวเลขจึงคร่าวมาก (นับให้ไม่เกิน 20 นาทีต่อครั้ง) ':''}ช่วงที่ไม่มีแถบสีคือช่วงที่สรุปไม่ได้ระบุผู้พูด (เช่น สส. หารือ หรือการลงมติ)</p></div>`,true);
+  window._tlS=S;TLsel=-1;tlApply()}
+function tlApply(){document.querySelectorAll('.tlx .bar button').forEach(b=>{const s=_tlS[b.dataset.tli];b.classList.toggle('dim',TLF!=='all'&&s.side!==TLF)});
+  document.querySelectorAll('[data-tlf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tlf===TLF))}
+function tlShow(i){TLsel=i;const S=_tlS,s=S[i];document.querySelectorAll('.tlx .bar button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tli===i));
+  const nx=S.slice(i+1).find(o=>o.side!=='pr'&&o.t>=s.t);
+  $('#tlDet').innerHTML=`<p><b>${esc(s.n)}</b> <span style="color:var(--mute)">· ${esc(TLN[s.side])}${s.r?' · '+esc(s.r):''}${s.p&&s.side!=='pr'?' · '+esc(s.p):''}</span></p>
+   <p style="color:var(--mute);font-size:14px">${clk(tape,s.t)}${s.side==='pr'?'':' ถึง '+clock(seg(tape,s.end).t)+' (ราว '+mins(s.end-s.t)+')'}</p>
+   <ul class="said" style="margin:4px 0">${s.xs.slice(0,4).map(x=>at(x[0],x[1])).join('')}</ul>
+   <div class="acts">${s.side==='pr'&&nx?`<a href="${yt(nx.t)}" target="_blank" rel="noopener">⏭ ข้ามประท้วง ไปที่ ${esc(nx.n)} (${clk(tape,nx.t)})</a>`:''}${s.side!=='pr'&&s.side!=='chair'?`<button class="lk" data-prof="${esc(s.n)}">ดูทุกเทปของคนนี้ →</button>`:''}${i>0?`<button class="lk" data-tlg="${i-1}">← ก่อนหน้า</button>`:''}${i<S.length-1?`<button class="lk" data-tlg="${i+1}">ถัดไป →</button>`:''}</div>`}
+$('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-tli],[data-tlg]');if(b)return tlShow(+(b.dataset.tli??b.dataset.tlg));
+  const f=e.target.closest('[data-tlf]');if(f){TLF=f.dataset.tlf;tlApply()}
+  if(e.target.closest('[data-tl]'))timeline()});
+$('#tlbtn').addEventListener('click',timeline);
+document.addEventListener('click',e=>{if(e.target.closest('[data-tl2]'))timeline()});
+
 $('#sheet').addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-quiz]'))return quiz();
   const a=t.closest('[data-qa]');if(a)return quizAnswer(a.dataset.qa);
@@ -2334,6 +2429,7 @@ const GTXT={
  search:['อยากรู้เรื่องไหน พิมพ์ลงไปเลย','เช่น ที่ดิน หรือ ค่าแรง','เดี๋ยวจะบอกว่าใครพูดเรื่องนั้นบ้าง'],
  quiz:['มาเล่นเกมกัน','ทายดูว่า หลักฐานที่ถูกยกขึ้นมาในสภา คนทั่วไปหาเจอไหม','เลือกคำตอบได้เลย'],
  vote:['อยากบอกว่าคุณคิดยังไง ก็โหวตได้ที่นี่','กดเลือกฝ่าย หรือเลือกว่าเห็นด้วยไหมได้เลย'],
+ tl:['นี่คือไทม์ไลน์ว่าใครพูดช่วงไหน','แถบสีเข้มคือฝ่ายค้าน สีทองคือฝ่ายรัฐบาล','แตะแถบสี เพื่อดูว่าเขาพูดอะไร แล้วกดดูคลิปได้เลย'],
  gl:['ศัพท์สภาบางคำฟังยาก','ตรงนี้อธิบายไว้แบบง่ายๆ','กด อ่านให้ฟัง ถ้าอยากฟังทั้งหมด']};
 /* ไฟล์เสียงนำทางที่อัดไว้ล่วงหน้า (เช่นจาก OmniVoice) วางไว้ในโฟลเดอร์ a/ แล้วใส่ชื่อหน้าลงในรายการนี้ ถ้าไม่มีไฟล์ จะใช้เสียงของเครื่องแทน */
 const GUIDE_AUDIO=[];let gAudio=null;
@@ -2345,7 +2441,7 @@ function guideTTS(k){if(!TTS.ok)return;
   if(TTS.on)return;speechSynthesis.cancel();TTS.voice=TTS.voice||ttsVoice();
   for(const line of GTXT[k]){const u=new SpeechSynthesisUtterance(sayable(line));u.lang='th-TH';if(TTS.voice)u.voice=TTS.voice;u.rate=Math.min(TTS.rate,1.25)*1.02;u.pitch=ttsPitch(1.08);speechSynthesis.speak(u)}}
 function guideHere(){return $('#veil').classList.contains('on')?sheetKind($('#sheet')):(location.hash==='#session'?'session':'home')}
-function sheetKind(s){if(s.querySelector('.qz'))return 'quiz';if(s.querySelector('.vf'))return 'vote';if(s.querySelector('.sum'))return 'sum';if(s.querySelector('#q'))return 'search';if(s.querySelector('dl.gl'))return 'gl';if(s.querySelector('.phead')&&s.querySelector('.said,[data-prof],.vote'))return 'person';if(s.querySelector('button.who[data-p]'))return 'list';return ''}
+function sheetKind(s){if(s.querySelector('.tlx'))return 'tl';if(s.querySelector('.qz'))return 'quiz';if(s.querySelector('.vf'))return 'vote';if(s.querySelector('.sum'))return 'sum';if(s.querySelector('#q'))return 'search';if(s.querySelector('dl.gl'))return 'gl';if(s.querySelector('.phead')&&s.querySelector('.said,[data-prof],.vote'))return 'person';if(s.querySelector('button.who[data-p]'))return 'list';return ''}
 function guideSheet(s){guideSay(sheetKind(s))}
 function guideUi(){for(const id of ['#guideStart','#guideBtn']){const b=$(id);if(!b)continue;b.setAttribute('aria-pressed',GUIDE.on);b.hidden=!TTS.ok}
   $('#guideStart').textContent=GUIDE.on?'🔊 เสียงนำทางเปิดอยู่ (แตะเพื่อปิด)':'🔊 แตะเพื่อฟังวิธีใช้';$('#guideBtn').textContent=GUIDE.on?'🔊 เสียงนำทาง: เปิด':'🔇 เสียงนำทาง: ปิด'}
