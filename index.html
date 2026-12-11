@@ -300,14 +300,14 @@ a{color:inherit;text-decoration-color:var(--gold);text-decoration-thickness:2px;
 .pill{display:inline-block;font-size:13px;padding:1px 8px;margin:2px 4px 0 0;background:#f4ecd6}
 .pill.no{background:#ececec}
 .verdict{font-family:Itim,cursive;font-size:24px;transform:rotate(-2deg);display:inline-block;border:3px solid var(--ink);padding:0 12px;margin-top:6px}
-.tts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 52px 12px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fbf6e9}
-.tts button{min-height:44px;padding:0 14px;border:1px solid var(--gold);border-radius:999px;background:#fff;font-weight:600}
+.tts{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 52px 14px 0;padding:0 0 10px;border-bottom:1px solid var(--line)}
+.tts button{min-height:40px;padding:0 12px;border:1.5px solid var(--ink);background:#fff;font-weight:700}
 .tts button[aria-pressed="true"]{background:var(--gold);color:#fff}
-.tts select{min-height:44px;font:inherit;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 6px}
+.tts select{min-height:40px;font:inherit;border:1px solid var(--line);background:#fff;padding:0 6px}
 .tts small{flex-basis:100%;color:var(--mute);font-size:12px}
 .reading{background:#f6e7bd;outline:2px solid #f6e7bd;border-radius:4px}
-.gstart{position:relative;z-index:2;display:block;margin:14px auto 0;min-height:56px;padding:0 24px;font-size:clamp(18px,2vw,22px);font-weight:700;border:2px solid var(--gold);border-radius:999px;background:#fff;box-shadow:0 3px 0 var(--gold)}
-.gstart[aria-pressed="true"]{background:var(--gold);color:#fff}
+.gstart{min-height:48px;padding:0 18px;font-size:17px;font-weight:700;border:1.5px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+.gstart[aria-pressed="true"]{background:#fff;color:var(--ink)}
 #guideBtn[aria-pressed="true"]{background:var(--gold);color:#fff;border-color:var(--gold)}
 .vp{position:fixed;right:16px;bottom:16px;z-index:30;width:min(480px,calc(100vw - 32px));background:#141414;color:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);overflow:hidden}
 .vp[hidden]{display:none}
@@ -366,7 +366,7 @@ mark{background:#f4e7b3;padding:0 1px}
 .nums .nb b{display:block;font-size:clamp(30px,3vw,44px);color:var(--ink);line-height:1.1;font-variant-numeric:tabular-nums}
 .nums .nb b.na{font-size:clamp(18px,1.8vw,24px);color:var(--mute);padding:8px 0 4px}
 .tmeta{margin:18px auto 0;max-width:540px;text-align:left;font-size:14px;color:var(--mute)}.tmeta b{color:var(--ink)}
-.topics a time{display:inline-block;background:#f6ecc8;color:#7a5c12;border-radius:999px;padding:1px 10px;font-size:13px;margin-top:2px}
+.topics a time{display:inline-block;color:#7a5c12;font-size:14px;margin-top:2px}
 .topics a:hover span{text-decoration:underline}
 .topics li.more{border-top:1px dashed #c9c9c9;padding:10px 0;text-align:center}
 .topics li.more button{background:#fffbe9;border:1px solid #d9cfa6;padding:6px 16px;font:inherit;font-size:14px;cursor:pointer;min-height:40px}
@@ -385,15 +385,30 @@ h4.ap{display:flex;align-items:center;gap:8px;margin:14px 0 4px}h4.ap i{width:12
 .nc .nt th:not(:first-child),.nc .nt td:not(:first-child){width:3.2em;text-align:right}@media (max-width:600px){.nc .nt th,.nc .nt td{padding:6px 3px}.nc .nt th:not(:first-child),.nc .nt td:not(:first-child){width:2.6em;font-size:13px}}
 .ncb{position:relative;display:block;height:12px;width:100%;max-width:260px;background:#eee;border:1px solid var(--ink);margin:3px 0}.ncb i{position:absolute;top:0;bottom:0}.ncb .y{left:0;background:var(--gov)}.ncb .n{left:0;background:var(--opp)}.ncb .th{width:2px;background:var(--pr);top:-3px;bottom:-3px}
 .ncp{list-style:none;padding:0;margin:6px 0}.ncp li{border-left:4px solid var(--line);padding:4px 10px;margin:6px 0}.ncp li.g{border-color:var(--gov)}.ncp li.o{border-color:var(--opp)}
-.htools{max-width:1120px;margin:0 auto;padding:36px 20px 64px}.htools h2{font-family:Kanit,sans-serif;font-size:clamp(26px,3vw,38px);margin:0 0 6px}
-.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:14px}
-.hcard{background:#fff;border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
-.hcard p{margin:0;font-size:15px;line-height:1.55}.hcard.new{border-color:var(--gold);box-shadow:3px 3px 0 var(--gold);background:#fffaf0}
-.hcard button.tb{align-self:flex-start;background:#fff;border:1.5px solid var(--ink);padding:8px 14px;min-height:44px;font-size:16px;font-weight:700;box-shadow:2px 2px 0 var(--ink);cursor:pointer}
-.hcard.new button.tb{background:var(--gold);color:#fff;border-color:var(--gold);box-shadow:2px 2px 0 var(--ink)}
-.hday{background:#fff;border:1.5px dashed var(--gold);padding:8px 12px;display:inline-block}
-.gotools{position:relative;z-index:2;display:block;margin:10px auto 0;min-height:44px;padding:0 18px;border:1.5px solid var(--ink);background:#fff;font-size:16px;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
-.toolsbtn{background:#fff;border:1.5px solid var(--ink);padding:8px 14px;min-height:44px;font-size:15px;box-shadow:2px 2px 0 var(--ink)}
+.htools{position:relative;background:#faf8f2;border-top:3px solid var(--ink)}
+.hin{max-width:1080px;margin:0 auto;padding:40px 22px 56px}
+.hlead{display:grid;grid-template-columns:minmax(0,1fr);border-bottom:1px solid var(--ink);padding-bottom:28px;margin-bottom:34px}
+.kick{margin:0 0 6px;font-size:14px;font-weight:700;letter-spacing:.02em;color:var(--gold)}
+.hlead .hl{font-family:Kanit,sans-serif;font-weight:700;font-size:clamp(28px,4.2vw,52px);line-height:1.12;margin:0 0 12px;max-width:20ch;text-wrap:balance}
+.deck{margin:0 0 14px;font-size:clamp(17px,1.6vw,20px);line-height:1.6;max-width:44em;color:#2b2b2b}
+.more{align-self:start;justify-self:start;background:none;border:0;border-bottom:2px solid var(--gold);padding:4px 0;min-height:44px;font:inherit;font-size:17px;font-weight:700;color:var(--ink);cursor:pointer}
+.more:hover,.tt:hover{color:#7a5c12}
+.idx h2{font-family:Kanit,sans-serif;font-weight:700;font-size:clamp(22px,2.4vw,30px);margin:0 0 4px}
+.hday{margin:0 0 18px;color:var(--mute);font-size:15px}.hday b{color:var(--ink)}
+.tlist{list-style:none;counter-reset:t;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px}
+.tlist li{counter-increment:t;display:grid;align-content:start;grid-template-columns:2.2em minmax(0,1fr);border-top:1px solid #cfc8b4;padding:14px 0 16px}
+.tlist li::before{content:counter(t,decimal-leading-zero);font-family:Kanit,sans-serif;font-weight:700;font-size:15px;color:var(--gold);padding-top:9px}
+.tt{justify-self:start;background:none;border:0;padding:0;min-height:44px;font-family:Kanit,sans-serif;font-weight:700;font-size:20px;color:var(--ink);cursor:pointer;text-align:left}
+.tt[aria-pressed="true"]{color:#7a5c12}
+.tlist p{grid-column:2;margin:0;font-size:15.5px;line-height:1.6;color:#3a3a3a}
+.colophon{margin:34px 0 0;padding-top:14px;border-top:1px solid #cfc8b4;font-size:13px;color:var(--mute);max-width:60em}
+@media (max-width:700px){.tlist{grid-template-columns:minmax(0,1fr)}.hin{padding:30px 18px 44px}}
+.hact{position:absolute;z-index:2;left:clamp(24px,4vw,80px);top:calc(clamp(40px,14vh,160px) + clamp(76px,11.5vw,230px) + 76px);display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.gotools{background:none;border:0;border-bottom:1.5px solid var(--ink);padding:2px 0;min-height:44px;font:inherit;font-size:16px;color:var(--ink);cursor:pointer}
+.toolsbtn{background:#fff;border:1.5px solid var(--ink);padding:8px 14px;min-height:44px;font-size:15px}
+.nw{white-space:nowrap}
+@media (orientation:portrait),(max-width:700px){.hact{left:0;right:0;justify-content:center;top:calc(15vh + clamp(64px,22vw,180px) + 96px)}}
+.ico{width:20px;height:20px;vertical-align:-4px;margin-right:6px}
 </style>
 </head>
 <body>
@@ -403,23 +418,32 @@ h4.ap{display:flex;align-items:center;gap:8px;margin:14px 0 4px}h4.ap i{width:12
   <p class="sub">ดูว่าสภาคุยอะไรกัน ใครพูดอะไร ฝ่ายไหนคิดยังไง กดดูคลิปจริงได้ทุกนาที</p>
   <p class="hint note">แตะที่สภาเพื่อเข้าไปดู
     <svg viewBox="0 0 70 50" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round"><path d="M10 4c4 18 14 30 34 38"/><path d="M34 44l11-1-5-10"/></svg></p>
-  <button type="button" class="gstart" id="guideStart" aria-pressed="false">🔊 แตะเพื่อฟังวิธีใช้</button>
-  <button type="button" class="gotools" id="goTools">🧰 ดูเครื่องมือทั้งหมด ↓</button>
+  <div class="hact"><button type="button" class="gstart" id="guideStart" aria-pressed="false">ฟังวิธีใช้</button><button type="button" class="gotools" id="goTools">มีอะไรให้ดูบ้าง ↓</button></div>
   <button class="bld" id="enter" aria-label="เข้าสู่หน้าการประชุมสภา"><img src="building.webp" alt="อาคารรัฐสภา" width="1920" height="670"></button>
 </div>
 <section class="htools" id="hometools" aria-labelledby="htH">
-  <h2 id="htH">เครื่องมือในเว็บนี้ ทำอะไรได้บ้าง</h2>
-  <p class="hday">เครื่องมือส่วนใหญ่ใช้กับวันประชุมที่เลือกอยู่ ตอนนี้คือ <b id="htDay"></b> <button type="button" class="lk" id="htPick">เปลี่ยนวัน</button></p>
-  <div class="hgrid">
-   <div class="hcard new"><button type="button" class="tb" id="htNc">🆕 ผลลงมติ 11 ธ.ค.</button><p>ผลโหวตไม่ไว้วางใจนายกฯ และรัฐมนตรี 18 คน ใครได้กี่เสียง แต่ละพรรคโหวตยังไง และใครลงต่างจากพรรค พร้อมลิงก์ข่าวทุกตัวเลข</p></div>
-   <div class="hcard"><button type="button" class="tb" id="tlbtn">⏱️ เวลาพูด</button><p>ไทม์ไลน์ว่าใครพูดตอนไหน นานเท่าไร ฝ่ายค้านกับรัฐบาลได้เวลาคนละเท่าไร และโดนประท้วงตรงไหน แตะแถบไหนก็เปิดคลิปตรงนาทีนั้น (เป็นเวลาประมาณ ไม่ใช่เวลาที่วัดจริง)</p></div>
-   <div class="hcard"><button type="button" class="tb" id="neubtn">⚖️ ความเป็นกลาง</button><p>เครื่องมือวัด 5 เรื่อง: แบ่งเวลาพูด, ประธานวินิจฉัยประท้วงอย่างไร, ใครโดนขัดจังหวะบ่อย, การร้องเรื่องใช้คำไม่เหมาะสม และการตอบตรงคำถาม บอกวิธีวัดกับข้อจำกัดทุกข้อ ไม่ให้คะแนนรวม และไม่ตัดสินว่าใครลำเอียง</p></div>
-   <div class="hcard"><button type="button" class="tb" id="findbtn">🔎 ค้นหาเรื่อง</button><p>พิมพ์เรื่องที่สนใจ เช่น ยางพารา ค่าไฟ หรือชื่อ สส. แล้วดูว่าพูดถึงในวันไหน ใครพูด แตะเพื่อไปดูคลิปตรงนั้น</p></div>
-   <div class="hcard"><button type="button" class="tb" id="glossbtn">📖 ศัพท์สภา</button><p>คำศัพท์ที่ได้ยินในสภา เช่น ญัตติ วาระ ประท้วง แปลเป็นภาษาง่าย ๆ</p></div>
-   <div class="hcard"><button type="button" class="tb" id="votebtn">🗳️ โหวต</button><p>ลองโหวตเองว่าคุณคิดยังไงกับเรื่องของวันนั้น ไม่ต้องสมัคร ไม่ถามชื่อจริง แล้วดูผลรวมเป็นกราฟวงกลม (ตอนนี้ผลเก็บไว้ในเครื่องคุณเท่านั้น)</p></div>
-   <div class="hcard"><button type="button" class="tb" id="quizbtn">🎯 เกมทายหลักฐาน</button><p>สุ่ม 6 ข้อ ทายว่าหลักฐานที่ สส. ยกขึ้นมาในวันนั้น เราหาเจอในที่สาธารณะไหม หรือเป็นเอกสารลับ</p></div>
-   <div class="hcard"><button type="button" class="tb" id="guideBtn" aria-pressed="false">🔊 เสียงนำทาง</button><p>เปิดเสียงอ่านวิธีใช้สั้น ๆ ทุกครั้งที่เปิดหน้าใหม่ ใช้เสียงของเบราว์เซอร์ในเครื่องคุณ</p></div>
-   <div class="hcard"><button type="button" class="tb" id="htEnter">🏛️ เข้าไปดูการประชุม</button><p>ผังที่นั่ง สส. ทั้ง 499 คน รายชื่อคนพูด สรุปทั้งวัน และลิงก์ไปคลิปจริงทุกนาที</p></div>
+  <div class="hin">
+  <article class="hlead">
+    <p class="kick">ล่าสุด · ศุกร์ 11 ธ.ค. 2569</p>
+    <h2 class="hl">รัฐมนตรีทั้ง 18 คน ผ่านการลงมติไม่ไว้วางใจ</h2>
+    <p class="deck">ไม่มีใครโดนเสียงไม่ไว้วางใจถึง 250 เสียง อนุทินได้ไว้วางใจ 346 ไม่ไว้วางใจ 148 งดออกเสียง 5 ตัวเลขตอนนี้มาจากข่าว ยังรอบันทึกทางการของสภา</p>
+    <button type="button" class="more" id="htNc">ดูคะแนนรายคน และแต่ละพรรคโหวตยังไง →</button>
+  </article>
+  <div class="idx">
+    <h2 id="htH">เปิด Doสภา แล้วทำอะไรได้บ้าง</h2>
+    <p class="hday">ทุกข้อด้านล่างใช้กับวันประชุมที่เลือกไว้ ตอนนี้คือ <b id="htDay"></b> <button type="button" class="lk" id="htPick">เปลี่ยนวัน</button></p>
+    <ol class="tlist">
+     <li><button type="button" class="tt" id="htEnter">เข้าห้องประชุม</button><p>ผังที่นั่ง สส. ทั้ง 499 คน ใครลุกพูดเรื่องอะไร สรุปทั้งวัน และลิงก์ไปคลิปจริงทุกนาที</p></li>
+     <li><button type="button" class="tt" id="tlbtn">ใครพูดนานแค่ไหน</button><p>ไล่ดูทีละช่วงว่าใครได้พูด ฝั่งไหนได้เวลามากกว่า และโดนประท้วงตอนไหน แตะช่วงไหนก็เปิดคลิปตรงนั้น เวลาเป็นตัวเลขประมาณ</p></li>
+     <li><button type="button" class="tt" id="neubtn">ความเป็นกลาง</button><p>ดูการแบ่งเวลาพูด การวินิจฉัยของประธาน ใครโดนขัดบ่อย และใครตอบตรงคำถาม มีวิธีคิดกับข้อจำกัดให้อ่านทุกข้อ แต่ไม่ฟันธงว่าใครลำเอียง</p></li>
+     <li><button type="button" class="tt" id="findbtn">ค้นหา</button><p>พิมพ์เรื่องหรือชื่อ สส. เช่น ยางพารา ค่าไฟ แล้วไปที่นาทีที่มีคนพูดถึง</p></li>
+     <li><button type="button" class="tt" id="glossbtn">ศัพท์สภา</button><p>ญัตติ วาระ ประท้วง องค์ประชุม แปลเป็นคำที่คุยกันในบ้าน</p></li>
+     <li><button type="button" class="tt" id="votebtn">คุณคิดยังไง</button><p>โหวตเองว่าเห็นด้วยกับฝั่งไหน ไม่ต้องสมัคร ไม่ถามชื่อจริง ตอนนี้ผลยังเก็บไว้ในเครื่องคุณเท่านั้น</p></li>
+     <li><button type="button" class="tt" id="quizbtn">ทายหลักฐาน</button><p>หลักฐานที่ สส. ยกขึ้นมา เราหาเจอในที่สาธารณะไหม ลองทาย 6 ข้อ</p></li>
+     <li><button type="button" class="tt" id="guideBtn" aria-pressed="false">เสียงนำทาง</button><p>ให้เว็บอ่านวิธีใช้สั้น ๆ ให้ฟังทุกครั้งที่เปิดหน้าใหม่ ใช้เสียงในเครื่องของคุณเอง</p></li>
+    </ol>
+  </div>
+  <p class="colophon">Doสภา สรุปจากคลิปถ่ายทอดสดของสภา ทุกประเด็นมีลิงก์ไปนาทีจริงในคลิป สรุปด้วย AI แล้วตรวจชื่อกับแหล่งข่าว ถ้าต่างจากคลิป ให้เชื่อคลิป</p>
   </div>
 </section>
 </section>
@@ -428,7 +452,7 @@ h4.ap{display:flex;align-items:center;gap:8px;margin:14px 0 4px}h4.ap i{width:12
   <header class="top">
     <button class="mark" id="home-link" aria-label="กลับหน้าแรก"><b>Do</b>สภา</button>
     <div class="tapes" id="tapes" role="group" aria-label="เลือกเทปย้อนหลัง"></div>
-    <div class="tools"><button class="toolsbtn" id="toolsBtn">🧰 เครื่องมือ</button></div>
+    <div class="tools"><button class="toolsbtn" id="toolsBtn">เครื่องมือ</button></div>
     <button class="sumbtn" id="sumbtn">สรุปเทปนี้</button>
   </header>
   <main class="grid">
@@ -2751,13 +2775,13 @@ function render(){
   $('#vdate').textContent=`${tape.kind} ${tape.date} · ช่อง TPchannel`;
   $('#vlen').textContent=tape.len?'ยาว '+hrs(tape.len):'';
   $('#when').textContent=tape.done?`ข้อมูลของคลิป ${[tape.day,tape.date].filter(Boolean).join('ที่ ')}`:`เทป ${tape.date}`;
-  $('#topic').textContent=tape.topic;
+  $('#topic').innerHTML=esc(tape.topic).replace(/(ไม่ไว้วางใจ|รัฐมนตรี|นายกรัฐมนตรี|งบประมาณ)/g,'<span class="nw">$1</span>');
   $('#sess').innerHTML=tape.done?esc(tape.sess)+(tape.agenda?` · <a href="${esc(tape.agenda)}" target="_blank" rel="noopener">ระเบียบวาระ</a>`:''):(tape.why?esc(tape.why)+' · ':'')+'เทปนี้ยังไม่ได้สรุป กดที่จอเพื่อดูคลิปเต็มได้เลย'+(tape.h26?' · เทปนี้เป็นสภาชุดที่ 26 (ก่อนยุบสภา ธ.ค. 2568)':'');
   $('#h26note').hidden=!tape.h26;$('#h26note').textContent='เทปนี้เป็นสภาชุดที่ 26 แต่ผังที่นั่ง พรรค และประธานด้านล่างเป็นของสภาชุดที่ 27';
   $('#vbar').innerHTML=tape.votes?`<div class="seg"><button data-vm="0" aria-pressed="${!voteMode}">สีตามพรรค</button><button data-vm="1" aria-pressed="${voteMode}">สีตามผลโหวต</button></div>`+(voteMode?`<select id="motion" aria-label="เลือกมติ">${tape.votes.motions.map((m,i)=>`<option value="${i}"${i===motion?' selected':''}>${esc(m.m)}</option>`).join('')}</select><div class="vkey">${['y','n','a','x','-'].map(c=>`<span><i class="v-${c==='-'?'abs':c}"></i>${esc(vlab(tape.votes,c))}</span>`).join('')}<span><i class="v-ag"></i>โหวตสวนพรรค</span></div>`:'')
    :tape.done&&tape.sum.voteNote?'<p class="note" style="margin:8px 0 0">หลังลงมติ ผังนี้จะเปลี่ยนสีตามผลโหวตรายคนได้ และบอกว่าใครไม่มา ใครโหวตสวนพรรค</p>':'';
   const A=att(tape);$('#nIn').textContent=A?A.present:'ไม่มี';$('#nOut').textContent=A?(A.absent?A.absent.length:HOUSE.members-A.present):'ไม่มี';$('#nIn').classList.toggle('na',!A);$('#nOut').classList.toggle('na',!A);$('#nOutH').textContent=!A?(tape.attNews?.length?`ข่าวระบุ ${tape.attNews.length} คน`:(tape.attWhy||'แตะดูเหตุผล')):(A.kind==='count'?'ตอนนับมากสุด':'');
-  $('#tmeta').innerHTML=tape.done?`<b>ไทม์ไลน์</b> · ${tape.topics.length} เรื่อง · คนที่พูด ${[...ppl('gov'),...ppl('opp')].filter(p=>p.said.length).length} คน · <button class="lk" data-tl2>ดูว่าใครพูดนานแค่ไหน ⏱️</button> · <button class="lk" data-neu2>วัดความเป็นกลาง ⚖️</button>`:'';
+  $('#tmeta').innerHTML=tape.done?`<b>ไทม์ไลน์</b> · ${tape.topics.length} เรื่อง · คนที่พูด ${[...ppl('gov'),...ppl('opp')].filter(p=>p.said.length).length} คน · <button class="lk" data-tl2>ใครพูดนานแค่ไหน</button> · <button class="lk" data-neu2>ความเป็นกลาง</button>`:'';
   const tp=tape.done?(allTopics?tape.topics:tape.topics.slice(0,6)):[];
   $('#topics').innerHTML=tp.map(([t0,x])=>`<li><a href="${yt(t0)}" target="_blank" rel="noopener"><time>${clk(tape,t0)}</time><span>${esc(x)}</span></a></li>`).join('')+
    (tape.done&&tape.topics.length>6?`<li class="more"><button id="allT">${allTopics?'ย่อ':'ดูทั้งหมด ('+tape.topics.length+' เรื่อง)'}</button></li>`:'');
@@ -2789,7 +2813,7 @@ function ttsVoice(){if(!TTS.ok)return null;const th=speechSynthesis.getVoices().
   return th.sort((a,b)=>sc(b)-sc(a))[0]}
 if(TTS.ok){TTS.voice=ttsVoice();speechSynthesis.onvoiceschanged=()=>{TTS.voice=ttsVoice()}}
 function ttsBar(){if(!TTS.ok)return '';const r=[0.75,1,1.25,1.5];
-  return `<div class="tts" role="group" aria-label="อ่านให้ฟัง"><button type="button" data-tts aria-pressed="false">🔊 อ่านให้ฟัง</button><label>ความเร็ว <select data-ttsrate aria-label="ความเร็วเสียงอ่าน">${r.map(x=>`<option value="${x}"${x===TTS.rate?' selected':''}>${x}x</option>`).join('')}</select></label><small>เสียงสังเคราะห์จากเครื่องของคุณ อ่านตามข้อความในหน้านี้${TTS.voice?(TH_M.test(TTS.voice.name)?' · เครื่องนี้มีแต่เสียงไทยผู้ชาย ถ้าอยากได้เสียงผู้หญิง ให้ติดตั้งเสียง Kanya/Narisa (iPhone, Mac) หรือใช้ Chrome/Edge':''):' · ถ้าไม่มีเสียง ให้ติดตั้งเสียงภาษาไทยในการตั้งค่าเครื่อง'}</small></div>`}
+  return `<div class="tts" role="group" aria-label="อ่านให้ฟัง"><button type="button" data-tts aria-pressed="false">อ่านให้ฟัง</button><label>ความเร็ว <select data-ttsrate aria-label="ความเร็วเสียงอ่าน">${r.map(x=>`<option value="${x}"${x===TTS.rate?' selected':''}>${x}x</option>`).join('')}</select></label><small>เสียงสังเคราะห์จากเครื่องของคุณ อ่านตามข้อความในหน้านี้${TTS.voice?(TH_M.test(TTS.voice.name)?' · เครื่องนี้มีแต่เสียงไทยผู้ชาย ถ้าอยากได้เสียงผู้หญิง ให้ติดตั้งเสียง Kanya/Narisa (iPhone, Mac) หรือใช้ Chrome/Edge':''):' · ถ้าไม่มีเสียง ให้ติดตั้งเสียงภาษาไทยในการตั้งค่าเครื่อง'}</small></div>`}
 const SAY_FIX=[[/สส\./g,'ส.ส. '],[/สว\./g,'ส.ว. '],[/รมช\./g,'รัฐมนตรีช่วย '],[/รมว\./g,'รัฐมนตรีว่าการ '],[/ครม\./g,'ครม '],[/พ\.ร\.บ\./g,'พระราชบัญญัติ '],[/กกต\./g,'กกต '],[/นายกฯ/g,'นายก'],[/ฯลฯ/g,'และอื่นๆ'],[/(\d)\s*ชม\./g,'$1 ชั่วโมง'],[/ม\.ค\./g,'มกราคม'],[/ก\.พ\./g,'กุมภาพันธ์'],[/มี\.ค\./g,'มีนาคม'],[/เม\.ย\./g,'เมษายน'],[/พ\.ค\./g,'พฤษภาคม'],[/มิ\.ย\./g,'มิถุนายน'],[/ก\.ค\./g,'กรกฎาคม'],[/ส\.ค\./g,'สิงหาคม'],[/ก\.ย\./g,'กันยายน'],[/ต\.ค\./g,'ตุลาคม'],[/พ\.ย\./g,'พฤศจิกายน'],[/ธ\.ค\./g,'ธันวาคม'],[/\b(\d{1,2}):(\d{2})(:\d{2})?\b/g,''],[/https?:\/\/\S+/g,''],[/[()"“”'‘’\[\]{}]/g,' '],[/[·•|→←▶×/–—]/g,' , ']];
 /* แปลงตัวเลขเป็นคำอ่านภาษาไทย เช่น 20,000 ล้าน → สองหมื่นล้าน */
 const TH_D=['ศูนย์','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'],TH_P=['','สิบ','ร้อย','พัน','หมื่น','แสน'];
@@ -2812,7 +2836,7 @@ function ttsChunks(){const s=$('#sheet'),out=[];
     while(t.length>120){let k=t.lastIndexOf(' ',120);if(k<40)k=120;out.push([el,t.slice(0,k)]);t=t.slice(k).trim()}
     if(t)out.push([el,t])});return out}
 function ttsMark(el){document.querySelectorAll('.reading').forEach(x=>x.classList.remove('reading'));if(el){el.classList.add('reading');el.scrollIntoView?.({block:'nearest',behavior:'smooth'})}}
-function ttsUi(){const b=document.querySelector('[data-tts]');if(b){b.setAttribute('aria-pressed',TTS.on);b.textContent=TTS.on?'■ หยุดอ่าน':'🔊 อ่านให้ฟัง'}}
+function ttsUi(){const b=document.querySelector('[data-tts]');if(b){b.setAttribute('aria-pressed',TTS.on);b.textContent=TTS.on?'หยุดอ่าน':'อ่านให้ฟัง'}}
 function ttsSpeak(){if(!TTS.on)return;if(TTS.i>=TTS.q.length){ttsStop();return}
   const [el,t]=TTS.q[TTS.i],u=new SpeechSynthesisUtterance(t);u.lang='th-TH';if(TTS.voice)u.voice=TTS.voice;u.rate=TTS.rate;u.pitch=ttsPitch(1.05);
   u.onend=()=>{if(!TTS.on||u._x)return;TTS.i++;ttsSpeak()};u.onerror=e=>{if(u._x||e.error==='interrupted'||e.error==='canceled')return;TTS.i++;ttsSpeak()};
@@ -2852,7 +2876,7 @@ function summary(){
   if(!tape.done)return openSheet(`<h3 id="sheetTitle">${esc(tape.topic)}</h3><p>เทป ${esc(tape.date)} ยังไม่ได้สรุป</p><p><a href="${yt(0)}" target="_blank" rel="noopener">ดูคลิปเต็มบน YouTube</a></p>`);
   const s=tape.sum,v=s.vote,L=Object.assign({a:'ฝ่ายถาม',b:'รัฐบาลตอบ',y:'รับปาก',n:'ยังไม่ตอบ'},s.lab);
   openSheet(`<div class="sum"><p class="note" style="margin:0">สรุปเทป ${esc(tape.date)} · ${hrs(tape.len)}</p><h3 id="sheetTitle">${esc(tape.topic)}</h3>
-   <p style="margin:6px 0 0"><button class="lk" data-tl>⏱️ ดูไทม์ไลน์ใครพูด นานแค่ไหน →</button></p><h4>คุยอะไรกันบ้าง</h4><ul>${s.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+   <p style="margin:6px 0 0"><button class="lk" data-tl>ดูว่าใครพูดนานแค่ไหน →</button></p><h4>คุยอะไรกันบ้าง</h4><ul>${s.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
    ${s.issues.length?'<h4>สองฝ่ายคิดยังไง แยกตามเรื่อง</h4>':''}
    ${s.issues.map(x=>`<div class="issue"><b><a href="${yt(x.at)}" target="_blank" rel="noopener">▶ ${clk(tape,x.at)}</a> ${esc(x.t)}</b>
      <div class="two" style="margin-top:6px"><div style="border-color:var(--opp)"><b class="side-o" style="font-size:15px">${esc(L.a)}</b><p>${esc(x.ask)}</p></div><div style="border-color:var(--gov)"><b class="side-g" style="font-size:15px">${esc(L.b)}</b><p>${esc(x.ans)}</p></div></div>
@@ -2861,7 +2885,7 @@ function summary(){
    ${evSum()}
    ${prSum()}
    ${s.hl&&s.hl.length?`<h4>ไฮไลต์ของการประชุม</h4><ul class="said">${s.hl.map(h=>at(h[0],h[1])).join('')}</ul>`:''}
-   <h4>ผลโหวต</h4>${s.voteNote?`<p style="margin:0">${esc(s.voteNote)}</p>`:v?'':'<p style="margin:0">ช่วงกระทู้ถามไม่มีการลงมติ</p>'}<div class="verdict">${esc(s.res)}</div>${ncSum()}${voteSummary()}${tape.kind!=='ลงมติ'&&/11 ธ.ค. 2569/.test(s.voteNote||'')?'<p style="margin:6px 0 0"><button class="lk" data-t="ncm11">🗳️ ดูผลลงมติ 11 ธ.ค. รายรัฐมนตรีและรายพรรค →</button></p>':''}
+   <h4>ผลโหวต</h4>${s.voteNote?`<p style="margin:0">${esc(s.voteNote)}</p>`:v?'':'<p style="margin:0">ช่วงกระทู้ถามไม่มีการลงมติ</p>'}<div class="verdict">${esc(s.res)}</div>${ncSum()}${voteSummary()}${tape.kind!=='ลงมติ'&&/11 ธ.ค. 2569/.test(s.voteNote||'')?'<p style="margin:6px 0 0"><button class="lk" data-t="ncm11">ผลลงมติ 11 ธ.ค. รายคนและรายพรรค →</button></p>':''}
    ${s.news&&s.news.length?`<h4>สำนักข่าวว่าอย่างไร</h4><div class="news">${s.news.map(n=>`<div class="issue"><b>${esc(n.src)}</b> <span style="color:var(--mute)">· ${esc(n.d)}</span><p style="margin:4px 0">${esc(n.x)}</p><a href="${esc(n.u)}" target="_blank" rel="noopener">อ่าน: ${esc(n.t)}</a></div>`).join('')}</div><p class="note" style="margin:6px 0 0">รวมหลายสำนักเพื่อให้เห็นหลายมุม เราสรุปสั้นๆ ควรกดอ่านต้นฉบับ</p>`:''}
    ${s.watch.length?'<h4>ควรจับตา</h4>':''}<ul>${s.watch.map(([x,u])=>`<li>${esc(x)}${u?` <a href="${esc(u)}" target="_blank" rel="noopener">อ่านข่าว</a>`:''}</li>`).join('')}</ul>
    <p class="ai">สรุปโดย AI จากคำบรรยายอัตโนมัติของคลิป เขียนให้เป็นกลาง ไม่เข้าข้างฝ่ายใด หากต่างจากคลิป ให้ยึดคลิปเป็นหลัก</p></div>`,true)}
@@ -3255,8 +3279,9 @@ function guideTTS(k){if(!TTS.ok)return;
 function guideHere(){return $('#veil').classList.contains('on')?sheetKind($('#sheet')):(location.hash==='#session'?'session':'home')}
 function sheetKind(s){if(s.querySelector('.tlx'))return 'tl';if(s.querySelector('.qz'))return 'quiz';if(s.querySelector('.vf'))return 'vote';if(s.querySelector('.sum'))return 'sum';if(s.querySelector('#q'))return 'search';if(s.querySelector('dl.gl'))return 'gl';if(s.querySelector('.phead')&&s.querySelector('.said,[data-prof],.vote'))return 'person';if(s.querySelector('button.who[data-p]'))return 'list';return ''}
 function guideSheet(s){guideSay(sheetKind(s))}
+const SPK_ICO='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9c1.3 1.6 1.3 4.4 0 6M18.5 6.5c2.6 3 2.6 8 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 function guideUi(){for(const id of ['#guideStart','#guideBtn']){const b=$(id);if(!b)continue;b.setAttribute('aria-pressed',GUIDE.on);b.hidden=!TTS.ok}
-  $('#guideStart').textContent=GUIDE.on?'🔊 เสียงนำทางเปิดอยู่ (แตะเพื่อปิด)':'🔊 แตะเพื่อฟังวิธีใช้';$('#guideBtn').textContent=GUIDE.on?'🔊 เสียงนำทาง: เปิด':'🔇 เสียงนำทาง: ปิด'}
+  $('#guideStart').innerHTML=SPK_ICO+(GUIDE.on?'ปิดเสียงนำทาง':'ฟังวิธีใช้');$('#guideBtn').textContent=GUIDE.on?'เสียงนำทาง (เปิดอยู่)':'เสียงนำทาง'}
 function guideToggle(){GUIDE.on=!GUIDE.on;try{localStorage.setItem('guide',GUIDE.on?'1':'0')}catch(e){}guideUi();
   if(GUIDE.on){GUIDE.said.clear();guideSay(guideHere(),true)}else if(TTS.ok&&!TTS.on)speechSynthesis.cancel()}
 $('#guideStart').addEventListener('click',guideToggle);$('#guideBtn').addEventListener('click',guideToggle);
