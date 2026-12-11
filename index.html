@@ -15,7 +15,8 @@ document.head.appendChild(m);if(window.top!==window.self){try{window.top.locatio
 <link rel="apple-touch-icon" href="ic/icon-180.png">
 <meta name="theme-color" content="#a8781c">
 <meta property="og:title" content="Doสภา">
-<meta property="og:description" content="ดูว่าสภาคุยอะไรกัน ใครพูดอะไร ฝ่ายไหนคิดยังไง กดดูคลิปจริงได้ทุกนาที">
+<meta property="og:description" content="เบื่อใช่มั้ยที่ต้องฟังเป็นชั่วโมง เว็บนี้จะตอบโจทย์คุณ">
+<meta name="description" content="เบื่อใช่มั้ยที่ต้องฟังเป็นชั่วโมง เว็บนี้จะตอบโจทย์คุณ · สรุปการประชุมสภาแบบอ่านง่าย ใครพูดอะไร กดดูคลิปจริงได้ทุกนาที">
 <meta property="og:image" content="https://ychamplove-design.github.io/dosaphe/ic/og.png">
 <meta property="og:url" content="https://ychamplove-design.github.io/dosaphe/">
 <meta property="og:type" content="website">
@@ -400,7 +401,7 @@ h4.ap{display:flex;align-items:center;gap:8px;margin:14px 0 4px}h4.ap i{width:12
 
 <section id="home" class="view on" aria-label="หน้าแรก"><div class="hero">
   <h1 class="mark"><b>Do</b>สภา</h1>
-  <p class="sub">ดูว่าสภาคุยอะไรกัน ใครพูดอะไร ฝ่ายไหนคิดยังไง กดดูคลิปจริงได้ทุกนาที</p>
+  <p class="sub">เบื่อใช่มั้ยที่ต้องฟังเป็นชั่วโมง เว็บนี้จะตอบโจทย์คุณ</p>
   <p class="hint note">แตะที่สภาเพื่อเข้าไปดู
     <svg viewBox="0 0 70 50" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round"><path d="M10 4c4 18 14 30 34 38"/><path d="M34 44l11-1-5-10"/></svg></p>
   <button type="button" class="gstart" id="guideStart" aria-pressed="false">🔊 แตะเพื่อฟังวิธีใช้</button>
@@ -428,7 +429,7 @@ h4.ap{display:flex;align-items:center;gap:8px;margin:14px 0 4px}h4.ap i{width:12
   <header class="top">
     <button class="mark" id="home-link" aria-label="กลับหน้าแรก"><b>Do</b>สภา</button>
     <div class="tapes" id="tapes" role="group" aria-label="เลือกเทปย้อนหลัง"></div>
-    <div class="tools"><button class="toolsbtn" id="toolsBtn">เครื่องมือ</button></div>
+    <div class="tools"><button class="toolsbtn" id="findTop">ค้นหา</button><button class="toolsbtn" id="toolsBtn">เครื่องมือ</button></div>
     <button class="sumbtn" id="sumbtn">สรุปเทปนี้</button>
   </header>
   <main class="grid">
@@ -2980,6 +2981,7 @@ function route(){const s=location.hash==='#session';$('#home').classList.toggle(
 function htDay(){const d=$('#htDay');if(d)d.textContent=tape.date+' · '+(tape.topic||'')}
 $('#goTools').addEventListener('click',()=>$('#hometools').scrollIntoView({behavior:'smooth'}));
 $('#toolsBtn').addEventListener('click',()=>{location.hash='tools'});
+$('#findTop').addEventListener('click',()=>search(''));
 $('#htEnter').addEventListener('click',()=>{location.hash='session'});
 $('#htPick').addEventListener('click',()=>tapeList(true));
 $('#htNc').addEventListener('click',()=>{pick('ncm11');summary()});
