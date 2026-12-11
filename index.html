@@ -116,6 +116,15 @@ a{color:inherit;text-decoration-color:var(--gold);text-decoration-thickness:2px;
  .tapes{order:3;flex-basis:100%}
 }
 /* ---------- ไทม์ไลน์ใครพูด ---------- */
+.neu .nb2{border-top:2px solid var(--ink);margin-top:16px;padding-top:8px}
+.neu .nb2 h4{margin:4px 0 8px}
+.neu details{margin:6px 0;font-size:14px;color:var(--mute)}.neu details summary{cursor:pointer;color:var(--ink);text-decoration:underline}
+.neu,.neu .nb2{min-width:0;max-width:100%}.neu .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;width:100%}
+.neu table.nt{border-collapse:collapse;width:100%;min-width:520px;font-size:14px;font-variant-numeric:tabular-nums}
+.neu .nt th,.neu .nt td{border:1px solid #d8d2c4;padding:6px 8px;text-align:center}.neu .nt thead th{background:#f6efdc;font-weight:600}.neu .nt tbody th{text-align:left;font-weight:600}
+.neu .tiles.t2{grid-template-columns:repeat(2,minmax(0,1fr))}.neu .tiles.t2 .tile span{font-size:13px}
+.neu .nsm{font-size:13px;color:var(--mute);margin:6px 0;text-align:left}
+@media(max-width:560px){.neu .tiles:not(.t2){grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tlx .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 4px}
 .tlx .tile{border:2px solid var(--ink);background:#fff;padding:8px 10px;box-shadow:3px 3px 0 var(--ink)}
 .tlx .tile b{display:block;font-size:clamp(22px,4vw,30px);line-height:1.1;font-variant-numeric:tabular-nums}
@@ -285,7 +294,7 @@ h4.ap{display:flex;align-items:center;gap:8px;margin:14px 0 4px}h4.ap i{width:12
   <header class="top">
     <button class="mark" id="home-link" aria-label="กลับหน้าแรก"><b>Do</b>สภา</button>
     <div class="tapes" id="tapes" role="group" aria-label="เลือกเทปย้อนหลัง"></div>
-    <div class="tools"><button id="tlbtn">⏱️ เวลาพูด</button><button id="findbtn">ค้นหาเรื่อง</button><button id="glossbtn">ศัพท์สภา</button><button id="votebtn">🗳️ โหวต</button><button id="quizbtn">🎯 เกมทายหลักฐาน</button><button id="guideBtn" aria-pressed="false">🔊 เสียงนำทาง</button></div>
+    <div class="tools"><button id="tlbtn">⏱️ เวลาพูด</button><button id="neubtn">⚖️ ความเป็นกลาง</button><button id="findbtn">ค้นหาเรื่อง</button><button id="glossbtn">ศัพท์สภา</button><button id="votebtn">🗳️ โหวต</button><button id="quizbtn">🎯 เกมทายหลักฐาน</button><button id="guideBtn" aria-pressed="false">🔊 เสียงนำทาง</button></div>
     <button class="sumbtn" id="sumbtn">สรุปเทปนี้</button>
   </header>
   <main class="grid">
@@ -2561,7 +2570,7 @@ function render(){
   $('#vbar').innerHTML=tape.votes?`<div class="seg"><button data-vm="0" aria-pressed="${!voteMode}">สีตามพรรค</button><button data-vm="1" aria-pressed="${voteMode}">สีตามผลโหวต</button></div>`+(voteMode?`<select id="motion" aria-label="เลือกมติ">${tape.votes.motions.map((m,i)=>`<option value="${i}"${i===motion?' selected':''}>${esc(m.m)}</option>`).join('')}</select><div class="vkey">${['y','n','a','x','-'].map(c=>`<span><i class="v-${c==='-'?'abs':c}"></i>${esc(vlab(tape.votes,c))}</span>`).join('')}<span><i class="v-ag"></i>โหวตสวนพรรค</span></div>`:'')
    :tape.done&&tape.sum.voteNote?'<p class="note" style="margin:8px 0 0">หลังลงมติ ผังนี้จะเปลี่ยนสีตามผลโหวตรายคนได้ และบอกว่าใครไม่มา ใครโหวตสวนพรรค</p>':'';
   const A=att(tape);$('#nIn').textContent=A?A.present:'ไม่มี';$('#nOut').textContent=A?(A.absent?A.absent.length:HOUSE.members-A.present):'ไม่มี';$('#nIn').classList.toggle('na',!A);$('#nOut').classList.toggle('na',!A);$('#nOutH').textContent=!A?(tape.attNews?.length?`ข่าวระบุ ${tape.attNews.length} คน`:(tape.attWhy||'แตะดูเหตุผล')):(A.kind==='count'?'ตอนนับมากสุด':'');
-  $('#tmeta').innerHTML=tape.done?`<b>ไทม์ไลน์</b> · ${tape.topics.length} เรื่อง · คนที่พูด ${[...ppl('gov'),...ppl('opp')].filter(p=>p.said.length).length} คน · <button class="lk" data-tl2>ดูว่าใครพูดนานแค่ไหน ⏱️</button>`:'';
+  $('#tmeta').innerHTML=tape.done?`<b>ไทม์ไลน์</b> · ${tape.topics.length} เรื่อง · คนที่พูด ${[...ppl('gov'),...ppl('opp')].filter(p=>p.said.length).length} คน · <button class="lk" data-tl2>ดูว่าใครพูดนานแค่ไหน ⏱️</button> · <button class="lk" data-neu2>วัดความเป็นกลาง ⚖️</button>`:'';
   const tp=tape.done?(allTopics?tape.topics:tape.topics.slice(0,6)):[];
   $('#topics').innerHTML=tp.map(([t0,x])=>`<li><a href="${yt(t0)}" target="_blank" rel="noopener"><time>${clk(tape,t0)}</time><span>${esc(x)}</span></a></li>`).join('')+
    (tape.done&&tape.topics.length>6?`<li class="more"><button id="allT">${allTopics?'ย่อ':'ดูทั้งหมด ('+tape.topics.length+' เรื่อง)'}</button></li>`:'');
@@ -2875,6 +2884,72 @@ function tlShow(i){TLsel=i;const S=_tlS,s=S[i];document.querySelectorAll('.tlx .
 $('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-tli],[data-tlg]');if(b)return tlShow(+(b.dataset.tli??b.dataset.tlg));
   const f=e.target.closest('[data-tlf]');if(f){TLF=f.dataset.tlf;tlApply()}
   if(e.target.closest('[data-tl]'))timeline()});
+/* ---- วัดความเป็นกลางของการประชุม ----
+   ไม่ให้คะแนนรวม ไม่ตัดสินว่าใครถูก แค่นับพฤติกรรมที่วัดได้จากสรุปของเรา พร้อมบอกวิธีนับ ที่มาของแนวคิด และข้อจำกัด */
+const NEU_REF={
+ time:['การผลัดกันพูดและโอกาสพูดที่เท่าเทียม','แนวคิดการวิเคราะห์บทสนทนา (Sacks, Schegloff & Jefferson 1974) และหลักว่าที่ประชุมต้องให้แต่ละฝ่ายมีโอกาสพูดตามที่ตกลงกัน'],
+ rule:['ความสม่ำเสมอของผู้ตัดสิน','ทฤษฎีความยุติธรรมเชิงกระบวนการ (Tom R. Tyler, Why People Obey the Law, 1990) คนจะยอมรับคำตัดสินเมื่อผู้ตัดสินใช้หลักเดียวกันกับทุกฝ่าย'],
+ int:['การถูกขัดจังหวะ','งานวิจัยการขัดจังหวะในบทสนทนา (Zimmerman & West 1975) ใช้การนับว่าใครถูกขัดบ่อยแค่ไหนเทียบกับเวลาที่ได้พูด'],
+ lang:['ความสุภาพของภาษา','งานวิจัยเรื่องภาษาไม่สุภาพในการสื่อสารการเมือง (Coe, Kenski & Rains 2014, Journal of Communication) นับคำหยาบ คำเสียดสี และการกล่าวหาให้ร้าย'],
+ ans:['การตอบตรงคำถาม','งานของ Peter Bull เรื่องการตอบเลี่ยงของนักการเมือง (The Microanalysis of Political Communication, 2003) ดูว่าคำถามแต่ละข้อได้คำตอบตรงหรือไม่']};
+const NEU_LANG=/ไม่สุภาพ|เสียดสี|หยาบ|ถอนคำ|ใส่ร้าย|ด่า|วาจา|คำพูด|ดูหมิ่น|เหยียด/;
+function neuSide(tp,name,party){if(!name&&!party)return '';
+  for(const s of ['opp','gov'])if((tp.people?.[s]||[]).some(p=>p.n===name))return s;
+  if((tp.chairs||[]).some(c=>c.n===name))return 'chair';
+  const P=PARTIES.find(p=>party&&(p.n===party||('พรรค'+p.n)===party));return P&&P.s!=='vac'?P.s:''}
+function neuRule(x){x=x||'';if(!x.trim()||/ดูในคลิป|ไม่ชัด/.test(x))return 'unk';
+  const up=/ขอให้ถอน|ถอนคำ|ให้สรุป|ขอให้(ทำตาม|อยู่ใน|ระบุ|อภิปรายอยู่|พูดสั้น|หยุด|บอกว่า)|ไม่อนุญาต|เตือน|สั่งให้หยุด|ต้องโยง|ต้องชี้|ให้ระบุ|บอกว่าเสียหาย|บอกก่อนว่า|ในประเด็น|ให้สมาชิกเงียบ|โดยอยู่ในญัตติ|ประท้วงได้/.test(x);
+  const dn=/ให้(อภิปราย|พูด)?ต่อ|อภิปรายได้|พูดต่อได้|ไม่ผิด|ยังไม่เลยเถิด|ขึ้นจอได้|ประกอบได้|ทำได้|ใช้สิทธิ์ได้|วินิจฉัยไปแล้ว|วินิจฉัยแล้ว|ให้อดทน|กำลังตอบ|เพิ่งพูด|พูดต่อ|อภิปรายต่อ|ก็อยู่ในญัตติ|ชี้แจงไปแล้ว|ไม่ได้เบรก|เดินหน้าประชุม|ยืนยันว่าวินิจฉัย|เคารพคำวินิจฉัย|เอ่ยชื่อพรรคได้/.test(x);
+  return up&&dn?'part':up?'up':dn?'dn':'unk'}
+function neuCalc(tp){const S=tlSegs(tp),talk=S.filter(s=>s.side!=='pr');const tm={opp:0,gov:0,chair:0};talk.forEach(s=>tm[s.side]+=s.end-s.t);
+  const pr=(tp.pr||[]).map(x=>({t:x[0],by:x[1],bs:neuSide(tp,x[1],x[2]),on:x[3],os:neuSide(tp,x[3]),gist:x[5]||'',rule:x[6]||'',k:neuRule(x[6])}));
+  const R={opp:{up:0,part:0,dn:0,unk:0,n:0},gov:{up:0,part:0,dn:0,unk:0,n:0}};pr.forEach(p=>{if(R[p.bs]){R[p.bs][p.k]++;R[p.bs].n++}});
+  const I={opp:0,gov:0};pr.forEach(p=>{if(I[p.os]!=null)I[p.os]++});
+  const L={opp:0,gov:0,list:[]};pr.forEach(p=>{if(NEU_LANG.test(p.gist+' '+p.rule)){if(L[p.os]!=null)L[p.os]++;L.list.push(p)}});
+  const A={yes:0,no:0,issues:0};(tp.sum?.issues||[]).forEach(i=>{if(i.yes||i.no){A.issues++;A.yes+=(i.yes||[]).length;A.no+=(i.no||[]).length}});
+  return {tm,talkN:talk.length,pr,R,I,L,A,short:!!tp.short||talk.length<25}}
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'–';
+function neuBar(parts){const t=parts.reduce((s,p)=>s+p[1],0)||1;return `<div class="share">${parts.map(p=>`<i style="width:${p[1]/t*100}%;background:${p[2]}" title="${esc(p[0])}"></i>`).join('')}</div>`}
+function neuBlock(key,title,body,how,limit){const r=NEU_REF[key];return `<section class="nb2"><h4>${title}</h4>${body}
+  <details><summary>วัดอย่างไร · ที่มาของแนวคิด · ข้อจำกัด</summary><p><b>วิธีนับ:</b> ${how}</p><p><b>แนวคิด (${esc(r[0])}):</b> ${esc(r[1])}</p><p><b>ข้อจำกัด:</b> ${limit}</p></details></section>`}
+function neutral(all){
+  if(all)return neuAll();
+  if(!tape.done)return openSheet(`<h3 id="sheetTitle">วัดความเป็นกลาง</h3><p>เทป ${esc(tape.date)} ยังไม่ได้สรุป เลยยังวัดไม่ได้</p>`);
+  const C=neuCalc(tape),deb=C.tm.opp+C.tm.gov,allT=deb+C.tm.chair||1,nc=/ไม่ไว้วางใจ/.test(tape.topic||'');
+  const t1=`<div class="tiles"><div class="tile"><b>${pct(C.tm.opp,deb)}</b><span>เวลาฝ่ายค้าน</span></div><div class="tile"><b>${pct(C.tm.gov,deb)}</b><span>เวลาฝ่ายรัฐบาล</span></div><div class="tile"><b>${pct(C.tm.chair,allT)}</b><span>เวลาประธานพูดเอง</span></div><div class="tile"><b>${C.pr.length}</b><span>ครั้งที่ประท้วง</span></div></div>`;
+  const b1=neuBar([['ฝ่ายค้าน',C.tm.opp,TLC.opp],['ฝ่ายรัฐบาล',C.tm.gov,TLC.gov],['ประธาน',C.tm.chair,TLC.chair]])+
+   (nc?`<p>กรอบที่ตกลงกันสำหรับการอภิปรายไม่ไว้วางใจครั้งนี้: ฝ่ายค้าน 51 ชม. ฝ่ายรัฐบาลและ ครม. 17 ชม. (ราว 75% ต่อ 25% ของเวลาที่สองฝ่ายใช้) ประธาน 4 ชม. ในเทปนี้ฝ่ายค้านได้ <b>${pct(C.tm.opp,deb)}</b> เทียบกับกรอบ 75%</p>`:`<p>วันประชุมปกติไม่มีการแบ่งเวลาตายตัว ใช้ดูภาพรวมว่าฝ่ายไหนได้พูดมากกว่าในวันนั้น</p>`);
+  const s1=neuBlock('time','1. เวลาพูดของแต่ละฝ่าย',b1,'รวมเวลาพูดโดยประมาณจากไทม์ไลน์ของเรา (จากจุดที่แต่ละคนเริ่มพูด ไปจนถึงคนถัดไป) ไม่นับเวลาประท้วง',`เป็นค่าประมาณ ไม่ได้จับเวลาจริง${C.short?' และเทปนี้สรุปแบบสั้น จุดเริ่มพูดมีน้อย ตัวเลขจึงคร่าวมาก':''} ฝ่ายที่ได้เวลามากกว่าไม่ได้แปลว่าประธานลำเอียง เพราะเวลาขึ้นกับวาระและจำนวนผู้ขอพูด`);
+  const rr=s=>{const r=C.R[s],k=r.up+r.part+r.dn;return `<tr><th>${TLN[s]}</th><td>${r.n}</td><td>${r.up}</td><td>${r.part}</td><td>${r.dn}</td><td>${r.unk}</td><td><b>${k?pct(r.up+r.part/2,k):'–'}</b></td></tr>`};
+  const known=['opp','gov'].reduce((s,k)=>s+C.R[k].n-C.R[k].unk,0),totR=C.R.opp.n+C.R.gov.n;
+  const b2=totR?`<div class="tw"><table class="nt"><thead><tr><th>ผู้ประท้วง</th><th>ประท้วง</th><th>ประธานรับ</th><th>รับบางส่วน</th><th>ให้พูดต่อ</th><th>ไม่รู้ผล</th><th>อัตรารับ*</th></tr></thead><tbody>${rr('opp')}${rr('gov')}</tbody></table></div><p class="nsm">*อัตรารับ = (รับ + ครึ่งหนึ่งของรับบางส่วน) ÷ ครั้งที่รู้ผล · รู้ผลการวินิจฉัย ${known} จาก ${totR} ครั้ง${known<totR/2?' (น้อยกว่าครึ่ง ตัวเลขนี้อ่านได้จำกัด)':''}</p>`:`<p>${C.short?'เทปนี้สรุปแบบสั้น ยังไม่ได้บันทึกการประท้วงครบ จึงยังวัดข้อนี้ไม่ได้':'เทปนี้ไม่มีบันทึกการประท้วง'}</p>`;
+  const s2=neuBlock('rule','2. ประธานวินิจฉัยการประท้วงสม่ำเสมอไหม',b2,'จัดคำวินิจฉัยของประธานที่เราสรุปไว้เป็น 3 กลุ่มด้วยคำสำคัญ: "รับ" (เช่น ขอให้ถอนคำ ให้สรุป ให้อยู่ในประเด็น) "ให้พูดต่อ" (เช่น อภิปรายต่อได้ ไม่ผิด) และ "รับบางส่วน" (มีทั้งสองแบบ) แล้วแยกตามฝ่ายของคนที่ลุกประท้วง','ถ้าอัตรารับของสองฝ่ายต่างกันมาก เป็นสัญญาณให้ไปดูคลิปต่อ ไม่ใช่ข้อสรุปว่าลำเอียง เพราะการประท้วงแต่ละครั้งมีน้ำหนักไม่เท่ากัน การจัดกลุ่มด้วยคำสำคัญอาจพลาด และหลายครั้งคำบรรยายไม่ชัดจนไม่รู้ผล');
+  const hr=s=>(C.tm[s]/3600)||0,ir=s=>hr(s)>0.05?(C.I[s]/hr(s)).toFixed(1):'–';
+  const b3=`<div class="tiles t2"><div class="tile"><b>${C.I.opp}</b><span>ครั้งที่ฝ่ายค้านถูกประท้วงขณะพูด · ${ir('opp')} ครั้งต่อชั่วโมงที่ได้พูด</span></div><div class="tile"><b>${C.I.gov}</b><span>ครั้งที่ฝ่ายรัฐบาลถูกประท้วงขณะพูด · ${ir('gov')} ครั้งต่อชั่วโมงที่ได้พูด</span></div></div>`;
+  const s3=neuBlock('int','3. ใครถูกขัดจังหวะบ่อย',b3,'นับการประท้วงที่เกิดขณะคนของแต่ละฝ่ายกำลังพูด แล้วหารด้วยชั่วโมงที่ฝ่ายนั้นได้พูด (จากข้อ 1)','การประท้วงเป็นสิทธิตามข้อบังคับ ไม่ใช่การเสียมารยาทเสมอไป ตัวเลขนี้บอกว่าใครถูกขัดบ่อย ไม่ได้บอกว่าการประท้วงนั้นถูกหรือผิด ประท้วงที่ไม่รู้ว่าเกิดขณะใครพูดจะไม่ถูกนับ');
+  const b4=C.L.list.length?`<p>มีการประท้วงหรือคำวินิจฉัยที่เกี่ยวกับการใช้ภาษา <b>${C.L.list.length}</b> ครั้ง (ผู้พูดฝ่ายค้าน ${C.L.opp} · ฝ่ายรัฐบาล ${C.L.gov})</p><ul class="said">${C.L.list.map(p=>at(p.t,`${p.by} ประท้วง ${p.on||'ผู้พูด'}: ${p.gist}${p.rule?' · ประธาน: '+p.rule:''}`)).join('')}</ul>`:'<p>ไม่พบการประท้วงเรื่องการใช้ภาษาในสรุปของเทปนี้</p>';
+  const s4=neuBlock('lang','4. การร้องเรียนเรื่องการใช้ภาษา',b4,'ค้นคำสำคัญในเหตุผลการประท้วงและคำวินิจฉัย เช่น ไม่สุภาพ เสียดสี ถอนคำ ใส่ร้าย ด่า แยกตามฝ่ายของคนที่ถูกประท้วง','เรายังไม่ได้วัดภาษาจากคำพูดทั้งหมดในคลิป นับเฉพาะครั้งที่มีคนลุกประท้วงหรือประธานสั่ง ภาษาแรงที่ไม่มีใครประท้วงจะไม่ถูกนับ');
+  const b5=C.A.issues?`${neuBar([['ตอบแล้ว',C.A.yes,'var(--gov)'],['ยังไม่เห็นคำตอบ',C.A.no,'#d8d2c4']])}<p>จาก ${C.A.issues} ประเด็นหลัก มีคำถามย่อยที่เห็นคำชี้แจงตรงประเด็น <b>${C.A.yes}</b> ข้อ และยังไม่เห็นคำชี้แจงในคลิป <b>${C.A.no}</b> ข้อ (${pct(C.A.yes,C.A.yes+C.A.no)} ได้คำตอบ)</p>`:'<p>เทปนี้ยังไม่ได้แยกคำถามย่อยว่าตอบแล้วหรือยัง</p>';
+  const s5=neuBlock('ans','5. ฝ่ายที่ถูกถามตอบตรงคำถามแค่ไหน',b5,'ในแต่ละประเด็นหลักของสรุป เราแยกคำถามย่อยว่า "ชี้แจงแล้ว" หรือ "ยังไม่เห็นคำชี้แจงในคลิปนี้" แล้วนับรวม','"ยังไม่เห็นคำชี้แจง" อาจแปลว่าชี้แจงในคลิปอื่น ชี้แจงนอกสภา หรือเวลาหมด ไม่ได้แปลว่าเลี่ยงเสมอ และเราไม่ได้ตัดสินว่าคำตอบนั้นถูกหรือฟังขึ้น');
+  openSheet(`<div class="tlx neu"><p class="note" style="margin:0">เทป ${esc(tape.date)} · ${esc(tape.topic||'')}</p><h3 id="sheetTitle">วัดความเป็นกลางของการประชุม</h3>
+   <p>หน้านี้ไม่ให้คะแนนรวม และไม่ได้ตัดสินว่าประธานหรือฝ่ายไหนลำเอียง เราวัด 5 เรื่องที่นับได้จากสรุปของเรา เพื่อให้คุณดูหลักฐานแล้วคิดเอง แต่ละข้อกดดูวิธีนับ ที่มาของแนวคิด และข้อจำกัดได้</p>
+   ${t1}${s1}${s2}${s3}${s4}${s5}
+   <p><button class="lk" data-neuall>ดูภาพรวมทุกวันที่สรุปแล้ว →</button> · <button class="lk" data-tl>ดูไทม์ไลน์ใครพูด ⏱️</button></p>
+   <p class="ai">ตัวเลขทั้งหมดคำนวณอัตโนมัติจากสรุปที่ AI ช่วยทำ ซึ่งอาจตกหล่นหรือจัดกลุ่มผิด ใช้เป็นจุดเริ่มดูคลิปจริง ไม่ใช่ข้อสรุป</p></div>`,true)}
+function neuAll(){const D=[...new Set(T.filter(t=>t.done).map(t=>t.date))];
+  const rows=D.map(d=>{const tp=T.find(t=>t.date===d&&t.done);const C=neuCalc(tp),deb=C.tm.opp+C.tm.gov;const k=s=>C.R[s].up+C.R[s].part+C.R[s].dn,ra=s=>k(s)?pct(C.R[s].up+C.R[s].part/2,k(s)):'–';
+    return {d,id:tp.id,opp:pct(C.tm.opp,deb),n:C.pr.length,ro:ra('opp'),rg:ra('gov'),io:C.I.opp,ig:C.I.gov,l:C.L.list.length,a:C.A.issues?pct(C.A.yes,C.A.yes+C.A.no):'–',short:C.short,nr:C.short&&!C.pr.length,C}});
+  const sum=rows.reduce((a,r)=>{['opp','gov'].forEach(s=>{a[s].up+=r.C.R[s].up;a[s].part+=r.C.R[s].part;a[s].dn+=r.C.R[s].dn;a[s].n+=r.C.R[s].n});return a},{opp:{up:0,part:0,dn:0,n:0},gov:{up:0,part:0,dn:0,n:0}});
+  const ra=s=>{const k=sum[s].up+sum[s].part+sum[s].dn;return k?pct(sum[s].up+sum[s].part/2,k)+` (รู้ผล ${k} จาก ${sum[s].n})`:'–'};
+  openSheet(`<div class="tlx neu"><h3 id="sheetTitle">ความเป็นกลาง: ภาพรวมทุกวัน</h3>
+   <p>รวม ${rows.length} วันที่สรุปแล้ว · ประธานรับคำประท้วงของ<b>ฝ่ายค้าน</b> ${ra('opp')} · ของ<b>ฝ่ายรัฐบาล</b> ${ra('gov')}</p>
+   <div class="tw"><table class="nt"><thead><tr><th>วันที่</th><th>เวลาฝ่ายค้าน</th><th>ประท้วง</th><th>ประธานรับ: ฝ่ายค้าน / รัฐบาล</th><th>ถูกประท้วงขณะพูด: ฝ่ายค้าน / รัฐบาล</th><th>เรื่องภาษา</th><th>ได้คำตอบ</th></tr></thead>
+   <tbody>${rows.map(r=>`<tr><th><button class="lk" data-neuday="${esc(r.id)}">${esc(r.d)}</button>${r.short?'<small> สรุปสั้น</small>':''}</th><td>${r.opp}</td><td>${r.nr?'–':r.n}</td><td>${r.ro} / ${r.rg}</td><td>${r.nr?'–':r.io+' / '+r.ig}</td><td>${r.l}</td><td>${r.a}</td></tr>`).join('')}</tbody></table></div>
+   <p class="nsm">บนมือถือเลื่อนตารางไปทางขวาเพื่อดูครบทุกช่อง · ขีด (–) คือยังไม่มีข้อมูลพอ เช่น วันที่สรุปแบบสั้นที่ยังไม่ได้บันทึกการประท้วง · วันที่สรุปแบบสั้นมีข้อมูลน้อย ตัวเลขคร่าวกว่าวันที่สรุปเต็ม แตะวันที่เพื่อดูรายละเอียดและวิธีนับ</p>
+   <p class="ai">ไม่มีคะแนนรวม และไม่ได้ตัดสินว่าใครลำเอียง ใช้ดูแนวโน้มแล้วไปดูคลิปจริงประกอบ</p></div>`,true)}
+$('#sheet').addEventListener('click',e=>{if(e.target.closest('[data-neuall]'))return neutral(true);const d=e.target.closest('[data-neuday]');if(d){pick(d.dataset.neuday);neutral()}});
+$('#neubtn').addEventListener('click',()=>neutral());
+document.addEventListener('click',e=>{if(e.target.closest('[data-neu2]'))neutral()});
 $('#tlbtn').addEventListener('click',timeline);
 document.addEventListener('click',e=>{if(e.target.closest('[data-tl2]'))timeline()});
 
